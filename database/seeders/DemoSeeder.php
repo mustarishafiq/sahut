@@ -122,7 +122,6 @@ class DemoSeeder extends Seeder
             $t->forceFill(['created_at' => now()->subMinutes($ticket[3])])->save();
         }
 
-        $newest = null;
         foreach ($messages as $message) {
             [$mine, $text, $ago] = $message;
             $newest = $c->messages()->create([
@@ -132,7 +131,7 @@ class DemoSeeder extends Seeder
                 'email' => $email ? ['from' => $email, 'to' => ['hello@demo.invalid'], 'cc' => [], 'subject' => $subject, 'history' => null] : null,
             ]);
         }
-        $c->update(['last_message_at' => $newest?->sent_at, 'last_message_preview' => $newest?->preview(), 'last_message_from_me' => (bool) $newest?->from_me]);
+        $c->update(['last_message_at' => $newest->sent_at, 'last_message_preview' => $newest->preview(), 'last_message_from_me' => (bool) $newest->from_me]);
 
         foreach ($notes as [$author, $body, $ago]) {
             $c->notes()->make(['user_id' => $author->id, 'body' => $body])->forceFill(['created_at' => now()->subMinutes($ago)])->save();
