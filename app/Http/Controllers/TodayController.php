@@ -4,13 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Device;
-use App\Models\Message;
 use App\Models\Note;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\Reports;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,7 +23,7 @@ class TodayController extends Controller
         $me = $request->user()->id;
         $report = Reports::for('today', null)->summary();
 
-        $waiting = $this->waiting()->with(['assignee:id,name', 'openTicket'])->orderBy('waiting_since')->get();
+        $waiting = Conversation::waitingForReply()->with(['assignee:id,name', 'openTicket'])->orderBy('waiting_since')->get();
         $open = Conversation::where('status', 'open')->whereNotNull('assigned_user_id')
             ->selectRaw('assigned_user_id, count(*) as n')->groupBy('assigned_user_id')->pluck('n', 'assigned_user_id');
 
@@ -86,29 +84,5 @@ class TodayController extends Controller
             ]),
             'devices' => Device::orderBy('id')->get(['id', 'name', 'color', 'channel']),
         ]);
-    }
-
-    /**
-     * Open chats where the customer wrote last, with when they began to wait: their first message
-     * after our last one. Groups are left out, as nobody there waits for one answer.
-     *
-     * @return Builder<Conversation>
-     */
-    private function waiting(): Builder
-    {
-        return Conversation::query()
-            ->where('status', 'open')
-            ->where('is_group', false)
-            ->where('last_message_from_me', false)
-            ->whereHas('messages', fn ($m) => $m->where('from_me', false))
-            ->select('conversations.*')
-            ->selectSub(
-                Message::query()->selectRaw('min(sent_at)')
-                    ->whereColumn('messages.conversation_id', 'conversations.id')
-                    ->where('from_me', false)
-                    ->whereRaw("sent_at > coalesce((select max(ours.sent_at) from messages as ours where ours.conversation_id = conversations.id and ours.from_me = 1 and ours.status != 'failed'), '1970-01-01')"),
-                'waiting_since',
-            )
-            ->whereNotNull('last_message_at');
     }
 }

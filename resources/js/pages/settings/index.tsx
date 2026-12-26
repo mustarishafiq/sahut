@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
-    Activity,
+    ServerCog,
     ChevronRight,
     Plug,
     RadioTower,
@@ -32,6 +32,8 @@ type Row = {
     title: string;
     href: string;
     icon: LucideIcon;
+    /** One of the line colours. */
+    color: string;
     /** How it stands now, so most visits end here. */
     now: string;
     /** Something to put right. */
@@ -46,6 +48,7 @@ export default function Settings({ lines, tokens, shared }: Props) {
             title: t('Lines'),
             href: '/settings/lines',
             icon: RadioTower,
+            color: 'cobalt',
             now:
                 lines.off > 0
                     ? tn(
@@ -74,6 +77,7 @@ export default function Settings({ lines, tokens, shared }: Props) {
                       title: t('Team'),
                       href: '/settings/team',
                       icon: UsersRound,
+                      color: 'rose',
                       now:
                           tn(shared.people, ':count person', ':count people') +
                           (shared.invited > 0
@@ -84,6 +88,7 @@ export default function Settings({ lines, tokens, shared }: Props) {
                       title: t('Labels and tickets'),
                       href: '/settings/labels',
                       icon: Tag,
+                      color: 'saffron',
                       now: `${tn(shared.labels, ':count label', ':count labels')}, ${tn(shared.rules, ':count rule that opens tickets by itself', ':count rules that open tickets by themselves')}`,
                   },
               ]
@@ -92,6 +97,7 @@ export default function Settings({ lines, tokens, shared }: Props) {
             title: t('Connections'),
             href: '/settings/connections',
             icon: Plug,
+            color: 'plum',
             now: [
                 shared &&
                     (shared.ai_key
@@ -114,7 +120,8 @@ export default function Settings({ lines, tokens, shared }: Props) {
                   {
                       title: t('System'),
                       href: '/settings/system',
-                      icon: Activity,
+                      icon: ServerCog,
+                      color: 'teal',
                       now: shared.alerts
                           ? t('You are told when a line disconnects')
                           : t('Nobody is told when a line disconnects'),
@@ -165,7 +172,10 @@ export default function Settings({ lines, tokens, shared }: Props) {
                                 prefetch
                                 className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-foreground/[0.025] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5"
                             >
-                                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
+                                <span
+                                    data-line={row.color}
+                                    className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--line-soft) text-(--line)"
+                                >
                                     <row.icon
                                         className="size-5"
                                         strokeWidth={1.8}

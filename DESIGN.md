@@ -1,30 +1,32 @@
 # Design system
 
-Calm and plain: a pale grey ground, one white pane to work in, one typeface, and one green for whatever wants attention. A line is told apart by a small dot in its colour and nothing bigger. When in doubt, take something out. Tokens live in `resources/css/app.css`.
+White panes on a pale green-grey ground, one typeface, and one green for main actions. The other colours are lively but always mean something: a line, a person, a label, a ticket's status. Never colour for decoration alone. Tokens live in `resources/css/app.css`.
 
 ## Colour
 
 | Token                | Light     | Dark      | Use                                                        |
 | -------------------- | --------- | --------- | ---------------------------------------------------------- |
-| `--background`       | `#f5f6f6` | `#121415` | The ground, the menu included                              |
+| `--background`       | `#f3f7f5` | `#121415` | The ground, the menu included                              |
 | `--card`             | `#ffffff` | `#1a1d1e` | Panes you work in                                          |
-| `--foreground`       | `#1b1f1e` | `#eceeee` | Ink                                                        |
+| `--foreground`       | `#1b1f1e` | `#ecefee` | Ink                                                        |
 | `--muted-foreground` | `#5c6563` | `#9fa8a5` | Secondary text                                             |
-| `--primary`          | `#0f6b52` | `#6fcfa9` | Main actions, unread counts, sender names on own messages  |
-| `--bubble-out`       | `#e4f1ec` | `#21443a` | The team's own messages                                    |
-| `--accent`           | `#edf0ef` | `#262b2c` | The picked row in a list                                   |
-| `--lamp`             | `#d9a514` | `#d9b23f` | Internal notes and things that wait, never unread messages |
-| `--ok`               | `#1a8a5f` | `#6fcfa9` | Connected                                                  |
+| `--primary`          | `#08795a` | `#5fdcab` | Main actions, unread counts, sender names on own messages  |
+| `--bubble-out`       | `#d9f2e6` | `#1c4a3b` | The team's own messages                                    |
+| `--accent`           | `#e6f3ed` | `#22302c` | The picked row in a list                                   |
+| `--lamp`             | `#f0b21c` | `#f2c14a` | Internal notes and things that wait, never unread messages |
+| `--ok`               | `#12a06a` | `#4fd59d` | Connected                                                  |
 
-Line colours: `cobalt`, `teal`, `plum`, `ember`, `moss`, `rose`, `lagoon`, `saffron` (`Device::COLORS`). Put `data-line="<colour>"` on an element and use `bg-(--line)`, `text-(--line)` or `bg-(--line-soft)` inside it. Use a line's colour only for its dot (`LineDot`, or `LineChip` for the dot with the name) and its bars in Reports. No coloured text, tinted headers, or borders and tabs down one side of a row, card or quote.
+Line colours: `cobalt`, `teal`, `plum`, `ember`, `moss`, `rose`, `lagoon`, `saffron` (`Device::COLORS`). Put `data-line="<colour>"` on an element and use `bg-(--line)`, `text-(--line)` or `bg-(--line-soft)` inside it. Use a line's colour for its dot (`LineDot`, or `LineChip` for the dot with the name), its bars in Reports and its lane on Live; the rows in Settings borrow the same colours for their icons. No borders or tabs down one side of a row, card or quote.
 
-People get their own colour too, softer than line colours: a hue from their name (`hue()` in `lib/chat.ts`), set as `style="--who: <hue>"` with `data-who`, read through `text-(--who-ink)` and `bg-(--who-soft)`. Avatars and sender names in group chats use it, so who said what reads at a glance. Labels are plain grey chips.
+People get their own colour too, softer than line colours: a hue from their name (`hue()` in `lib/chat.ts`), set as `style="--who: <hue>"` with `data-who`, read through `text-(--who-ink)` and `bg-(--who-soft)`. Avatars and sender names in group chats use it, so who said what reads at a glance. Labels are chips in a soft colour from their name, the same way.
 
-Tickets: "#12" with a status icon (open: filled dot, waiting: clock, resolved: check), and a priority badge where only High and Urgent take the destructive colour, so the eye goes to what is pressing. In a chat the ticket sits in a thin bar under the header; on a list row it shows only when High or Urgent besides the number. Statuses are Open, Waiting and Resolved; a waiting ticket goes back to Open when the customer replies. Types are Order, Delivery, Payment, Complaint and Other. The Tickets page is a board of three columns, Open, Waiting and Resolved (the last seven days). A card moves by dragging or from its menu, and opens its chat; there is no separate ticket screen. On a phone the columns are three tabs.
+Tickets: "#12" with a status icon (open: filled dot, waiting: clock, resolved: check), and a priority badge where only High and Urgent take the destructive colour, so the eye goes to what is pressing. In a chat the ticket sits in a thin bar under the header; on a list row it shows only when High or Urgent besides the number. Statuses are Open, Waiting and Resolved; a waiting ticket goes back to Open when the customer replies. Types are Order, Delivery, Payment, Complaint and Other. The Tickets page is a board of three columns, Open, Waiting and Resolved (the last seven days). A card moves by dragging or from its menu, and opens its chat; there is no separate ticket screen. On a phone the columns are three tabs. Each column's ground has its status colour: blue for ours to do, amber for theirs, green for done.
 
 The customer panel sits to the right of a chat on wide screens (the panel button in the chat header shows or hides it, remembered) and opens as a sheet on smaller ones. Where the header has no room for the button, the person's name opens it, and it holds the labels too. Its details belong to the phone number, not the chat, so they follow the person to every line; group chats have none. "Full history" leads to the customer's own page.
 
 Today is the first page: how many customers wait for an answer, then who they are, longest wait first, with a bar that fills towards an hour and turns red past the target. Beside it: what is yours (mentions and tickets), the day so far, and who has how many open chats. "Take" assigns a chat without leaving.
+
+Live is the page to keep open, on a desk or a TV on the wall. Each line has a lane where time runs to the right and ends at "now". A customer's question starts a bar that grows until somebody answers it: amber with a running clock, red past the target, their face riding on "now". Answered, it stops, takes the line's colour and drifts away to the left with a check. So whatever still touches "now" is still waiting (`components/live/stage.tsx`). Four figures stand above; what just happened and who is replying stand below. "Full screen" hides the menu and keeps the screen awake. The page asks `/live/pulse` every two seconds and loads again only when something changed; when the server is out of reach the clock says so.
 
 Customers lists people, not chats: one row per phone number or email address however many lines they used. A customer's page has what the team knows on the left and, on the right, everything that happened, newest first.
 
@@ -58,7 +60,7 @@ When nobody can reply, a bar takes the place of the reply box, says why and offe
 
 - **Computers** (`lg`): a 216px menu with names, then every line with its open chats (click one to filter the Inbox).
 - **Tablets** (`md`): the menu is a 64px rail of icons; list and chat side by side.
-- **Phones** (from 320px): one thing at a time, and a bar of five at the bottom that leaves while a chat is open. Controls are at least 40px high. What does not fit in the bar (Reports, Settings, logging out) is a panel under More.
+- **Phones** (from 320px): one thing at a time, and a bar of five at the bottom that leaves while a chat is open. Controls are at least 40px high. What does not fit in the bar (Customers, Reports, Settings, logging out) is a panel under More.
 - Views of a list are a `Segmented` control. Handing a chat over is `AssignButton`: a panel below `lg`, a dialog above.
 - Signing in: the form on the left, a sample chat on the right on computers only.
 
@@ -82,13 +84,13 @@ Motion answers something that happened, never decorates (`motion/react`, one spr
 - Things that appear and go (attachment chip, the "line disconnected" banner and strip) open and fold in height.
 - Pairing: each new QR sharpens in; linking ends with the check popping in and one ring.
 
-Only the red "disconnected" light, the waiting status dot and the red dot while a voice note records move on their own. `MotionConfig reducedMotion="user"` and the CSS rule in `app.css` turn motion off for people who ask their system for less.
+Only the light beside the clock on Live, the red "disconnected" light, the waiting status dot and the red dot while a voice note records move on their own. `MotionConfig reducedMotion="user"` and the CSS rule in `app.css` turn motion off for people who ask their system for less.
 
 ## Words
 
 Bahasa Melayu and English, plain and short, in the user's words. Write English in the code, inside `t('…')` in React or `__('…')` in PHP, and its Malay in `lang/ms.json`; `tn(count, one, many)` for counts. Whole sentences only, with `:name` for what changes, never pieces joined together. Malay is everyday office Malay with "anda".
 
-- Names: Today, Inbox, Tickets, Customers, Reports, Settings; a line is a WhatsApp number or a mailbox. People who write are customers. The switch is "AI can reply"; AI replies are signed "AI assistant".
+- Names: Today, Live, Inbox, Tickets, Customers, Reports, Settings; a line is a WhatsApp number or a mailbox. People who write are customers. The switch is "AI can reply"; AI replies are signed "AI assistant".
 - Kinds of line: "WhatsApp by QR code", "Official WhatsApp", "Email".
 - Line states: Connected, Waiting for scan, Not linked, Disconnected. Conversation statuses: Open, Done.
 - Buttons are verbs: "Scan QR", "Fix connection", "Reply via <line>", "Done".

@@ -9,6 +9,7 @@ use App\Http\Controllers\GatewayWebhookController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LiveController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NoteController;
@@ -40,6 +41,8 @@ Route::middleware(['guest', 'throttle:30,1'])->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/', TodayController::class)->name('home');
+    Route::get('live', LiveController::class)->name('live');
+    Route::get('live/pulse', [LiveController::class, 'pulse'])->name('live.pulse');
     Route::redirect('dashboard', '/')->name('dashboard');
 
     Route::get('inbox/{conversation?}', [InboxController::class, 'index'])->name('inbox');

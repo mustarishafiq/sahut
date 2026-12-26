@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ChevronDown, ChevronLeft, ChevronRight, Tag } from 'lucide-react';
 import { Avatar } from '@/components/avatar';
+import { LabelChip } from '@/components/chat/labels';
 import { LineChip, LineDot } from '@/components/chat/line';
 import { TicketNumber } from '@/components/chat/ticket';
 import { SearchBox } from '@/components/search-box';
@@ -306,12 +307,7 @@ function Row({
                     <TicketNumber ticket={c.ticket} className="mr-1 text-xs" />
                 )}
                 {c.labels.slice(0, 3).map((l) => (
-                    <span
-                        key={l.id}
-                        className="max-w-full truncate rounded-full bg-muted px-2 py-0.5 text-xs"
-                    >
-                        {l.name}
-                    </span>
+                    <LabelChip key={l.id} label={l} className="text-xs" />
                 ))}
             </div>
             <span className="text-right text-xs text-muted-foreground tabular-nums max-lg:hidden">

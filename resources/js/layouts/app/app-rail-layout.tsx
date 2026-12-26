@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
+    Activity,
     ChartLine,
     Inbox,
     LogOut,
@@ -42,6 +43,7 @@ type Item = { title: string; href: string; icon: LucideIcon };
 
 const items: Item[] = [
     { title: t('Today'), href: '/', icon: Sun },
+    { title: t('Live'), href: '/live', icon: Activity },
     { title: t('Inbox'), href: '/inbox', icon: Inbox },
     { title: t('Tickets'), href: '/tickets', icon: Ticket },
     { title: t('Customers'), href: '/customers', icon: UsersRound },
@@ -298,7 +300,7 @@ export default function AppRailLayout({
                         </Link>
                     ))}
                     <More
-                        items={[items[4], settings]}
+                        items={[...items.slice(4), settings]}
                         active={active}
                         user={user}
                         down={down.length}
@@ -333,7 +335,8 @@ function RailLink({
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                         'relative isolate flex h-11 items-center justify-center gap-3 rounded-[0.625rem] text-[0.9375rem] font-medium text-foreground/75 transition-colors hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:h-10 lg:justify-start lg:px-3',
-                        active && 'font-semibold text-foreground',
+                        active &&
+                            'font-semibold text-primary hover:text-primary',
                     )}
                 >
                     <item.icon

@@ -76,6 +76,13 @@ const LIVE = ['columns', 'counts', 'mineCount', 'unreadTotal', 'menuLines'];
 const ORDER: TicketStatus[] = ['open', 'waiting', 'resolved'];
 const PRIORITIES: TicketPriority[] = ['urgent', 'high', 'normal', 'low'];
 
+/** Each status has a colour: ours to do, theirs, done. */
+const COLUMN: Record<TicketStatus, { ground: string; icon: string }> = {
+    open: { ground: 'md:bg-(--status-open)', icon: 'text-(--line-cobalt)' },
+    waiting: { ground: 'md:bg-(--status-waiting)', icon: 'text-lamp' },
+    resolved: { ground: 'md:bg-(--status-resolved)', icon: 'text-ok' },
+};
+
 /** What a column means, under its name. */
 const HINT: Record<TicketStatus, string> = {
     open: t('We have something to do'),
@@ -266,7 +273,8 @@ export default function Tickets(props: Props) {
                                         setDragged(null);
                                     }}
                                     className={cn(
-                                        'min-h-0 flex-col rounded-2xl transition-colors md:flex md:bg-muted/70 md:p-2',
+                                        'min-h-0 flex-col rounded-2xl transition-colors md:flex md:p-2',
+                                        COLUMN[status].ground,
                                         column === status ? 'flex' : 'hidden',
                                         over === status &&
                                             dragged?.status !== status &&
@@ -275,7 +283,12 @@ export default function Tickets(props: Props) {
                                 >
                                     <div className="hidden px-2 pt-1.5 pb-3 md:block">
                                         <h2 className="flex items-center gap-2 font-semibold">
-                                            <s.icon className="size-4" />
+                                            <s.icon
+                                                className={cn(
+                                                    'size-4',
+                                                    COLUMN[status].icon,
+                                                )}
+                                            />
                                             {s.label}
                                             <span className="ml-auto text-sm font-normal text-muted-foreground tabular-nums">
                                                 {counts[status]}

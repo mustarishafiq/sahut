@@ -10,9 +10,8 @@
 /*
  * Sahut design system.
  *
- * Calm and plain: white panes on a pale grey ground, one typeface, one green for whatever
- * wants attention (main actions, unread counts, the team's own messages). A line is told
- * apart by a small dot in its colour and nothing bigger.
+ * White panes on a pale green-grey ground, one typeface, one green for main actions. The rest of
+ * the colour always means something: a line, a person, a label, a ticket's status.
  *
  *   ground (--background)  behind everything, the menu included
  *   pane   (--card)        what you work in: list, thread, cards
@@ -53,6 +52,7 @@
     --color-ring: var(--ring);
     --color-lamp: var(--lamp);
     --color-ok: var(--ok);
+    --color-ok-ink: var(--ok-ink);
     --color-bubble-out: var(--bubble-out);
     --color-bubble-in: var(--bubble-in);
 
@@ -75,40 +75,56 @@
 }
 
 :root {
-    --background: #f5f6f6;
+    --background: #f3f7f5;
     --foreground: #1b1f1e;
     --card: #ffffff;
     --card-foreground: #1b1f1e;
     --popover: #ffffff;
     --popover-foreground: #1b1f1e;
-    --primary: #0f6b52;
+    --primary: #08795a;
     --primary-foreground: #ffffff;
-    --secondary: #eceeee;
+    --secondary: #e8efec;
     --secondary-foreground: #1b1f1e;
-    --muted: #eef0ef;
+    --muted: #ebf1ee;
     --muted-foreground: #5c6563;
-    --accent: #edf0ef;
+    --accent: #e6f3ed;
     --accent-foreground: #1b1f1e;
-    --destructive: #b93a2b;
-    --destructive-foreground: #b93a2b;
-    --border: #e6e9e8;
+    --destructive: #d13a2c;
+    --destructive-foreground: #d13a2c;
+    --border: #e0e8e4;
     --input: #d3d8d6;
-    --ring: #0f6b52;
-    --lamp: #d9a514;
-    --ok: #1a8a5f;
-    --bubble-in: #f0f2f1;
-    --bubble-out: #e4f1ec;
+    --ring: #08795a;
+    --lamp: #f0b21c;
+    --ok: #12a06a;
+    --bubble-in: #eef3f1;
+    --bubble-out: #d9f2e6;
     --radius: 0.75rem;
 
     /* Number colours. --line is set per element from data-line. */
-    --line-cobalt: #3b6fd4;
-    --line-teal: #1f8f86;
-    --line-plum: #7a5bc7;
-    --line-ember: #d9663a;
-    --line-moss: #5f8f2c;
-    --line-rose: #c24a77;
-    --line-lagoon: #2b8dad;
-    --line-saffron: #b58a12;
+    --line-cobalt: #2f6df0;
+    --line-teal: #0c9f94;
+    --line-plum: #7d53e6;
+    --line-ember: #f0652f;
+    --line-moss: #5c9a1b;
+    --line-rose: #dd4379;
+    --line-lagoon: #0f97c4;
+    --line-saffron: #e0a10f;
+    /* Yellow that can be read as text. */
+    --line-saffron-ink: #8a5a00;
+    --ok-ink: #08754c;
+
+    /* Ground of the ticket board's columns. */
+    --status-open: color-mix(
+        in oklab,
+        var(--line-cobalt) 9%,
+        var(--background)
+    );
+    --status-waiting: color-mix(in oklab, var(--lamp) 14%, var(--background));
+    --status-resolved: color-mix(in oklab, var(--ok) 11%, var(--background));
+
+    /* A question still open on the Live page: within the target, and past it. */
+    --wait-bar: color-mix(in oklab, var(--lamp) 42%, var(--card));
+    --late-bar: color-mix(in oklab, var(--destructive) 24%, var(--card));
 
     /* Glass */
     --glass-tint: #ffffff;
@@ -127,14 +143,14 @@
     --chart-4: var(--line-plum);
     --chart-5: var(--line-ember);
 
-    --sidebar: #f5f6f6;
+    --sidebar: #f3f7f5;
     --sidebar-foreground: #1b1f1e;
-    --sidebar-primary: #0f6b52;
+    --sidebar-primary: #08795a;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e5e9e7;
+    --sidebar-accent: #d8eee4;
     --sidebar-accent-foreground: #1b1f1e;
-    --sidebar-border: #e6e9e8;
-    --sidebar-ring: #0f6b52;
+    --sidebar-border: #e0e8e4;
+    --sidebar-ring: #08795a;
 }
 
 .dark {
@@ -144,32 +160,34 @@
     --card-foreground: #eceeee;
     --popover: #202425;
     --popover-foreground: #eceeee;
-    --primary: #6fcfa9;
+    --primary: #5fdcab;
     --primary-foreground: #10211a;
     --secondary: #262b2c;
     --secondary-foreground: #eceeee;
     --muted: #24292a;
     --muted-foreground: #9fa8a5;
-    --accent: #262b2c;
+    --accent: #22302c;
     --accent-foreground: #eceeee;
     --destructive: #f08272;
     --destructive-foreground: #f08272;
     --border: #2c3133;
     --input: #3c4345;
-    --ring: #6fcfa9;
-    --lamp: #d9b23f;
-    --ok: #6fcfa9;
+    --ring: #5fdcab;
+    --lamp: #f2c14a;
+    --ok: #4fd59d;
     --bubble-in: #272c2e;
-    --bubble-out: #21443a;
+    --bubble-out: #1c4a3b;
 
-    --line-cobalt: #6e9bee;
-    --line-teal: #4fbdb1;
-    --line-plum: #a68ceb;
-    --line-ember: #ee8a62;
-    --line-moss: #98c262;
-    --line-rose: #e886a8;
-    --line-lagoon: #5cbbd6;
-    --line-saffron: #d9b23f;
+    --line-cobalt: #6a9dff;
+    --line-teal: #3fd0c2;
+    --line-plum: #ae90ff;
+    --line-ember: #ff8a5b;
+    --line-moss: #9fd455;
+    --line-rose: #ff83ab;
+    --line-lagoon: #4cc6ee;
+    --line-saffron: #f2c14a;
+    --line-saffron-ink: #f6cf6d;
+    --ok-ink: #6fe0b0;
 
     --glass-tint: #202425;
     --glass-tint-strong: #1f2324;
@@ -185,7 +203,7 @@
     --sidebar-foreground: #eceeee;
     --sidebar-primary: #6fcfa9;
     --sidebar-primary-foreground: #10211a;
-    --sidebar-accent: #24292a;
+    --sidebar-accent: #1d3a30;
     --sidebar-accent-foreground: #eceeee;
     --sidebar-border: #2c3133;
     --sidebar-ring: #6fcfa9;
@@ -196,18 +214,24 @@
  * so people in a group chat are told apart. Softer than number colours, which keep their meaning.
  */
 [data-who] {
-    --who-ink: oklch(0.5 0.13 var(--who));
-    --who-soft: oklch(0.5 0.13 var(--who) / 0.13);
+    --who-ink: oklch(0.45 0.14 var(--who));
+    --who-soft: oklch(0.91 0.06 var(--who));
+    --who-fill: oklch(0.55 0.15 var(--who));
 }
 .dark [data-who] {
-    --who-ink: oklch(0.8 0.1 var(--who));
-    --who-soft: oklch(0.8 0.1 var(--who) / 0.14);
+    --who-ink: oklch(0.86 0.1 var(--who));
+    --who-soft: oklch(0.37 0.07 var(--who));
+    --who-fill: oklch(0.52 0.13 var(--who));
 }
 
 /* A line's colour, from data-line="cobalt" etc. Use var(--line) and var(--line-soft). */
 [data-line] {
     --line: var(--line-cobalt);
-    --line-soft: color-mix(in oklab, var(--line) 14%, transparent);
+    --line-soft: color-mix(in oklab, var(--line) 16%, transparent);
+    /* The Live page: the lane, an answered bar on it, and the text on that bar. */
+    --line-wash: color-mix(in oklab, var(--line) 9%, transparent);
+    --line-bar: color-mix(in oklab, var(--line) 34%, var(--card));
+    --line-on: color-mix(in oklab, var(--line) 42%, var(--foreground));
 }
 [data-line='teal'] {
     --line: var(--line-teal);

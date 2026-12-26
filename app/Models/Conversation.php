@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Email\EmailSender;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -127,5 +128,29 @@ class Conversation extends Model
             'labels' => $this->relationLoaded('labels') ? $this->labels->map->toChip()->values() : [],
             'ticket' => $this->relationLoaded('openTicket') ? $this->openTicket?->toChip() : null,
         ];
+    }
+
+    /**
+     * Open chats where the customer wrote last, with when they began to wait (`waiting_since`): their first
+     * message after our last one. Groups are left out, as nobody there waits for one answer.
+     *
+     * @return Builder<self>
+     */
+    public static function waitingForReply(): Builder
+    {
+        return self::query()
+            ->where('status', 'open')
+            ->where('is_group', false)
+            ->where('last_message_from_me', false)
+            ->whereHas('messages', fn ($m) => $m->where('from_me', false))
+            ->select('conversations.*')
+            ->selectSub(
+                Message::query()->selectRaw('min(sent_at)')
+                    ->whereColumn('messages.conversation_id', 'conversations.id')
+                    ->where('from_me', false)
+                    ->whereRaw("sent_at > coalesce((select max(ours.sent_at) from messages as ours where ours.conversation_id = conversations.id and ours.from_me = 1 and ours.status != 'failed'), '1970-01-01')"),
+                'waiting_since',
+            )
+            ->whereNotNull('last_message_at');
     }
 }

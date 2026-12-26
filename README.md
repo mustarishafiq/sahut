@@ -24,6 +24,8 @@ Run the scheduler too (every minute it checks the lines for alerts and fetches n
 
 Herd serves it at http://sahut.test. Make the first account with `php artisan sahut:owner you@example.com`, sign in, open **Settings › Lines** (`/settings/lines`), add a number and scan the QR code from the phone (WhatsApp › Settings › Linked devices › Link a device).
 
+To look around with made-up chats: `php artisan db:seed --class=DemoSeeder`. Then `php artisan demo:live` makes that shop's customers write and its team reply for half an hour, to watch on the **Live** page. It writes only to the demo lines and sends nothing.
+
 Sample chats for looking at the interface: `php artisan db:seed --class=DemoSeeder` (their numbers are not linked, so replies to them fail).
 
 ## Official WhatsApp (Meta Cloud API)

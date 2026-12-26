@@ -14,6 +14,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '@/components/avatar';
+import { LabelChip } from '@/components/chat/labels';
 import { CopyId } from '@/components/chat/copy-id';
 import { LineChip } from '@/components/chat/line';
 import { PriorityBadge } from '@/components/chat/ticket';
@@ -201,11 +202,11 @@ export default function Customer(props: Props) {
                                     className="mt-4 flex flex-wrap gap-1.5"
                                 >
                                     {customer.labels.map((l) => (
-                                        <li
-                                            key={l.id}
-                                            className="rounded-full bg-muted px-2.5 py-1 text-xs"
-                                        >
-                                            {l.name}
+                                        <li key={l.id} className="flex min-w-0">
+                                            <LabelChip
+                                                label={l}
+                                                className="py-0.5 text-xs"
+                                            />
                                         </li>
                                     ))}
                                 </ul>

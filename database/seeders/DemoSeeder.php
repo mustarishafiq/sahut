@@ -9,6 +9,7 @@ use App\Models\Requester;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 
 /**
@@ -101,6 +102,9 @@ class DemoSeeder extends Seeder
             [true, 'Terima kasih Jason. Boleh hantar resit?', 60 * 5 - 9, $aina],
         ], assignee: $aina, notes: [[$mei, "@{$owner->name} boleh semak akaun bank? Belum nampak RM 1,240 masuk", 25]],
             ticket: ['Resit bayaran 2 rim', 'waiting', 'normal', 60 * 5 - 9, 'payment', $aina]);
+
+        // The last three hours, for the Live page.
+        Artisan::call('demo:live', ['--backfill' => true]);
 
         // What the team knows about a few of them.
         Requester::updateOrCreate(['phone' => '60172233445'], ['name' => 'Hafiz Rosli', 'address' => 'Seksyen 7, Shah Alam', 'note' => 'Hantar motor hari Selasa. Suka bayar guna QR.', 'updated_by' => $aina->id]);
