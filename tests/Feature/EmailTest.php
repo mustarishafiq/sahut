@@ -172,10 +172,10 @@ test('the person who wrote has details and tickets kept by email address, and no
     $this->actingAs(User::factory()->create());
     [$a, $b] = Conversation::orderBy('id')->get();
 
-    $this->put("/conversations/{$a->id}/requester", ['name' => 'Farah', 'department' => 'Finance'])->assertRedirect();
+    $this->put("/conversations/{$a->id}/requester", ['name' => 'Farah', 'company' => 'Kedai Maju'])->assertRedirect();
     $this->get("/inbox/{$b->id}")->assertOk()->assertDontSee('HUSH')
-        ->assertInertia(fn ($p) => $p->where('active.requester.profile.department', 'Finance')->where('active.requester.ticket_count', 1)->where('active.reply_to.to', 'farah@client.test')->where('active.messages.0.email.subject', 'Lain'));
-    $this->get('/lines')->assertOk()->assertDontSee('HUSH');
+        ->assertInertia(fn ($p) => $p->where('active.requester.profile.company', 'Kedai Maju')->where('active.requester.ticket_count', 1)->where('active.reply_to.to', 'farah@client.test')->where('active.messages.0.email.subject', 'Lain'));
+    $this->get('/settings/lines')->assertOk()->assertDontSee('HUSH');
 });
 
 test('a saved password is not sent to a different server', function () {

@@ -20,13 +20,19 @@ Line colours: `cobalt`, `teal`, `plum`, `ember`, `moss`, `rose`, `lagoon`, `saff
 
 People get their own colour too, softer than line colours: a hue from their name (`hue()` in `lib/chat.ts`), set as `style="--who: <hue>"` with `data-who`, read through `text-(--who-ink)` and `bg-(--who-soft)`. Avatars and sender names in group chats use it, so who said what reads at a glance. Labels are plain grey chips.
 
-Tickets: "#12" with a status icon (open: filled dot, waiting: clock, resolved: check), and a priority badge where only High and Urgent take the destructive colour, so the eye goes to what is pressing. In a chat the ticket sits in a thin bar under the header; on a list row it shows only when High or Urgent besides the number. Statuses are Open, Waiting and Resolved; a waiting ticket goes back to Open when the requester replies. The Tickets page is a list and a detail, like the Inbox: the list on the left (subject, then priority when pressing, number and requester, a red dot while nobody has replied), and on the right the picked ticket with its status, type, assignee and line changeable in place, its chat and notes with a box to reply or add a note, and the requester panel on wide screens. On a wide screen the first ticket opens by itself; on a phone the list and the ticket are two screens.
+Tickets: "#12" with a status icon (open: filled dot, waiting: clock, resolved: check), and a priority badge where only High and Urgent take the destructive colour, so the eye goes to what is pressing. In a chat the ticket sits in a thin bar under the header; on a list row it shows only when High or Urgent besides the number. Statuses are Open, Waiting and Resolved; a waiting ticket goes back to Open when the customer replies. Types are Order, Delivery, Payment, Complaint and Other. The Tickets page is a board of three columns, Open, Waiting and Resolved (the last seven days). A card moves by dragging or from its menu, and opens its chat; there is no separate ticket screen. On a phone the columns are three tabs.
 
-The requester panel sits to the right of a chat on wide screens (the panel button in the chat header shows or hides it, remembered) and opens as a sheet on smaller ones. Where the header has no room for the button, the person's name opens it, and it holds the labels too. Its details belong to the phone number, not the chat, so they follow the person to every line; group chats have none.
+The customer panel sits to the right of a chat on wide screens (the panel button in the chat header shows or hides it, remembered) and opens as a sheet on smaller ones. Where the header has no room for the button, the person's name opens it, and it holds the labels too. Its details belong to the phone number, not the chat, so they follow the person to every line; group chats have none. "Full history" leads to the customer's own page.
 
-Reports are a dashboard: six figure tiles (each with its change against the period before, red only when it got worse, message counts never red, and a small trend line where there is one), then charts: messages in (columns) with replies sent (a line) by day, or by hour for Today; first reply by day against the target (dashed, `--ok`; dots red when slower); messages by hour of day with the busiest hour drawn stronger; lines as bars in their own colours, busiest first; tickets by priority (one stacked bar) and by type; then the team table with a bar in each person's colour. Charts are drawn by hand (`components/reports/charts.tsx`, no chart library): HTML bars, SVG lines, a tooltip on hover. Reply times are medians, counted around the clock, in Malaysia time (`config/reports.php`).
+Today is the first page: how many customers wait for an answer, then who they are, longest wait first, with a bar that fills towards an hour and turns red past the target. Beside it: what is yours (mentions and tickets), the day so far, and who has how many open chats. "Take" assigns a chat without leaving.
 
-Settings › System check lists what the server still needs, grouped, one row per check: a red cross for what is broken, a lamp-coloured warning for what to look at, a dashed circle for optional things not set up, a green check for the rest. Every row that is not fine says how to fix it, with settings and commands as code that selects in one click. A summary line on top counts what is left, with "Check again".
+Customers lists people, not chats: one row per phone number or email address however many lines they used. A customer's page has what the team knows on the left and, on the right, everything that happened, newest first.
+
+Reports ask four questions: how fast do we answer, how busy is it, who does the work, what do they need. Each is one row, with the answer as one figure that starts a sentence and its change on the left, and the picture behind it on the right. No tiles. Charts are drawn by hand (`components/reports/charts.tsx`, no chart library), with a tooltip on hover. Reply times are medians, counted around the clock, in Malaysia time (`config/reports.php`).
+
+Settings is one page of rows, each saying how the thing stands now, so most visits end there; a row that needs attention says so in red. The pages behind it are Account, Lines, Team, Labels and tickets, Connections and System, each with a way back on top.
+
+Settings › System lists what the server still needs, grouped, one row per check: a red cross for what is broken, a lamp-coloured warning for what to look at, a dashed circle for optional things not set up, a green check for the rest. Every row that is not fine says how to fix it, with settings and commands as code that selects in one click. A summary line on top counts what is left, with "Check again".
 
 Pictures in a chat open in a lightbox over the Inbox, not a new tab: a near-black scrim so the picture reads true, who sent it and when, "2 of 5" with arrows (and ← →) through the chat's pictures, download and open-in-new-tab, the caption below. A click on the picture shows it at full size; Esc or a click beside it closes. Stickers stay in the bubble.
 
@@ -38,7 +44,7 @@ Emails are cards, not bubbles (`components/chat/email.tsx`): full width on the g
 
 "Add line" is one dialog for every kind of line. Its top is the name plate: the start of the new line's card, with the name typed straight onto it. Below it the kind is picked in place and its fields follow; changing the kind keeps the name and colour. The dialog hangs from the top of the screen, so it grows downwards and nothing moves under the pointer. "Edit line" has the same plate (`components/lines/name-plate.tsx`), then what the line is, which cannot change, and its auto-tickets.
 
-When nobody can reply, a bar takes the place of the reply box, says why and offers the way out: red with "Open Lines" when the line is disconnected, quiet with "Choose a template" when 24 hours have passed on an official WhatsApp line. "Write a note" is always there.
+When nobody can reply, a bar takes the place of the reply box, says why and offers the way out: red with "Open lines" when the line is disconnected, quiet with "Choose a template" when 24 hours have passed on an official WhatsApp line. "Write a note" is always there.
 
 ## Surfaces
 
@@ -52,7 +58,7 @@ When nobody can reply, a bar takes the place of the reply box, says why and offe
 
 - **Computers** (`lg`): a 216px menu with names, then every line with its open chats (click one to filter the Inbox).
 - **Tablets** (`md`): the menu is a 64px rail of icons; list and chat side by side.
-- **Phones** (from 320px): one thing at a time, and a bar of five at the bottom that leaves while a chat or ticket is open. Controls are at least 40px high. The settings menu is a panel.
+- **Phones** (from 320px): one thing at a time, and a bar of five at the bottom that leaves while a chat is open. Controls are at least 40px high. What does not fit in the bar (Reports, Settings, logging out) is a panel under More.
 - Views of a list are a `Segmented` control. Handing a chat over is `AssignButton`: a panel below `lg`, a dialog above.
 - Signing in: the form on the left, a sample chat on the right on computers only.
 
@@ -80,12 +86,12 @@ Only the red "disconnected" light, the waiting status dot and the red dot while 
 
 ## Words
 
-English, plain and short, in the user's words. Sentence case everywhere ("API tokens", not "API Tokens").
+Bahasa Melayu and English, plain and short, in the user's words. Write English in the code, inside `t('…')` in React or `__('…')` in PHP, and its Malay in `lang/ms.json`; `tn(count, one, many)` for counts. Whole sentences only, with `:name` for what changes, never pieces joined together. Malay is everyday office Malay with "anda".
 
-- Names: Inbox, Tickets, Lines (a line is a WhatsApp number or a mailbox), Reports, Settings; settings pages Profile, Security, Appearance, API tokens, Alerts, Labels, Team, AI access, System check, grouped under "My account" and "System". The switch is "AI can reply"; AI replies are signed "AI assistant".
+- Names: Today, Inbox, Tickets, Customers, Reports, Settings; a line is a WhatsApp number or a mailbox. People who write are customers. The switch is "AI can reply"; AI replies are signed "AI assistant".
 - Kinds of line: "WhatsApp by QR code", "Official WhatsApp", "Email".
 - Line states: Connected, Waiting for scan, Not linked, Disconnected. Conversation statuses: Open, Done.
 - Buttons are verbs: "Scan QR", "Fix connection", "Reply via <line>", "Done".
 - Toasts say what happened, in the past tense: "Line saved.", "Token revoked."
-- Errors say what went wrong and how to fix it: "This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again."
-- No jargon the staff would not use (session, webhook, JID) outside Settings › AI access, API tokens and System check.
+- Errors say what went wrong and how to fix it: "This line is not connected to WhatsApp. Scan the QR code in Settings › Lines, then try again."
+- No jargon the staff would not use (session, webhook, JID) outside Settings › Connections and System.

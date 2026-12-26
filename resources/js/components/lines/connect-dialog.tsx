@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import type { Channel, Device, LineColor } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 export type Webhook = { url: string; token: string };
 
@@ -44,24 +45,33 @@ type Fields = {
 };
 
 const about: Record<Channel, string> = {
-    whatsapp:
+    whatsapp: t(
         'Next you get a QR code. On the phone that holds the number, open WhatsApp › Settings › Linked devices › Link a device, and scan it.',
-    whatsapp_cloud:
+    ),
+    whatsapp_cloud: t(
         'The IDs and secrets are in the Meta app, under WhatsApp › API setup and App settings › Basic.',
-    email: 'New emails in the inbox come in as chats, and replies go out from its address. Emails already there are left out.',
+    ),
+    email: t(
+        'New emails in the inbox come in as chats, and replies go out from its address. Emails already there are left out.',
+    ),
 };
 
 const providers: { key: Provider; label: string }[] = [
-    { key: 'gmail', label: 'Gmail' },
-    { key: 'imap', label: 'Mail hosting' },
-    { key: 'microsoft', label: 'Microsoft 365' },
+    { key: 'gmail', label: t('Gmail') },
+    { key: 'imap', label: t('Mail hosting') },
+    { key: 'microsoft', label: t('Microsoft 365') },
 ];
 
 const help: Record<Provider, string> = {
-    gmail: 'Turn on 2-Step Verification for this Google account, then make an app password at myaccount.google.com/apppasswords.',
-    imap: "Your host lists these servers, in cPanel under Email accounts › Connect devices. Often both are mail.yourdomain.com. The mailbox's own password works.",
-    microsoft:
+    gmail: t(
+        'Turn on 2-Step Verification for this Google account, then make an app password at myaccount.google.com/apppasswords.',
+    ),
+    imap: t(
+        "Your host lists these servers, in cPanel under Email accounts › Connect devices. Often both are mail.yourdomain.com. The mailbox's own password works.",
+    ),
+    microsoft: t(
         'In Microsoft Entra, register an app, add the application permissions Mail.Read and Mail.Send, and grant admin consent. Limit the app to this mailbox, as these permissions cover every mailbox otherwise.',
+    ),
 };
 
 /** Add a line of any kind, or change how an official number or a mailbox is connected. */
@@ -165,7 +175,9 @@ export function ConnectDialog({
         field(key, label, {
             type: 'password',
             autoComplete: 'new-password',
-            placeholder: saved ? 'Saved. Leave blank to keep it.' : undefined,
+            placeholder: saved
+                ? t('Saved. Leave blank to keep it.')
+                : undefined,
         });
 
     return (
@@ -183,15 +195,19 @@ export function ConnectDialog({
                 >
                     {line ? (
                         <DialogHeader className="border-b px-6 py-5 pr-12 text-left">
-                            <DialogTitle>Connection of {line.name}</DialogTitle>
+                            <DialogTitle>
+                                {t('Connection of :name', { name: line.name })}
+                            </DialogTitle>
                             <DialogDescription>
                                 {about[channel]}
                             </DialogDescription>
                         </DialogHeader>
                     ) : (
                         <NamePlate
-                            title="Add line"
-                            description="Name the line, pick its colour and say where its messages come from."
+                            title={t('Add line')}
+                            description={t(
+                                'Name the line, pick its colour and say where its messages come from.',
+                            )}
                             name={form.data.name}
                             color={form.data.color}
                             colors={colors}
@@ -207,7 +223,7 @@ export function ConnectDialog({
                             <>
                                 <fieldset>
                                     <legend className="mb-2 text-sm font-medium">
-                                        Where its messages come from
+                                        {t('Where its messages come from')}
                                     </legend>
                                     <div className="grid grid-cols-3 gap-2">
                                         {kinds.map(
@@ -248,9 +264,9 @@ export function ConnectDialog({
                                     <p>{about[channel]}</p>
                                     {channel === 'whatsapp' && (
                                         <p>
-                                            Use it for ordinary conversations.
-                                            WhatsApp may ban a number linked
-                                            this way if it sends in bulk.
+                                            {t(
+                                                'Use it for ordinary conversations. WhatsApp may ban a number linked this way if it sends in bulk.',
+                                            )}
                                         </p>
                                     )}
                                 </div>
@@ -260,33 +276,31 @@ export function ConnectDialog({
                         {cloud && line && webhook && (
                             <section className="grid gap-2 rounded-xl border bg-background/60 p-3.5 text-sm">
                                 <p className="font-medium">
-                                    Paste these in the Meta app to receive
-                                    messages
+                                    {t(
+                                        'Paste these in the Meta app to receive messages',
+                                    )}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                    WhatsApp › Configuration › Webhook. Save,
-                                    then subscribe to the fields “messages” and
-                                    “standby”. Replies from another app on this
-                                    number also need standby visibility for Chat
-                                    Center in Meta Business Suite › Conversation
-                                    Routing.
+                                    {t(
+                                        'WhatsApp › Configuration › Webhook. Save, then subscribe to the fields “messages” and “standby”. Replies from another app on this number also need standby visibility for Sahut in Meta Business Suite › Conversation Routing.',
+                                    )}
                                 </p>
                                 <CopyId
-                                    label="Callback URL"
+                                    label={t('Callback URL')}
                                     value={webhook.url}
                                     className="-ml-1.5"
                                 />
                                 <CopyId
-                                    label="Verify token"
+                                    label={t('Verify token')}
                                     value={webhook.token}
                                     className="-ml-1.5"
                                 />
                                 {!webhook.url.startsWith('https://') && (
                                     <p className="flex gap-1.5 text-xs text-destructive">
                                         <TriangleAlert className="mt-px size-3.5 shrink-0" />
-                                        Meta only accepts a public https
-                                        address. Set APP_URL on the server
-                                        first.
+                                        {t(
+                                            'Meta only accepts a public https address. Set APP_URL on the server first.',
+                                        )}
                                     </p>
                                 )}
                             </section>
@@ -295,28 +309,32 @@ export function ConnectDialog({
                         {cloud ? (
                             <>
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    {field('external_id', 'Phone number ID', {
-                                        inputMode: 'numeric',
-                                    })}
+                                    {field(
+                                        'external_id',
+                                        t('Phone number ID'),
+                                        {
+                                            inputMode: 'numeric',
+                                        },
+                                    )}
                                     {field(
                                         'waba_id',
-                                        'WhatsApp Business account ID',
+                                        t('WhatsApp Business account ID'),
                                         { inputMode: 'numeric' },
                                     )}
                                 </div>
-                                {secret('token', 'Access token')}
+                                {secret('token', t('Access token'))}
                                 <p className="-mt-3 text-xs text-muted-foreground">
-                                    Use a permanent token from a system user;
-                                    the one on the API setup page stops after a
-                                    day.
+                                    {t(
+                                        'Use a permanent token from a system user; the one on the API setup page stops after a day.',
+                                    )}
                                 </p>
-                                {secret('app_secret', 'App secret')}
+                                {secret('app_secret', t('App secret'))}
                             </>
                         ) : channel === 'email' ? (
                             <>
                                 <div
                                     role="radiogroup"
-                                    aria-label="Where the mailbox is"
+                                    aria-label={t('Where the mailbox is')}
                                     className="flex rounded-lg bg-muted p-0.5"
                                 >
                                     {providers.map((p) => (
@@ -342,62 +360,63 @@ export function ConnectDialog({
                                     {help[provider]}
                                 </p>
                                 <div className="grid gap-4 sm:grid-cols-2">
-                                    {field('external_id', 'Email address', {
+                                    {field('external_id', t('Email address'), {
                                         type: 'email',
                                         placeholder: 'support@company.com',
                                     })}
-                                    {field('sender_name', 'Sender name', {
+                                    {field('sender_name', t('Sender name'), {
                                         placeholder:
-                                            form.data.name || 'Optional',
+                                            form.data.name || t('Optional'),
                                         maxLength: 100,
                                     })}
                                 </div>
                                 {provider === 'gmail' &&
-                                    secret('password', 'App password')}
+                                    secret('password', t('App password'))}
                                 {provider === 'imap' && (
                                     <>
                                         <div className="grid grid-cols-[1fr_6rem] gap-4">
                                             {field(
                                                 'imap_host',
-                                                'Incoming server (IMAP)',
+                                                t('Incoming server (IMAP)'),
                                                 {
                                                     placeholder:
                                                         'mail.company.com',
                                                 },
                                             )}
-                                            {field('imap_port', 'Port', {
+                                            {field('imap_port', t('Port'), {
                                                 inputMode: 'numeric',
                                             })}
                                             {field(
                                                 'smtp_host',
-                                                'Outgoing server (SMTP)',
+                                                t('Outgoing server (SMTP)'),
                                                 {
                                                     placeholder:
                                                         'mail.company.com',
                                                 },
                                             )}
-                                            {field('smtp_port', 'Port', {
+                                            {field('smtp_port', t('Port'), {
                                                 inputMode: 'numeric',
                                             })}
                                         </div>
                                         <div className="grid gap-4 sm:grid-cols-2">
-                                            {field('username', 'Username', {
-                                                placeholder:
+                                            {field('username', t('Username'), {
+                                                placeholder: t(
                                                     'Same as the email address',
+                                                ),
                                             })}
-                                            {secret('password', 'Password')}
+                                            {secret('password', t('Password'))}
                                         </div>
                                     </>
                                 )}
                                 {provider === 'microsoft' && (
                                     <>
                                         <div className="grid gap-4 sm:grid-cols-2">
-                                            {field('tenant_id', 'Tenant ID')}
-                                            {field('client_id', 'Client ID')}
+                                            {field('tenant_id', t('Tenant ID'))}
+                                            {field('client_id', t('Client ID'))}
                                         </div>
                                         {secret(
                                             'client_secret',
-                                            'Client secret',
+                                            t('Client secret'),
                                         )}
                                     </>
                                 )}
@@ -417,16 +436,16 @@ export function ConnectDialog({
 
                     <DialogFooter className="flex-row justify-end border-t px-6 py-4">
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
                             {form.processing
-                                ? 'Connecting…'
+                                ? t('Connecting…')
                                 : line
-                                  ? 'Connect'
+                                  ? t('Connect')
                                   : channel === 'whatsapp'
-                                    ? 'Add and show QR code'
-                                    : 'Connect and add'}
+                                    ? t('Add and show QR code')
+                                    : t('Connect and add')}
                         </Button>
                     </DialogFooter>
                 </form>

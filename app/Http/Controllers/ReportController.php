@@ -32,7 +32,7 @@ class ReportController extends Controller
             'timeline' => $report->timeline(),
             'hours' => $report->hours(),
             'devices' => Device::orderBy('name')->get(['id', 'name', 'color']),
-            'ticketTypes' => Ticket::TYPES,
+            'ticketTypes' => Ticket::types(),
         ]);
     }
 }

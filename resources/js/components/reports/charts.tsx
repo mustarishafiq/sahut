@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /**
@@ -192,7 +193,7 @@ export function ColumnChart({
                                     {lineLabel}:{' '}
                                     {showLine
                                         ? showLine(tip.line)
-                                        : (tip.line ?? '—')}
+                                        : (tip.line ?? '–')}
                                 </div>
                             )}
                         </div>
@@ -270,8 +271,8 @@ export function LineChart({
                         className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-(--ok)"
                         style={{ top: `${y(target)}%` }}
                     >
-                        <span className="absolute right-0 bottom-0.5 text-2xs text-(--ok)">
-                            Target {target} min
+                        <span className="absolute right-0 bottom-0.5 rounded bg-card px-1 text-2xs text-(--ok)">
+                            {t('Target :count min', { count: target })}
                         </span>
                     </div>
                     <svg
@@ -327,7 +328,7 @@ export function LineChart({
                         >
                             <div className="font-medium">{tip.title}</div>
                             <div className="tabular-nums">
-                                First reply: {show(tip.value)}
+                                {t('First reply')}: {show(tip.value)}
                             </div>
                         </div>
                     )}
@@ -392,95 +393,5 @@ export function BarRow({
                 {note}
             </span>
         </li>
-    );
-}
-
-/** A tiny trend line for a figure tile. */
-export function Spark({
-    values,
-    className,
-}: {
-    values: (number | null)[];
-    className?: string;
-}) {
-    const v = values.map((x) => x ?? 0);
-    const max = Math.max(1, ...v);
-
-    if (v.length < 2) {
-        return null;
-    }
-
-    const pts = v
-        .map((x, i) => `${(i / (v.length - 1)) * 100},${30 - (x / max) * 28}`)
-        .join(' ');
-
-    return (
-        <svg
-            viewBox="0 0 100 32"
-            preserveAspectRatio="none"
-            className={cn('h-8 w-full overflow-visible', className)}
-            aria-hidden
-        >
-            <polyline
-                points={`0,32 ${pts} 100,32`}
-                className="fill-current opacity-10"
-                stroke="none"
-            />
-            <polyline
-                points={pts}
-                fill="none"
-                className="stroke-current"
-                strokeWidth={1.5}
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-            />
-        </svg>
-    );
-}
-
-/** Parts of a whole as one rounded bar, with a legend. */
-export function StackBar({
-    parts,
-}: {
-    parts: {
-        key: string;
-        label: React.ReactNode;
-        value: number;
-        className: string;
-    }[];
-}) {
-    const total = parts.reduce((s, p) => s + p.value, 0);
-
-    return (
-        <div>
-            <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-muted">
-                {total > 0 &&
-                    parts
-                        .filter((p) => p.value > 0)
-                        .map((p) => (
-                            <span
-                                key={p.key}
-                                className={cn('h-full', p.className)}
-                                style={{ width: `${(p.value / total) * 100}%` }}
-                            />
-                        ))}
-            </div>
-            <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-                {parts.map((p) => (
-                    <li
-                        key={p.key}
-                        className="inline-flex items-center gap-1.5"
-                    >
-                        <span
-                            className={cn('size-2 rounded-full', p.className)}
-                        />
-                        {p.label}
-                        <span className="text-foreground tabular-nums">
-                            {p.value}
-                        </span>
-                    </li>
-                ))}
-            </ul>
-        </div>
     );
 }

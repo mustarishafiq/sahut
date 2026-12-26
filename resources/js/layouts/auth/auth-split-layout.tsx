@@ -1,9 +1,11 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { LineDot } from '@/components/chat/line';
+import { LanguageSwitch } from '@/components/language';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
+import { t } from '@/lib/i18n';
 
 /** The form on the left; on computers, a small sample of what happens inside on the right. */
 export default function AuthSplitLayout({
@@ -15,13 +17,16 @@ export default function AuthSplitLayout({
         <div className="flex min-h-dvh bg-card">
             <div className="flex w-full flex-col px-5 py-6 sm:px-10 lg:w-[47%] lg:py-10">
                 <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
-                    <Link
-                        href={home()}
-                        className="flex items-center gap-2.5 self-start rounded-md text-xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                        <AppLogoIcon className="size-8" />
-                        Sahut
-                    </Link>
+                    <div className="flex items-center justify-between gap-4">
+                        <Link
+                            href={home()}
+                            className="flex items-center gap-2.5 rounded-md text-xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            <AppLogoIcon className="size-8" />
+                            Sahut
+                        </Link>
+                        <LanguageSwitch short />
+                    </div>
 
                     <main className="flex flex-1 flex-col justify-center py-10">
                         <h1 className="text-3xl font-semibold tracking-tight text-balance">
@@ -38,7 +43,7 @@ export default function AuthSplitLayout({
                     </main>
 
                     <p className="text-sm text-muted-foreground">
-                        Made by{' '}
+                        {t('Made by')}{' '}
                         <a
                             href="https://mustari.my"
                             className="underline-offset-4 hover:text-foreground hover:underline"
@@ -63,16 +68,18 @@ export default function AuthSplitLayout({
                                 Hafiz Rosli
                             </span>
                             <span className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                                <LineDot color="ember" /> Workshop
+                                <LineDot color="ember" />
+                                {t('Workshop')}
                             </span>
                         </span>
                     </div>
-                    <Line>Is my bike ready?</Line>
-                    <Line mine>It is. Come by any time before 7.</Line>
-                    <Line>Great, I’ll be there this afternoon.</Line>
+                    <Line>{t('Is my bike ready?')}</Line>
+                    <Line mine>{t('It is. Come by any time before 7.')}</Line>
+                    <Line>{t('Great, I’ll be there this afternoon.')}</Line>
                     <p className="mt-10 max-w-sm text-xl leading-normal text-balance">
-                        Every WhatsApp number and mailbox your business has,
-                        answered from one place.
+                        {t(
+                            'Every WhatsApp number and mailbox your business has, answered from one place.',
+                        )}
                     </p>
                 </div>
             </aside>

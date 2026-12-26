@@ -24,38 +24,51 @@ class Conversation extends Model
         ];
     }
 
+    /** @return BelongsTo<Device, $this> */
     public function device(): BelongsTo
     {
         return $this->belongsTo(Device::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_user_id');
     }
 
+    /** @return HasMany<Message, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
     }
 
+    /** @return BelongsToMany<Label, $this> */
     public function labels(): BelongsToMany
     {
         return $this->belongsToMany(Label::class)->orderBy('name');
     }
 
+    /** @return HasMany<Ticket, $this> */
     public function tickets(): HasMany
     {
         return $this->hasMany(Ticket::class);
     }
 
-    /** The ticket being worked on in this chat (open or waiting), if any. */
+    /**
+     * The ticket being worked on in this chat (open or waiting), if any.
+     *
+     * @return HasOne<Ticket, $this>
+     */
     public function openTicket(): HasOne
     {
         return $this->hasOne(Ticket::class)->ofMany(['id' => 'max'], fn ($q) => $q->where('status', '!=', 'resolved'));
     }
 
-    /** Staff-only notes; never sent to WhatsApp. */
+    /**
+     * Staff-only notes; never sent to WhatsApp.
+     *
+     * @return HasMany<Note, $this>
+     */
     public function notes(): HasMany
     {
         return $this->hasMany(Note::class);

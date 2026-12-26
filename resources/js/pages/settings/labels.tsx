@@ -3,7 +3,6 @@ import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { LabelChip } from '@/components/chat/labels';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import type { Label } from '@/types/chat';
+import { t, tn } from '@/lib/i18n';
 
 type Row = Label & { chats: number };
 
@@ -26,15 +26,14 @@ export default function Labels({ labels }: { labels: Row[] }) {
 
     return (
         <>
-            <Head title="Labels" />
-            <h1 className="sr-only">Labels</h1>
+            <Head title={t('Labels')} />
 
             <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Labels"
-                    description="Labels sort chats by what they are about, such as Order, Complaint or Wholesale. Put them on a chat from its header in the Inbox, and filter the Inbox by them. Everyone shares the same labels."
-                />
+                <p className="max-w-prose text-sm text-muted-foreground">
+                    {t(
+                        'Labels sort chats by what they are about, such as Order, Complaint or Wholesale. Put them on a chat from its header in the Inbox, and filter the Inbox by them. Everyone shares the same labels.',
+                    )}
+                </p>
 
                 <form
                     onSubmit={(e) => {
@@ -52,8 +51,8 @@ export default function Labels({ labels }: { labels: Row[] }) {
                             onChange={(e) =>
                                 add.setData('name', e.target.value)
                             }
-                            placeholder="New label, such as Wholesale"
-                            aria-label="New label"
+                            placeholder={t('New label, such as Wholesale')}
+                            aria-label={t('New label')}
                             maxLength={40}
                         />
                         <InputError message={add.errors.name} />
@@ -62,14 +61,16 @@ export default function Labels({ labels }: { labels: Row[] }) {
                         type="submit"
                         disabled={add.processing || !add.data.name.trim()}
                     >
-                        <Plus /> Add label
+                        <Plus />
+                        {t('Add label')}
                     </Button>
                 </form>
 
                 {labels.length === 0 ? (
                     <p className="rounded-2xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-                        No labels yet. Add one above, or type a name in a chat's
-                        label menu in the Inbox.
+                        {t(
+                            "No labels yet. Add one above, or type a name in a chat's label menu in the Inbox.",
+                        )}
                     </p>
                 ) : (
                     <ul className="divide-y rounded-2xl border bg-card">
@@ -92,12 +93,18 @@ export default function Labels({ labels }: { labels: Row[] }) {
             >
                 <DialogContent className="lg:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Remove {removing?.name}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Remove :name?', { name: removing?.name })}
+                        </DialogTitle>
                         <DialogDescription>
                             {removing?.chats
-                                ? `It comes off the ${removing.chats} ${removing.chats === 1 ? 'chat' : 'chats'} it is on. The chats themselves stay.`
-                                : 'No chat has this label.'}{' '}
-                            This can't be undone.
+                                ? tn(
+                                      removing.chats,
+                                      'It comes off the :count chat it is on. The chat itself stays.',
+                                      'It comes off the :count chats it is on. The chats themselves stay.',
+                                  )
+                                : t('No chat has this label.')}{' '}
+                            {t("This can't be undone.")}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -105,7 +112,7 @@ export default function Labels({ labels }: { labels: Row[] }) {
                             variant="ghost"
                             onClick={() => setRemoving(null)}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             variant="destructive"
@@ -117,7 +124,7 @@ export default function Labels({ labels }: { labels: Row[] }) {
                                 })
                             }
                         >
-                            Remove label
+                            {t('Remove label')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -167,7 +174,9 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
                                         setEditing(false);
                                     }
                                 }}
-                                aria-label={`New name for ${label.name}`}
+                                aria-label={t('New name for :name', {
+                                    name: label.name,
+                                })}
                                 maxLength={40}
                                 className="h-8"
                             />
@@ -178,7 +187,7 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
                             size="icon"
                             className="size-8"
                             disabled={form.processing}
-                            aria-label="Save name"
+                            aria-label={t('Save name')}
                         >
                             <Check />
                         </Button>
@@ -191,7 +200,7 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
                                 form.reset();
                                 setEditing(false);
                             }}
-                            aria-label="Cancel"
+                            aria-label={t('Cancel')}
                         >
                             <X />
                         </Button>
@@ -202,14 +211,13 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
                         {label.chats > 0 ? (
                             <Link
                                 href={`/inbox?view=all&label=${label.id}`}
-                                className="text-xs text-muted-foreground tabular-nums hover:text-foreground hover:underline"
+                                className="shrink-0 text-xs text-muted-foreground tabular-nums hover:text-foreground hover:underline"
                             >
-                                {label.chats}{' '}
-                                {label.chats === 1 ? 'chat' : 'chats'}
+                                {tn(label.chats, ':count chat', ':count chats')}
                             </Link>
                         ) : (
                             <span className="text-xs text-muted-foreground">
-                                Not on any chat
+                                {t('Not on any chat')}
                             </span>
                         )}
                         <div className="ml-auto flex items-center gap-1">
@@ -218,7 +226,9 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
                                 size="icon"
                                 className="size-8 text-muted-foreground"
                                 onClick={() => setEditing(true)}
-                                aria-label={`Rename ${label.name}`}
+                                aria-label={t('Rename :name', {
+                                    name: label.name,
+                                })}
                             >
                                 <Pencil />
                             </Button>
@@ -227,7 +237,9 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
                                 size="icon"
                                 className="size-8 text-muted-foreground hover:text-destructive"
                                 onClick={onRemove}
-                                aria-label={`Remove ${label.name}`}
+                                aria-label={t('Remove :name', {
+                                    name: label.name,
+                                })}
                             >
                                 <Trash2 />
                             </Button>
@@ -238,7 +250,3 @@ function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
         </motion.li>
     );
 }
-
-Labels.layout = {
-    breadcrumbs: [{ title: 'Labels', href: '/settings/labels' }],
-};

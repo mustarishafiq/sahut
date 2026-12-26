@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import type { LineColor } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 /** The top of a line's dialog, like the top of its card: its name, typed straight onto its own colour. */
 export function NamePlate({
@@ -38,7 +39,7 @@ export function NamePlate({
                 {description}
             </DialogDescription>
             <label htmlFor="line-name" className="sr-only">
-                Name
+                {t('Name')}
             </label>
             <input
                 id="line-name"
@@ -47,7 +48,7 @@ export function NamePlate({
                 maxLength={60}
                 value={name}
                 onChange={(e) => onName(e.target.value)}
-                placeholder="Name this line"
+                placeholder={t('Name this line')}
                 aria-invalid={error !== undefined}
                 aria-describedby="line-name-error"
                 className="mt-2 w-full border-b-2 border-foreground/15 bg-transparent pb-1.5 text-2xl font-semibold transition-colors outline-none placeholder:text-muted-foreground/70 focus:border-(--line) aria-invalid:border-destructive"
@@ -56,7 +57,7 @@ export function NamePlate({
                 <InputError message={error} className="mt-1.5" />
             </div>
             <fieldset className="mt-3 -ml-1.5 flex flex-wrap">
-                <legend className="sr-only">Colour</legend>
+                <legend className="sr-only">{t('Colour')}</legend>
                 {colors.map((c) => (
                     <label
                         key={c}

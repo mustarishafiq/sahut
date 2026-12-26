@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** A helpdesk ticket raised in a chat: open, waiting on the requester, or resolved. */
+/** Work raised in a chat: open, waiting on the customer, or resolved. */
 class Ticket extends Model
 {
     public const STATUSES = ['open', 'waiting', 'resolved'];
@@ -15,11 +15,10 @@ class Ticket extends Model
 
     /** What the request is about. Keys are stored; the words are shown. */
     public const TYPES = [
-        'hardware' => 'Hardware',
-        'software' => 'Software',
-        'network' => 'Network',
-        'access' => 'Account and access',
-        'printer' => 'Printer',
+        'order' => 'Order',
+        'delivery' => 'Delivery',
+        'payment' => 'Payment',
+        'complaint' => 'Complaint',
         'other' => 'Other',
     ];
 
@@ -30,21 +29,25 @@ class Ticket extends Model
         return ['first_response_at' => 'datetime', 'resolved_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Conversation, $this> */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function opener(): BelongsTo
     {
         return $this->belongsTo(User::class, 'opened_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function resolver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by');
     }
 
+    /** @return BelongsTo<TicketRule, $this> */
     public function rule(): BelongsTo
     {
         return $this->belongsTo(TicketRule::class, 'ticket_rule_id');
@@ -61,6 +64,16 @@ class Ticket extends Model
         if ($this->status !== 'resolved') {
             $this->update(['status' => 'resolved', 'resolved_at' => now(), 'resolved_by' => $userId]);
         }
+    }
+
+    /**
+     * The types with their names in the reader's language.
+     *
+     * @return array<string, string>
+     */
+    public static function types(): array
+    {
+        return array_map(fn (string $name) => (string) __($name), self::TYPES);
     }
 
     /** The short form for chips and list rows. */

@@ -2,7 +2,6 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Trash2, UserPlus, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { SecretDialog, useFlashSecret } from '@/components/secret';
 import { Button } from '@/components/ui/button';
@@ -24,6 +23,7 @@ import {
 } from '@/components/ui/select';
 import { hue, initials } from '@/lib/chat';
 import type { Role } from '@/types/auth';
+import { dateLocale, t, tn } from '@/lib/i18n';
 
 type Member = {
     id: number;
@@ -45,15 +45,15 @@ type Invitation = {
 };
 
 const roleName: Record<Role, string> = {
-    owner: 'Owner',
-    admin: 'Admin',
-    agent: 'Agent',
+    owner: t('Owner'),
+    admin: t('Admin'),
+    agent: t('Agent'),
 };
 
 const roleHint: Record<Role, string> = {
-    owner: 'Everything, and who may do what.',
-    admin: 'Lines and shared settings; can invite and remove agents.',
-    agent: 'Chats, tickets and reports.',
+    owner: t('Everything, and who may do what.'),
+    admin: t('Lines and shared settings; can invite and remove agents.'),
+    agent: t('Chats, tickets and reports.'),
 };
 
 /** Who has an account and what they may do. */
@@ -77,15 +77,14 @@ export default function Team({
 
     return (
         <>
-            <Head title="Team" />
-            <h1 className="sr-only">Team</h1>
+            <Head title={t('Team')} />
 
             <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Team"
-                    description="Nobody can sign up by themselves. Make an invite link for each person and send it to them."
-                />
+                <p className="max-w-prose text-sm text-muted-foreground">
+                    {t(
+                        'Nobody can sign up by themselves. Make an invite link for each person and send it to them.',
+                    )}
+                </p>
 
                 <form
                     onSubmit={(e) => {
@@ -106,31 +105,34 @@ export default function Team({
                                 form.setData('email', e.target.value)
                             }
                             placeholder="name@example.com"
-                            aria-label="Email address"
+                            aria-label={t('Email address')}
                             className="sm:flex-1 md:flex-none lg:flex-1"
                         />
                         <RoleSelect
                             value={form.data.role}
                             roles={roles}
-                            label="Role"
+                            label={t('Role')}
                             className="w-full sm:w-28 md:w-full lg:w-28"
                             onChange={(role) => form.setData('role', role)}
                         />
                         <Button type="submit" disabled={form.processing}>
-                            <UserPlus /> Make invite link
+                            <UserPlus />
+                            {t('Make invite link')}
                         </Button>
                     </div>
                     <InputError message={form.errors.email} className="mt-2" />
                     <InputError message={form.errors.role} className="mt-2" />
                     <p className="mt-3 text-xs text-muted-foreground">
                         {roleName[form.data.role]}: {roleHint[form.data.role]}{' '}
-                        The link works once, for {days} days.
+                        {t('The link works once, for :count days.', {
+                            count: days,
+                        })}
                     </p>
                 </form>
 
                 {invitations.length > 0 && (
                     <section>
-                        <h2 className="text-sm font-medium">Invited</h2>
+                        <h2 className="text-sm font-medium">{t('Invited')}</h2>
                         <ul className="mt-2 divide-y rounded-2xl border border-dashed">
                             {invitations.map((i) => (
                                 <li
@@ -144,8 +146,20 @@ export default function Team({
                                         <p className="text-xs text-muted-foreground">
                                             {roleName[i.role]} ·{' '}
                                             {i.expired
-                                                ? 'Link expired; invite again for a new one'
-                                                : `Until ${new Date(i.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
+                                                ? t(
+                                                      'Link expired; invite again for a new one',
+                                                  )
+                                                : t('Until :date', {
+                                                      date: new Date(
+                                                          i.expires_at,
+                                                      ).toLocaleDateString(
+                                                          dateLocale,
+                                                          {
+                                                              day: 'numeric',
+                                                              month: 'short',
+                                                          },
+                                                      ),
+                                                  })}
                                         </p>
                                     </div>
                                     {i.editable && (
@@ -153,7 +167,10 @@ export default function Team({
                                             variant="ghost"
                                             size="icon"
                                             className="size-9 text-muted-foreground"
-                                            aria-label={`Cancel the invitation for ${i.email}`}
+                                            aria-label={t(
+                                                'Cancel the invitation for :email',
+                                                { email: i.email },
+                                            )}
                                             onClick={() =>
                                                 router.delete(
                                                     `/settings/team/invitations/${i.id}`,
@@ -197,7 +214,7 @@ export default function Team({
                                         {m.me && (
                                             <span className="font-normal text-muted-foreground">
                                                 {' '}
-                                                (you)
+                                                {t('(you)')}
                                             </span>
                                         )}
                                     </p>
@@ -210,7 +227,9 @@ export default function Team({
                                         <RoleSelect
                                             value={m.role}
                                             roles={roles}
-                                            label={`Role of ${m.name}`}
+                                            label={t('Role of :name', {
+                                                name: m.name,
+                                            })}
                                             onChange={(role) =>
                                                 router.patch(
                                                     `/settings/team/${m.id}`,
@@ -223,7 +242,9 @@ export default function Team({
                                             variant="ghost"
                                             size="icon"
                                             className="size-9 text-muted-foreground hover:text-destructive"
-                                            aria-label={`Remove ${m.name}`}
+                                            aria-label={t('Remove :name', {
+                                                name: m.name,
+                                            })}
                                             onClick={() => setRemoving(m)}
                                         >
                                             <Trash2 />
@@ -248,14 +269,19 @@ export default function Team({
             >
                 <DialogContent className="lg:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Remove {removing?.name}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Remove :name?', { name: removing?.name })}
+                        </DialogTitle>
                         <DialogDescription>
-                            They are signed out at once and their API tokens
-                            stop working.
+                            {t(
+                                'They are signed out at once and their API tokens stop working.',
+                            )}
                             {removing?.open_chats
-                                ? ` Their ${removing.open_chats} open ${removing.open_chats === 1 ? 'chat goes' : 'chats go'} back to nobody.`
+                                ? ` ${tn(removing.open_chats, 'Their :count open chat goes back to nobody.', 'Their :count open chats go back to nobody.')}`
                                 : ''}{' '}
-                            Messages they sent stay. This can't be undone.
+                            {t(
+                                "Messages they sent stay. This can't be undone.",
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -263,7 +289,7 @@ export default function Team({
                             variant="ghost"
                             onClick={() => setRemoving(null)}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             variant="destructive"
@@ -275,7 +301,7 @@ export default function Team({
                                 })
                             }
                         >
-                            Remove from team
+                            {t('Remove from team')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -312,7 +338,3 @@ function RoleSelect({
         </Select>
     );
 }
-
-Team.layout = {
-    breadcrumbs: [{ title: 'Team', href: '/settings/team' }],
-};

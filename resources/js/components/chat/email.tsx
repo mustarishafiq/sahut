@@ -4,6 +4,7 @@ import { dropReply, resendReply } from '@/components/chat/outbox';
 import { clockTime, fileSize, hue, initials } from '@/lib/chat';
 import { cn } from '@/lib/utils';
 import type { Bubble } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 export type EmailItem = {
     m: Bubble;
@@ -66,7 +67,7 @@ export function EmailCard({
     pictures?: boolean;
 }) {
     const { email } = m;
-    const name = m.sender ?? email?.from ?? 'Unknown sender';
+    const name = m.sender ?? email?.from ?? t('Unknown sender');
 
     return (
         <article className="py-1.5">
@@ -102,18 +103,21 @@ export function EmailCard({
                         </p>
                         {email && email.to.length > 0 && (
                             <p className="mt-0.5 break-words">
-                                To {email.to.join(', ')}
+                                {t('To')} {email.to.join(', ')}
                             </p>
                         )}
                         {email && email.cc.length > 0 && (
                             <p className="mt-0.5 break-words">
-                                Cc {email.cc.join(', ')}
+                                {t('Cc')} {email.cc.join(', ')}
                             </p>
                         )}
                     </div>
                     <span className="flex shrink-0 items-center gap-1 pt-0.5 text-xs text-muted-foreground tabular-nums">
                         {m.status === 'pending' && (
-                            <Clock3 className="size-3" aria-label="Sending" />
+                            <Clock3
+                                className="size-3"
+                                aria-label={t('Sending')}
+                            />
                         )}
                         <time dateTime={m.at}>{clockTime(m.at)}</time>
                     </span>
@@ -127,7 +131,7 @@ export function EmailCard({
                     )}
                     {files.length > 0 && (
                         <ul
-                            aria-label="Attachments"
+                            aria-label={t('Attachments')}
                             className={cn(
                                 'flex flex-wrap gap-2',
                                 m.body && 'mt-4',
@@ -143,7 +147,7 @@ export function EmailCard({
                     {email?.history && (
                         <details className="mt-3 text-sm">
                             <summary className="w-fit cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-                                Earlier text
+                                {t('Earlier text')}
                             </summary>
                             <p className="mt-2 border-l-2 pl-3 break-words whitespace-pre-wrap text-muted-foreground">
                                 {email.history}
@@ -155,7 +159,8 @@ export function EmailCard({
                 {m.status === 'failed' && (
                     <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-destructive/25 px-4 py-2.5 text-xs">
                         <span className="min-w-0 flex-1 text-destructive">
-                            Not sent{m.error && `: ${m.error}`}
+                            {t('Not sent')}
+                            {m.error && `: ${m.error}`}
                         </span>
                         {m.id < 0 && (
                             <>
@@ -164,14 +169,14 @@ export function EmailCard({
                                     onClick={() => resendReply(-m.id)}
                                     className="font-medium text-primary hover:underline"
                                 >
-                                    Send again
+                                    {t('Send again')}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => dropReply(-m.id)}
                                     className="font-medium text-muted-foreground hover:underline"
                                 >
-                                    Remove
+                                    {t('Remove')}
                                 </button>
                             </>
                         )}
@@ -204,12 +209,12 @@ function Attachment({ m, pictures }: { m: Bubble; pictures: boolean }) {
             )}
             <span className="min-w-0">
                 <span className="block truncate font-medium">
-                    {media.name ?? 'File'}
+                    {media.name ?? t('File')}
                 </span>
                 <span className="block text-2xs text-muted-foreground">
                     {media.url
                         ? fileSize(media.size)
-                        : 'Could not be saved. Open it in the mailbox.'}
+                        : t('Could not be saved. Open it in the mailbox.')}
                 </span>
             </span>
         </>

@@ -44,7 +44,7 @@ class InvitationController extends Controller
             $invitation = Invitation::forToken($token, lock: true);
 
             if (! $invitation) {
-                throw ValidationException::withMessages(['name' => 'This invite link has been used or has expired. Ask for a new one.']);
+                throw ValidationException::withMessages(['name' => __('This invite link has been used or has expired. Ask for a new one.')]);
             }
 
             Validator::make(['email' => $invitation->email], ['email' => $this->emailRules()])->validate();

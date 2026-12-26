@@ -35,7 +35,7 @@ class LabelController extends Controller
         if ($data['conversation_id'] ?? null) {
             Conversation::find($data['conversation_id'])->labels()->syncWithoutDetaching([$label->id]);
         } else {
-            Inertia::flash('toast', ['type' => 'success', 'message' => 'Label added.']);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Label added.')]);
         }
 
         return back();
@@ -45,10 +45,10 @@ class LabelController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:40', Rule::unique('labels', 'name')->ignore($label->id)],
-        ], ['name.unique' => 'There is already a label with this name.']);
+        ], ['name.unique' => __('There is already a label with this name.')]);
 
         $label->update(['name' => trim(preg_replace('/\s+/', ' ', $data['name']))]);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Label renamed.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Label renamed.')]);
 
         return back();
     }
@@ -56,7 +56,7 @@ class LabelController extends Controller
     public function destroy(Label $label): RedirectResponse
     {
         $label->delete();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Label removed.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Label removed.')]);
 
         return back();
     }

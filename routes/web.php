@@ -3,19 +3,22 @@
 use App\Http\Controllers\CloudWebhookController;
 use App\Http\Controllers\ConnectedLineController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\GatewayWebhookController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LabelController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TodayController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/inbox')->name('home');
+Route::post('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale');
 
 // The WhatsApp Gateway posts incoming messages here, signed with the number's secret (no session, no CSRF).
 Route::post('webhooks/gateway/{device}', GatewayWebhookController::class)->name('webhooks.gateway');
@@ -36,7 +39,8 @@ Route::middleware(['guest', 'throttle:30,1'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::redirect('dashboard', '/inbox')->name('dashboard');
+    Route::get('/', TodayController::class)->name('home');
+    Route::redirect('dashboard', '/')->name('dashboard');
 
     Route::get('inbox/{conversation?}', [InboxController::class, 'index'])->name('inbox');
     Route::patch('conversations/{conversation}', [ConversationController::class, 'update'])->name('conversations.update');
@@ -48,13 +52,16 @@ Route::middleware(['auth'])->group(function () {
     Route::post('conversations/{conversation}/notes', [NoteController::class, 'store'])->name('notes.store');
     Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
     Route::get('tickets', [TicketController::class, 'index'])->name('tickets.index');
+    Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('customers/{conversation}', [CustomerController::class, 'show'])->name('customers.show');
     Route::get('reports', ReportController::class)->name('reports');
     Route::post('conversations/{conversation}/tickets', [TicketController::class, 'store'])->name('tickets.store');
     Route::patch('tickets/{ticket}', [TicketController::class, 'update'])->name('tickets.update');
     Route::post('labels', [LabelController::class, 'store'])->name('labels.store');
     Route::get('media/{message}', [ConversationController::class, 'media'])->name('media.show');
 
-    Route::get('lines', [DeviceController::class, 'index'])->name('devices.index');
+    Route::redirect('lines', '/settings/lines');
+    Route::get('settings/lines', [DeviceController::class, 'index'])->name('devices.index');
 
     // Changing lines and shared labels: owners and admins.
     Route::middleware('can:manage')->group(function () {

@@ -11,6 +11,7 @@ import {
 import { hue, initials } from '@/lib/chat';
 import { cn } from '@/lib/utils';
 import type { Person } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 /** Who is handling a chat, and handing it to someone else: a panel on phones and tablets, a dialog on computers. */
 export function AssignButton({
@@ -46,8 +47,10 @@ export function AssignButton({
                     className="gap-1.5 px-2.5 max-lg:h-10"
                     aria-label={
                         assignee
-                            ? `Handled by ${assignee.name}. Hand over`
-                            : 'Assign this chat'
+                            ? t('Handled by :name. Hand over', {
+                                  name: assignee.name,
+                              })
+                            : t('Assign this chat')
                     }
                 >
                     {assignee ? (
@@ -60,18 +63,18 @@ export function AssignButton({
                     <span className="hidden max-w-24 truncate @lg:inline">
                         {assignee
                             ? assignee.id === meId
-                                ? 'You'
+                                ? t('You')
                                 : assignee.name
-                            : 'Assign'}
+                            : t('Assign')}
                     </span>
                     <ChevronDown className="hidden opacity-60 @lg:block" />
                 </Button>
             </DialogTrigger>
             <DialogContent className="gap-3 p-4 lg:max-w-sm">
                 <div className="px-2 pt-1 pr-8">
-                    <DialogTitle>Hand this chat to</DialogTitle>
+                    <DialogTitle>{t('Hand this chat to')}</DialogTitle>
                     <DialogDescription className="mt-1.5">
-                        They see it under Mine.
+                        {t('They see it under Mine.')}
                     </DialogDescription>
                 </div>
                 <ul>
@@ -98,7 +101,7 @@ export function AssignButton({
                                     {u.id === meId && (
                                         <span className="font-normal text-muted-foreground">
                                             {' '}
-                                            (you)
+                                            {t('(you)')}
                                         </span>
                                     )}
                                 </span>
@@ -113,7 +116,7 @@ export function AssignButton({
                             >
                                 <UserRound className="size-4" />
                             </span>
-                            No one
+                            {t('No one')}
                         </Row>
                     </li>
                 </ul>

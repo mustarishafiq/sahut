@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { api } from '@/lib/chat';
 import { cn } from '@/lib/utils';
 import type { Device, ReplyInfo } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 /** Whether an official WhatsApp line may no longer answer freely: 24 hours after the customer last wrote. */
 export function useWindowClosed(info: ReplyInfo): boolean {
@@ -62,15 +63,17 @@ export function ReplyBlocked({
             <span className="min-w-0 flex-[1_1_12rem]">
                 <span className="font-medium">
                     {off
-                        ? `${device?.name ?? 'This line'} is disconnected.`
-                        : '24 hours have passed since they last wrote.'}
+                        ? t(':name is disconnected.', {
+                              name: device?.name ?? t('This line'),
+                          })
+                        : t('24 hours have passed since they last wrote.')}
                 </span>{' '}
                 <span className="text-muted-foreground">
                     {off
                         ? byQr
-                            ? 'Scan its QR code again to reply.'
+                            ? t('Scan its QR code again to reply.')
                             : device.last_error
-                        : 'WhatsApp only takes an approved template now.'}
+                        : t('WhatsApp only takes an approved template now.')}
                 </span>
             </span>
             <span className="flex shrink-0 gap-1.5">
@@ -81,11 +84,12 @@ export function ReplyBlocked({
                     className="h-7"
                     onClick={onNote}
                 >
-                    <Lock /> Write a note
+                    <Lock />
+                    {t('Write a note')}
                 </Button>
                 {off ? (
                     <Button asChild variant="outline" size="sm" className="h-7">
-                        <Link href="/lines">Open Lines</Link>
+                        <Link href="/settings/lines">{t('Open lines')}</Link>
                     </Button>
                 ) : (
                     <Button
@@ -95,7 +99,8 @@ export function ReplyBlocked({
                         className="h-7"
                         onClick={() => setChoosing(true)}
                     >
-                        <FileText /> Choose a template
+                        <FileText />
+                        {t('Choose a template')}
                     </Button>
                 )}
             </span>
@@ -177,12 +182,16 @@ function TemplateDialog({
             <DialogContent className="max-h-[90dvh] overflow-y-auto lg:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {picked ? picked.name : 'Choose a template'}
+                        {picked ? picked.name : t('Choose a template')}
                     </DialogTitle>
                     <DialogDescription>
                         {picked
-                            ? 'Meta may charge for this message. Once they answer, you can write freely for 24 hours.'
-                            : 'Text templates Meta has approved for this account. Make new ones in WhatsApp Manager.'}
+                            ? t(
+                                  'Meta may charge for this message. Once they answer, you can write freely for 24 hours.',
+                              )
+                            : t(
+                                  'Text templates Meta has approved for this account. Make new ones in WhatsApp Manager.',
+                              )}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -191,7 +200,7 @@ function TemplateDialog({
                         {picked.fields.map((f, i) => (
                             <div key={f} className="grid gap-1.5">
                                 <Label htmlFor={`template-${f}`}>
-                                    {/^\d+$/.test(f) ? `Field ${f}` : f}
+                                    {/^\d+$/.test(f) ? t('Field :f', { f }) : f}
                                 </Label>
                                 <Input
                                     id={`template-${f}`}
@@ -214,12 +223,12 @@ function TemplateDialog({
                 ) : templates === null ? (
                     !error && (
                         <p className="py-6 text-center text-sm text-muted-foreground">
-                            Asking Meta for the templates…
+                            {t('Asking Meta for the templates…')}
                         </p>
                     )
                 ) : templates.length === 0 ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">
-                        No approved text template yet.
+                        {t('No approved text template yet.')}
                     </p>
                 ) : (
                     <ul className="-mx-2 grid gap-0.5">
@@ -264,14 +273,14 @@ function TemplateDialog({
                                 setError(null);
                             }}
                         >
-                            Back
+                            {t('Back')}
                         </Button>
                         <Button
                             type="button"
                             disabled={busy || values.some((v) => !v.trim())}
                             onClick={() => void send()}
                         >
-                            Send template
+                            {t('Send template')}
                         </Button>
                     </DialogFooter>
                 )}
@@ -290,11 +299,12 @@ export function ReplyRecipients({ info }: { info: ReplyInfo }) {
 
     return (
         <p className="mb-1.5 px-2 text-xs break-words text-muted-foreground">
-            To <span className="text-foreground/80">{to ?? 'nobody'}</span>
+            {t('To')}{' '}
+            <span className="text-foreground/80">{to ?? t('nobody')}</span>
             {cc.length > 0 && (
                 <>
                     {' '}
-                    · Cc{' '}
+                    {t('Cc')}{' '}
                     <span className="text-foreground/80">{cc.join(', ')}</span>
                 </>
             )}

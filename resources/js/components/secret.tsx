@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { t } from '@/lib/i18n';
 
 export type Secret = {
     kind: 'mcp' | 'token' | 'invite';
@@ -80,27 +81,35 @@ export function SecretDialog({
                 <DialogHeader>
                     <DialogTitle>
                         {secret?.kind === 'mcp'
-                            ? 'New MCP key'
+                            ? t('New MCP key')
                             : secret?.kind === 'invite'
-                              ? `Invite link for ${secret.name ?? ''}`
-                              : `Token “${secret?.name ?? ''}”`}
+                              ? t('Invite link for :name', {
+                                    name: secret.name,
+                                })
+                              : t('Token “:name”', { name: secret?.name })}
                     </DialogTitle>
                     <DialogDescription>
                         {secret?.kind === 'invite'
-                            ? 'Copy it now and send it to them yourself. It works once, for 7 days, and will not be shown again.'
-                            : 'Copy it now. It will not be shown again; Sahut keeps only its hash.'}
+                            ? t(
+                                  'Copy it now and send it to them yourself. It works once, for 7 days, and will not be shown again.',
+                              )
+                            : t(
+                                  'Copy it now. It will not be shown again; Sahut keeps only its hash.',
+                              )}
                         {secret?.kind === 'mcp' &&
-                            ' Paste it in your AI gateway or MCP client as the API key.'}
+                            ` ${t('Paste it in your AI gateway or MCP client as the API key.')}`}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex items-center gap-2 rounded-lg border bg-foreground/[0.04] py-1 pr-1 pl-3">
                     <code className="min-w-0 flex-1 truncate font-mono text-sm select-all">
                         {secret?.value}
                     </code>
-                    {secret && <CopyButton value={secret.value} label="Copy" />}
+                    {secret && (
+                        <CopyButton value={secret.value} label={t('Copy')} />
+                    )}
                 </div>
                 <DialogFooter>
-                    <Button onClick={onClose}>I have copied it</Button>
+                    <Button onClick={onClose}>{t('I have copied it')}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

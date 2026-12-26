@@ -64,7 +64,7 @@ class GraphMailbox implements EmailMailbox
         // The app's granted permissions are inside the token: a missing Mail.Send would otherwise show only on the first reply.
         $claims = json_decode((string) base64_decode(strtr(explode('.', $token)[1] ?? '', '-_', '+/')), true);
         if (is_array($claims) && ! in_array('Mail.Send', $claims['roles'] ?? [], true)) {
-            throw new GatewayException('The Microsoft app may not send email. Add the application permission Mail.Send and grant admin consent.');
+            throw new GatewayException(__('The Microsoft app may not send email. Add the application permission Mail.Send and grant admin consent.'));
         }
         $this->call(fn () => $this->http($token)->get($this->user($device).'/mailFolders/inbox/messages', ['$select' => 'id', '$top' => 1]));
     }
@@ -90,10 +90,10 @@ class GraphMailbox implements EmailMailbox
                 'scope' => 'https://graph.microsoft.com/.default',
             ]);
         } catch (ConnectionException) {
-            throw new GatewayException('Could not reach Microsoft to sign in.');
+            throw new GatewayException(__('Could not reach Microsoft to sign in.'));
         }
         if (! $res->successful() || ! $res->json('access_token')) {
-            throw new GatewayException('Microsoft refused the sign-in. Check the tenant ID, client ID and client secret; secrets expire.');
+            throw new GatewayException(__('Microsoft refused the sign-in. Check the tenant ID, client ID and client secret; secrets expire.'));
         }
 
         return $res->json('access_token');
@@ -106,15 +106,15 @@ class GraphMailbox implements EmailMailbox
             $res = $request();
         } catch (ConnectionException) {
             throw new GatewayException($sending
-                ? 'Could not confirm the email was sent. Check the mailbox\'s Sent folder before sending again.'
-                : 'Could not reach Microsoft 365.');
+                ? __('Could not confirm the email was sent. Check the mailbox\'s Sent folder before sending again.')
+                : __('Could not reach Microsoft 365.'));
         }
         if ($res->failed()) {
             throw new GatewayException(match ($res->status()) {
-                401, 403 => 'Microsoft does not let the app use this mailbox. Give it the application permissions Mail.Read and Mail.Send, and grant admin consent.',
-                404 => 'Microsoft 365 has no mailbox with this address.',
-                429 => 'Microsoft 365 is limiting requests. Try again in a few minutes.',
-                default => 'Microsoft 365 said: '.($res->json('error.message') ?: "error {$res->status()}"),
+                401, 403 => __('Microsoft does not let the app use this mailbox. Give it the application permissions Mail.Read and Mail.Send, and grant admin consent.'),
+                404 => __('Microsoft 365 has no mailbox with this address.'),
+                429 => __('Microsoft 365 is limiting requests. Try again in a few minutes.'),
+                default => __('Microsoft 365 said: :message', ['message' => $res->json('error.message') ?: "error {$res->status()}"]),
             });
         }
 

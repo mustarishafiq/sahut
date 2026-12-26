@@ -1,10 +1,10 @@
-import { Head, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Bot, KeyRound } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import ApiController from '@/actions/App/Http/Controllers/Settings/ApiController';
 import Heading from '@/components/heading';
-import { CopyButton, SecretDialog, useFlashSecret } from '@/components/secret';
+import { CopyButton } from '@/components/secret';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,9 +16,9 @@ import {
 } from '@/components/ui/dialog';
 import { listTime } from '@/lib/chat';
 import { cn } from '@/lib/utils';
-import { mcp as mcpPage } from '@/routes/api-settings';
+import { t } from '@/lib/i18n';
 
-type McpSettings = {
+export type McpSettings = {
     base_url: string;
     catalog_url: string;
     has_key: boolean;
@@ -30,30 +30,28 @@ type McpSettings = {
 
 const keep = { preserveScroll: true } as const;
 
-export default function AiAccess({ mcp }: { mcp: McpSettings }) {
-    const [secret, clearSecret] = useFlashSecret();
+export function AiAccess({ mcp }: { mcp: McpSettings }) {
     const [confirmRevoke, setConfirmRevoke] = useState(false);
 
     const keyReady = mcp.has_key || mcp.env_keys > 0;
 
     return (
         <>
-            <Head title="AI access" />
-            <h1 className="sr-only">AI access</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="AI access (MCP)"
-                    description="Let an AI gateway or MCP client read the inbox, summaries and line status through the API at /api/mcp/v1."
+                    title={t('AI access (MCP)')}
+                    description={t(
+                        'Let an AI gateway or MCP client read the inbox, summaries and line status through the API at /api/mcp/v1.',
+                    )}
                 />
 
                 <dl className="divide-y overflow-hidden rounded-xl border bg-card text-sm">
-                    <Row label="Base URL" value={mcp.base_url} />
-                    <Row label="Catalog URL" value={mcp.catalog_url} />
+                    <Row label={t('Base URL')} value={mcp.base_url} />
+                    <Row label={t('Catalog URL')} value={mcp.catalog_url} />
                     <div className="flex items-center gap-3 px-4 py-3">
                         <dt className="w-28 shrink-0 text-muted-foreground">
-                            API Key
+                            {t('API Key')}
                         </dt>
                         <dd className="flex min-w-0 flex-1 items-center gap-2">
                             <span
@@ -68,11 +66,15 @@ export default function AiAccess({ mcp }: { mcp: McpSettings }) {
                             <span className="truncate">
                                 {mcp.has_key
                                     ? mcp.key_last_used_at
-                                        ? `Active · last used ${listTime(mcp.key_last_used_at)}`
-                                        : 'Active · never used'
+                                        ? t('Active · last used :time', {
+                                              time: listTime(
+                                                  mcp.key_last_used_at,
+                                              ),
+                                          })
+                                        : t('Active · never used')
                                     : mcp.env_keys > 0
-                                      ? 'Set in .env (MCP_API_KEY)'
-                                      : 'No key yet'}
+                                      ? t('Set in .env (MCP_API_KEY)')
+                                      : t('No key yet')}
                             </span>
                         </dd>
                     </div>
@@ -89,41 +91,45 @@ export default function AiAccess({ mcp }: { mcp: McpSettings }) {
                         }
                     >
                         <KeyRound />
-                        {mcp.has_key ? 'Generate new key' : 'Generate MCP key'}
+                        {mcp.has_key
+                            ? t('Generate new key')
+                            : t('Generate MCP key')}
                     </Button>
                     {mcp.has_key && (
                         <Button
                             variant="ghost"
                             onClick={() => setConfirmRevoke(true)}
                         >
-                            Revoke key
+                            {t('Revoke key')}
                         </Button>
                     )}
                 </div>
                 {mcp.has_key && (
                     <p className="-mt-3 text-xs text-muted-foreground">
-                        A new key replaces the old one right away: update your
-                        AI gateway after you generate it.
+                        {t(
+                            'A new key replaces the old one right away: update your AI gateway after you generate it.',
+                        )}
                     </p>
                 )}
 
                 <SendSwitch allowed={mcp.allow_send} />
 
                 <p className="text-xs text-muted-foreground">
-                    Limit of {mcp.rate_limit} requests a minute per key or
-                    token. Every call is logged in storage/logs/api.
+                    {t(
+                        'Limit of :ratelimit requests a minute per key or token. Every call is logged in storage/logs/api.',
+                        { ratelimit: mcp.rate_limit },
+                    )}
                 </p>
             </div>
-
-            <SecretDialog secret={secret} onClose={clearSecret} />
 
             <Dialog open={confirmRevoke} onOpenChange={setConfirmRevoke}>
                 <DialogContent className="lg:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Revoke the MCP key?</DialogTitle>
+                        <DialogTitle>{t('Revoke the MCP key?')}</DialogTitle>
                         <DialogDescription>
-                            Your AI gateway can no longer read Sahut until you
-                            generate a new key and enter it there.
+                            {t(
+                                'Your AI gateway can no longer read Sahut until you generate a new key and enter it there.',
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -131,7 +137,7 @@ export default function AiAccess({ mcp }: { mcp: McpSettings }) {
                             variant="ghost"
                             onClick={() => setConfirmRevoke(false)}
                         >
-                            Keep key
+                            {t('Keep key')}
                         </Button>
                         <Button
                             variant="destructive"
@@ -142,7 +148,7 @@ export default function AiAccess({ mcp }: { mcp: McpSettings }) {
                                 })
                             }
                         >
-                            Revoke key
+                            {t('Revoke key')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -156,7 +162,7 @@ function Row({ label, value }: { label: string; value: string }) {
         <div className="flex items-center gap-3 px-4 py-3">
             <dt className="w-28 shrink-0 text-muted-foreground">{label}</dt>
             <dd className="min-w-0 flex-1 truncate font-medium">{value}</dd>
-            <CopyButton value={value} label={`Copy ${label}`} />
+            <CopyButton value={value} label={t('Copy :label', { label })} />
         </div>
     );
 }
@@ -169,12 +175,12 @@ function SendSwitch({ allowed }: { allowed: boolean }) {
             <Bot className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
                 <p id="ai-send-label" className="text-sm font-medium">
-                    AI can reply
+                    {t('AI can reply')}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                    When on, your AI gateway can send text replies through the
-                    MCP key, labelled &ldquo;AI assistant&rdquo;. When off, it
-                    can only read.
+                    {t(
+                        'When on, your AI gateway can send text replies through the MCP key, labelled “AI assistant”. When off, it can only read.',
+                    )}
                 </p>
             </div>
             <button
@@ -211,7 +217,3 @@ function SendSwitch({ allowed }: { allowed: boolean }) {
         </div>
     );
 }
-
-AiAccess.layout = {
-    breadcrumbs: [{ title: 'AI access', href: mcpPage() }],
-};

@@ -13,7 +13,7 @@ beforeEach(fn () => Http::fake(['*' => Http::response(['status' => 'open'])]));
 function autoLine(array $ruleAttrs = [], array $deviceAttrs = []): array
 {
     $rule = TicketRule::create([
-        'name' => 'IT helpdesk',
+        'name' => 'Customer requests',
         'enabled' => true,
         'direct_enabled' => true,
         'group_enabled' => true,
@@ -41,15 +41,15 @@ test('a personal message matching a keyword opens a ticket silently with auto-de
 
     deliver($device, incoming([
         'id' => 'DM1',
-        'text' => 'Salam, tolong check printer pejabat paper jam ni',
+        'text' => 'Salam, tolong check tracking number parcel saya',
     ]))->assertOk();
 
     Http::assertNothingSent();
 
     $ticket = Ticket::sole();
-    expect($ticket->subject)->toBe('Salam, tolong check printer pejabat paper jam ni')
+    expect($ticket->subject)->toBe('Salam, tolong check tracking number parcel saya')
         ->and($ticket->status)->toBe('open')
-        ->and($ticket->type)->toBe('printer')
+        ->and($ticket->type)->toBe('delivery')
         ->and($ticket->priority)->toBe('normal')
         ->and($ticket->opened_by)->toBeNull()
         ->and($ticket->ticket_rule_id)->toBe($rule->id)
@@ -77,11 +77,11 @@ test('a group message requires both a mention and a keyword', function () {
     ];
 
     // Keyword without mention -> no ticket.
-    deliver($device, incoming([...$groupBase, 'id' => 'G1', 'text' => 'Tolong check wifi down sekarang']))->assertOk();
+    deliver($device, incoming([...$groupBase, 'id' => 'G1', 'text' => 'Tolong check parcel sekarang']))->assertOk();
     expect(Ticket::count())->toBe(0);
 
     // Email address containing @it -> not a mention.
-    deliver($device, incoming([...$groupBase, 'id' => 'G2', 'text' => 'Hantar ke help@it.com sebab error']))->assertOk();
+    deliver($device, incoming([...$groupBase, 'id' => 'G2', 'text' => 'Email ke help@it.com untuk refund']))->assertOk();
     expect(Ticket::count())->toBe(0);
 
     // Mention without keyword -> no ticket.
@@ -89,11 +89,11 @@ test('a group message requires both a mention and a keyword', function () {
     expect(Ticket::count())->toBe(0);
 
     // Alias mention + keyword -> opens ticket with @alias stripped from subject.
-    deliver($device, incoming([...$groupBase, 'id' => 'G4', 'text' => '@amir urgent server down satu office']))->assertOk();
+    deliver($device, incoming([...$groupBase, 'id' => 'G4', 'text' => '@amir urgent parcel pecah semua']))->assertOk();
 
     $ticket = Ticket::sole();
-    expect($ticket->subject)->toBe('urgent server down satu office')
-        ->and($ticket->type)->toBe('network')
+    expect($ticket->subject)->toBe('urgent parcel pecah semua')
+        ->and($ticket->type)->toBe('complaint')
         ->and($ticket->priority)->toBe('urgent');
 });
 
@@ -106,12 +106,12 @@ test('group mentions work via @phone text and gateway mentions payload', functio
         'chatId' => '120363000000000001@g.us',
         'chatName' => 'Group A',
         'isGroup' => true,
-        'text' => '@60123456789 lupa password email penting',
+        'text' => '@60123456789 dah bayar tapi tak dapat resit, penting',
     ]))->assertOk();
 
     $t1 = Ticket::latest('id')->first();
-    expect($t1->subject)->toBe('lupa password email penting')
-        ->and($t1->type)->toBe('access')
+    expect($t1->subject)->toBe('dah bayar tapi tak dapat resit, penting')
+        ->and($t1->type)->toBe('payment')
         ->and($t1->priority)->toBe('high');
 
     // Via gateway mentions JID array.
@@ -120,13 +120,13 @@ test('group mentions work via @phone text and gateway mentions payload', functio
         'chatId' => '120363000000000002@g.us',
         'chatName' => 'Group B',
         'isGroup' => true,
-        'text' => 'Laptop saya tak boleh on',
+        'text' => 'Nak order 20 lagi, urgent',
         'mentions' => ['60123456789@s.whatsapp.net'],
     ]))->assertOk();
 
     $t2 = Ticket::latest('id')->first();
     expect($t2->id)->not->toBe($t1->id)
-        ->and($t2->type)->toBe('hardware')
+        ->and($t2->type)->toBe('order')
         ->and($t2->priority)->toBe('urgent');
 });
 
@@ -134,15 +134,15 @@ test('duplicate unresolved tickets are never created and outgoing messages are i
     [$device] = autoLine();
 
     // Outgoing message with keyword -> ignored.
-    deliver($device, incoming(['id' => 'OUT1', 'fromMe' => true, 'text' => 'Saya tengah fix error ni']))->assertOk();
+    deliver($device, incoming(['id' => 'OUT1', 'fromMe' => true, 'text' => 'Saya tengah check masalah ni']))->assertOk();
     expect(Ticket::count())->toBe(0);
 
     // First incoming keyword -> creates ticket.
-    deliver($device, incoming(['id' => 'IN1', 'text' => 'Tolong laptop rosak']))->assertOk();
+    deliver($device, incoming(['id' => 'IN1', 'text' => 'Tolong, barang rosak']))->assertOk();
     expect(Ticket::count())->toBe(1);
 
     // Second incoming keyword while ticket is still open -> no duplicate.
-    deliver($device, incoming(['id' => 'IN2', 'text' => 'Urgent error lagi']))->assertOk();
+    deliver($device, incoming(['id' => 'IN2', 'text' => 'Urgent, masalah lagi']))->assertOk();
     expect(Ticket::count())->toBe(1);
 });
 
@@ -155,7 +155,7 @@ test('multi-configuration rules and per-line on/off switches work independently'
         'keywords' => ['error', 'rosak'],
         'mention_aliases' => ['it'],
         'default_priority' => 'normal',
-        'default_type' => 'software',
+        'default_type' => 'delivery',
         'auto_detect_type' => false,
         'auto_detect_priority' => false,
     ]);
@@ -184,7 +184,7 @@ test('multi-configuration rules and per-line on/off switches work independently'
     // Line with auto_ticket_enabled = true on the same rule creates one.
     deliver($itLineOn, incoming(['id' => 'M2', 'text' => 'Ada error']))->assertOk();
     expect(Ticket::count())->toBe(1)
-        ->and(Ticket::first()->type)->toBe('software')
+        ->and(Ticket::first()->type)->toBe('delivery')
         ->and(Ticket::first()->priority)->toBe('normal');
 
     // Sales line uses its own keywords & defaults.
@@ -212,7 +212,7 @@ test('staff can manage auto-ticket rules, link lines, toggle per line, and test 
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/auto-tickets')
             ->has('rules', 1)
-            ->where('rules.0.name', 'IT helpdesk'));
+            ->where('rules.0.name', 'Customer requests'));
 
     // Create a second rule linked to the device.
     $this->actingAs($me)->post('/settings/auto-tickets', [
@@ -243,12 +243,12 @@ test('staff can manage auto-ticket rules, link lines, toggle per line, and test 
 
     // Test endpoint simulates a group message without creating a ticket.
     $this->actingAs($me)->postJson("/settings/auto-tickets/{$rule->id}/test", [
-        'text' => '@amir tolong wifi office down urgent',
+        'text' => '@amir tolong tracking parcel urgent',
         'is_group' => true,
     ])->assertOk()->assertJson([
         'matched' => true,
         'keyword' => 'tolong',
-        'type' => 'network',
+        'type' => 'delivery',
         'priority' => 'urgent',
     ]);
     expect(Ticket::count())->toBe(0);

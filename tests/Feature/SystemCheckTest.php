@@ -21,7 +21,8 @@ test('the system check page is for signed-in staff', function () {
     $this->get(route('system.check'))->assertRedirect(route('login'));
     $this->actingAs(User::factory()->create())->get(route('system.check'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('settings/system')->has('groups', 5)->has('checked_at'));
+        ->assertInertia(fn (Assert $page) => $page->component('settings/system')->missing('check')->has('alerts')
+            ->loadDeferredProps(fn (Assert $page) => $page->has('check.groups', 5)->has('check.at')));
 });
 
 test('a gateway that is down or refuses the token fails with how to fix it', function () {

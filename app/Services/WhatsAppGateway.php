@@ -16,7 +16,7 @@ class WhatsAppGateway
     {
         $url = rtrim((string) config('services.wa_gateway.url'), '/');
         if ($url === '') {
-            throw new GatewayException('The WhatsApp Gateway address is not set (WA_GATEWAY_URL).');
+            throw new GatewayException(__('The WhatsApp Gateway address is not set (WA_GATEWAY_URL).'));
         }
 
         return Http::baseUrl($url)
@@ -30,17 +30,17 @@ class WhatsAppGateway
         try {
             $res = $this->http($timeout)->send($method, $path, $body ? ['json' => $body] : []);
         } catch (ConnectionException) {
-            throw new GatewayException('Could not reach the WhatsApp Gateway. Make sure it is running.');
+            throw new GatewayException(__('Could not reach the WhatsApp Gateway. Make sure it is running.'));
         }
 
         if ($res->status() === 401) {
-            throw new GatewayException('The WhatsApp Gateway token does not match (WA_GATEWAY_TOKEN).');
+            throw new GatewayException(__('The WhatsApp Gateway token does not match (WA_GATEWAY_TOKEN).'));
         }
         if ($res->status() === 409) {
-            throw new GatewayException('This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again.', 409);
+            throw new GatewayException(__('This line is not connected to WhatsApp. Scan the QR code in Settings › Lines, then try again.'), 409);
         }
         if ($res->failed()) {
-            throw new GatewayException($res->json('message') ?: "The WhatsApp Gateway answered {$res->status()}.", $res->status());
+            throw new GatewayException($res->json('message') ?: __('The WhatsApp Gateway answered :status.', ['status' => $res->status()]), $res->status());
         }
 
         return $res->json() ?? [];

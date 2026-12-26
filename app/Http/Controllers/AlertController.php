@@ -9,9 +9,8 @@ use App\Services\Telegram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use Inertia\Response;
 
-/** Where line alerts go: the IT WhatsApp number or group, and the Telegram fallback chat. */
+/** Where line alerts go: a WhatsApp number or group, and the Telegram fallback chat. */
 class AlertController extends Controller
 {
     public static function props(): array
@@ -23,12 +22,6 @@ class AlertController extends Controller
             'grace_minutes' => (int) config('services.alerts.grace_minutes', 2),
             'recent' => LineAlert::with('via:id,name')->latest('id')->limit(8)->get()->map->toRow(),
         ];
-    }
-
-    /** Settings › Alerts. */
-    public function edit(): Response
-    {
-        return Inertia::render('settings/alerts', ['alerts' => self::props()]);
     }
 
     /** What the Lines page shows about where alerts go, without the form. */
@@ -50,9 +43,9 @@ class AlertController extends Controller
             'telegram_bot_token' => ['nullable', 'string', 'max:100', 'regex:/^\d{5,}:[\w-]{30,}$/'],
             'remove_telegram_token' => ['boolean'],
         ], [
-            'it_whatsapp.regex' => 'Enter a number with its country code (e.g. 60123456789) or a group ID ending in @g.us.',
-            'telegram_chat_id.regex' => 'Enter a Telegram chat ID (a number, e.g. -1001234567890) or @channel_name.',
-            'telegram_bot_token.regex' => 'Enter the token BotFather gave you, e.g. 123456789:AA…',
+            'it_whatsapp.regex' => __('Enter a number with its country code (e.g. 60123456789) or a group ID ending in @g.us.'),
+            'telegram_chat_id.regex' => __('Enter a Telegram chat ID (a number, e.g. -1001234567890) or @channel_name.'),
+            'telegram_bot_token.regex' => __('Enter the token BotFather gave you, e.g. 123456789:AA…'),
         ]);
 
         $wa = trim((string) ($data['it_whatsapp'] ?? ''));
@@ -64,7 +57,7 @@ class AlertController extends Controller
             Telegram::saveToken(null);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Alert settings saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Alert settings saved.')]);
 
         return back();
     }
@@ -72,12 +65,12 @@ class AlertController extends Controller
     /** Send a test alert the same way a real one goes, and say which channel it took. */
     public function test(Request $request, LineMonitor $monitor): RedirectResponse
     {
-        $alert = $monitor->notify('test', "🔔 Sahut test alert from {$request->user()->name}. If you got this, alerts about disconnected lines will reach you here.");
+        $alert = $monitor->notify('test', __('🔔 Sahut test alert from :name. If you got this, alerts about disconnected lines will reach you here.', ['name' => $request->user()->name]));
 
         Inertia::flash('toast', match ($alert->channel) {
-            'whatsapp' => ['type' => 'success', 'message' => "Test sent to IT on WhatsApp via {$alert->via?->name}."],
-            'telegram' => ['type' => 'success', 'message' => 'Test sent to Telegram (WhatsApp was not available).'],
-            default => ['type' => 'error', 'message' => "Test failed: {$alert->error}"],
+            'whatsapp' => ['type' => 'success', 'message' => __('Test sent on WhatsApp through :name.', ['name' => $alert->via?->name])],
+            'telegram' => ['type' => 'success', 'message' => __('Test sent to Telegram (WhatsApp was not available).')],
+            default => ['type' => 'error', 'message' => __('Test failed: :error', ['error' => $alert->error])],
         });
 
         return back();

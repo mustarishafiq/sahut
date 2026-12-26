@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     Building2,
     CalendarDays,
@@ -7,7 +7,6 @@ import {
     Pencil,
     Phone,
     Plus,
-    UserRound,
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -16,23 +15,15 @@ import { CopyId } from '@/components/chat/copy-id';
 import { LineChip } from '@/components/chat/line';
 import { TicketNumber } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
-import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { CustomerForm } from '@/components/customers/form';
 import { formatPhone, hue, initials, listTime } from '@/lib/chat';
+import { dateLocale, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Device, RequesterInfo } from '@/types/chat';
 
-type Fields = {
-    name: string;
-    department: string;
-    role: string;
-    location: string;
-    note: string;
-};
-
 /**
- * Who is asking: details kept by phone number or email address (so they follow the person to every line),
+ * The customer: details kept by phone number or email address (so they follow the person to every line),
  * a note that stays with them, their tickets and their other chats.
  */
 export function RequesterDetails({
@@ -57,43 +48,23 @@ export function RequesterDetails({
 }) {
     const p = requester.profile;
     const [editing, setEditing] = useState(false);
-    const form = useForm<Fields>({
-        name: p?.name ?? '',
-        department: p?.department ?? '',
-        role: p?.role ?? '',
-        location: p?.location ?? '',
-        note: p?.note ?? '',
-    });
     const name = p?.name || chatName;
     const open = requester.tickets.filter((t) => t.status !== 'resolved');
 
-    const edit = () => {
-        form.setDefaults({
-            name: p?.name ?? '',
-            department: p?.department ?? '',
-            role: p?.role ?? '',
-            location: p?.location ?? '',
-            note: p?.note ?? '',
-        });
-        form.reset();
-        form.clearErrors();
-        setEditing(true);
-    };
+    const edit = () => setEditing(true);
 
     const firstWrote = requester.first_seen
-        ? new Date(requester.first_seen).toLocaleDateString('en-GB', {
+        ? new Date(requester.first_seen).toLocaleDateString(dateLocale, {
               day: 'numeric',
               month: 'short',
               year: 'numeric',
           })
         : null;
     const facts: [LucideIcon, string, string | null | undefined][] = [
-        [Building2, 'Department', p?.department],
-        [UserRound, 'Role', p?.role],
-        [MapPin, 'Location', p?.location],
+        [Building2, t('Company'), p?.company],
+        [MapPin, t('Address'), p?.address],
     ];
     const known = facts.filter(([, , value]) => value);
-    const subtitle = [p?.role, p?.department].filter(Boolean).join(' · ');
 
     return (
         <div className="flex flex-col text-sm">
@@ -108,18 +79,19 @@ export function RequesterDetails({
                 <h2 className="mt-3 max-w-full text-base leading-tight font-semibold tracking-tight break-words">
                     {name}
                 </h2>
-                {subtitle && (
-                    <p className="mt-1 max-w-full text-xs text-muted-foreground">
-                        {subtitle}
-                    </p>
-                )}
+                <Link
+                    href={`/customers/${conversationId}`}
+                    className="mt-1 rounded text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                    {t('Full history')}
+                </Link>
                 {onClose && (
                     <Button
                         variant="ghost"
                         size="icon"
                         className="absolute top-3 right-3 size-8 text-muted-foreground"
                         onClick={onClose}
-                        aria-label="Hide requester details"
+                        aria-label={t('Hide customer details')}
                     >
                         <X />
                     </Button>
@@ -127,7 +99,7 @@ export function RequesterDetails({
             </section>
 
             <Section
-                title="Details"
+                title={t('Details')}
                 action={
                     !editing &&
                     p && (
@@ -138,86 +110,19 @@ export function RequesterDetails({
                             onClick={edit}
                         >
                             <Pencil className="size-3.5" />
-                            Edit
+                            {t('Edit')}
                         </Button>
                     )
                 }
             >
                 {editing ? (
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            form.put(
-                                `/conversations/${conversationId}/requester`,
-                                {
-                                    preserveScroll: true,
-                                    preserveState: true,
-                                    only,
-                                    onSuccess: () => setEditing(false),
-                                },
-                            );
-                        }}
-                        className="grid gap-3"
-                    >
-                        {(
-                            [
-                                ['name', 'Name', chatName],
-                                ['department', 'Department', 'Finance'],
-                                ['role', 'Role', 'Account executive'],
-                                ['location', 'Location', 'HQ, level 3'],
-                            ] as const
-                        ).map(([key, label, placeholder]) => (
-                            <label key={key} className="grid gap-1">
-                                <span className="text-xs font-medium">
-                                    {label}
-                                </span>
-                                <Input
-                                    value={form.data[key]}
-                                    onChange={(e) =>
-                                        form.setData(key, e.target.value)
-                                    }
-                                    placeholder={placeholder}
-                                    maxLength={120}
-                                    className="h-8"
-                                    autoFocus={key === 'name'}
-                                />
-                                <InputError message={form.errors[key]} />
-                            </label>
-                        ))}
-                        <label className="grid gap-1">
-                            <span className="text-xs font-medium">
-                                Keep in mind
-                            </span>
-                            <textarea
-                                value={form.data.note}
-                                onChange={(e) =>
-                                    form.setData('note', e.target.value)
-                                }
-                                rows={3}
-                                maxLength={2000}
-                                placeholder="Uses a Mac. Prefers a call after 2pm."
-                                className="rounded-md border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none"
-                            />
-                            <InputError message={form.errors.note} />
-                        </label>
-                        <div className="flex justify-end gap-2">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setEditing(false)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="submit"
-                                size="sm"
-                                disabled={form.processing}
-                            >
-                                Save
-                            </Button>
-                        </div>
-                    </form>
+                    <CustomerForm
+                        conversationId={conversationId}
+                        fallbackName={chatName}
+                        profile={p}
+                        only={only}
+                        onDone={() => setEditing(false)}
+                    />
                 ) : (
                     <>
                         <dl className="grid grid-cols-[1.25rem_1fr] items-center gap-x-2.5 gap-y-2">
@@ -233,11 +138,15 @@ export function RequesterDetails({
                                 />
                             )}
                             <dt className="sr-only">
-                                {requester.phone ? 'Phone' : 'Email'}
+                                {requester.phone ? t('Phone') : t('Email')}
                             </dt>
                             <dd className="-ml-1.5 min-w-0">
                                 <CopyId
-                                    label={requester.phone ? 'Phone' : 'Email'}
+                                    label={
+                                        requester.phone
+                                            ? t('Phone')
+                                            : t('Email')
+                                    }
                                     bare
                                     value={
                                         requester.phone
@@ -265,9 +174,13 @@ export function RequesterDetails({
                                         className="size-4 text-muted-foreground"
                                         aria-hidden
                                     />
-                                    <dt className="sr-only">First wrote</dt>
+                                    <dt className="sr-only">
+                                        {t('First wrote')}
+                                    </dt>
                                     <dd className="text-muted-foreground">
-                                        First wrote {firstWrote}
+                                        {t('First wrote :firstwrote', {
+                                            firstwrote: firstWrote,
+                                        })}
                                     </dd>
                                 </>
                             )}
@@ -275,7 +188,7 @@ export function RequesterDetails({
                         {p?.note && (
                             <div className="mt-3 rounded-lg border border-lamp/35 bg-lamp/[0.08] px-3 py-2">
                                 <p className="text-2xs font-medium text-muted-foreground">
-                                    Keep in mind
+                                    {t('Keep in mind')}
                                 </p>
                                 <p className="mt-0.5 leading-relaxed whitespace-pre-wrap">
                                     {p.note}
@@ -289,13 +202,16 @@ export function RequesterDetails({
                                 className="mt-3 flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-left text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-foreground/[0.03] hover:text-foreground"
                             >
                                 <Plus className="size-4 shrink-0" />
-                                Add department, role, location and a note to
-                                keep in mind
+                                {t(
+                                    'Add a company, an address and a note to keep in mind',
+                                )}
                             </button>
                         )}
                         {p?.updated_by && (
                             <p className="mt-2.5 text-2xs text-muted-foreground">
-                                Updated by {p.updated_by}
+                                {t('Updated by :updatedby', {
+                                    updatedby: p.updated_by,
+                                })}
                                 {p.updated_at && `, ${listTime(p.updated_at)}`}
                             </p>
                         )}
@@ -304,7 +220,7 @@ export function RequesterDetails({
             </Section>
 
             {labels && (
-                <Section title="Labels">
+                <Section title={t('Labels')}>
                     <div className="-my-1 flex flex-wrap items-center gap-1.5">
                         {labels}
                     </div>
@@ -312,17 +228,18 @@ export function RequesterDetails({
             )}
 
             <Section
-                title="Tickets"
+                title={t('Tickets')}
                 action={
                     <span className="text-xs text-muted-foreground tabular-nums">
-                        {open.length > 0 && `${open.length} in hand · `}
-                        {requester.ticket_count} in all
+                        {open.length > 0 &&
+                            `${t(':count in hand', { count: open.length })}, `}
+                        {t(':count in all', { count: requester.ticket_count })}
                     </span>
                 }
             >
                 {requester.tickets.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                        No tickets yet.
+                        {t('No tickets yet.')}
                     </p>
                 ) : (
                     <ul className="-mx-2 grid grid-cols-1">
@@ -362,7 +279,7 @@ export function RequesterDetails({
             </Section>
 
             {requester.chats.length > 0 && (
-                <Section title="Also writes to">
+                <Section title={t('Also writes to')}>
                     <ul className="-mx-2 grid grid-cols-1">
                         {requester.chats.map((c) => {
                             const line = devices.get(c.device_id);
@@ -377,7 +294,7 @@ export function RequesterDetails({
                                             {line && <LineChip device={line} />}
                                             <span className="text-2xs text-muted-foreground tabular-nums">
                                                 {c.status === 'done'
-                                                    ? 'Done · '
+                                                    ? `${t('Done')}, `
                                                     : ''}
                                                 {listTime(c.last_at)}
                                             </span>

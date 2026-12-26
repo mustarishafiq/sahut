@@ -54,7 +54,7 @@ class TeamController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email', 'max:255', Rule::unique(User::class)],
             'role' => ['required', Rule::in($this->roles($request->user()))],
-        ], ['email.unique' => 'This person already has an account.']);
+        ], ['email.unique' => __('This person already has an account.')]);
 
         $earlier = Invitation::firstWhere('email', $data['email']);
         abort_if($earlier && ! $request->user()->manages($earlier->role), 403);
@@ -75,7 +75,7 @@ class TeamController extends Controller
     {
         abort_unless($request->user()->manages($invitation->role), 403);
         $invitation->delete();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Invitation cancelled.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation cancelled.')]);
 
         return back();
     }
@@ -89,18 +89,18 @@ class TeamController extends Controller
             $this->keepAnOwner($user, Role::from($data['role']));
             $user->forceFill(['role' => $data['role']])->save();
         });
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name}'s role changed."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name\'s role changed.', ['name' => $user->name])]);
 
         return to_route($request->user()->refresh()->isManager() ? 'team.index' : 'profile.edit');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->is($request->user()), 403, 'Delete your own account in Settings › Profile.');
+        abort_if($user->is($request->user()), 403, __('Delete your own account in Settings › Account.'));
         abort_unless($request->user()->manages($user->role), 403);
 
         $user->removeAccount();
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} removed."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name removed.', ['name' => $user->name])]);
 
         return back();
     }
@@ -116,7 +116,7 @@ class TeamController extends Controller
         User::where('role', Role::Owner)->lockForUpdate()->get(['id']);
 
         if ($next !== Role::Owner && $user->isLastOwner()) {
-            throw ValidationException::withMessages(['role' => 'There must be at least one owner.']);
+            throw ValidationException::withMessages(['role' => __('There must be at least one owner.')]);
         }
     }
 }

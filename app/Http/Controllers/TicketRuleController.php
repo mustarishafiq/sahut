@@ -35,7 +35,7 @@ class TicketRuleController extends Controller
         return Inertia::render('settings/auto-tickets', [
             'rules' => $rules,
             'devices' => $devices,
-            'types' => Ticket::TYPES,
+            'types' => Ticket::types(),
             'priorities' => Ticket::PRIORITIES,
             'defaultKeywords' => TicketKeywords::defaults(),
         ]);
@@ -50,7 +50,7 @@ class TicketRuleController extends Controller
         $rule = TicketRule::create($data);
         $this->syncDevices($rule, $deviceIds);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Auto-ticket rule saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Auto-ticket rule saved.')]);
 
         return back();
     }
@@ -64,7 +64,7 @@ class TicketRuleController extends Controller
         $rule->update($data);
         $this->syncDevices($rule, $deviceIds);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Auto-ticket rule updated.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Auto-ticket rule updated.')]);
 
         return back();
     }
@@ -75,7 +75,7 @@ class TicketRuleController extends Controller
         Device::where('ticket_rule_id', $rule->id)->update(['ticket_rule_id' => null, 'auto_ticket_enabled' => false]);
         $rule->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Auto-ticket rule removed.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Auto-ticket rule removed.')]);
 
         return back();
     }
@@ -122,14 +122,14 @@ class TicketRuleController extends Controller
             'device_ids' => ['nullable', 'array'],
             'device_ids.*' => ['integer', 'exists:devices,id'],
         ], [
-            'name.required' => 'Give this rule a name.',
-            'keywords.required' => 'Add at least one trigger keyword.',
-            'keywords.min' => 'Add at least one trigger keyword.',
+            'name.required' => __('Give this rule a name.'),
+            'keywords.required' => __('Add at least one trigger keyword.'),
+            'keywords.min' => __('Add at least one trigger keyword.'),
         ]);
 
         $keywords = TicketKeywords::normalize($data['keywords']);
         if ($keywords === []) {
-            abort(422, 'Add at least one trigger keyword.');
+            abort(422, __('Add at least one trigger keyword.'));
         }
 
         return [

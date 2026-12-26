@@ -47,7 +47,7 @@ class DeviceController extends Controller
 
         $manager = $request->user()->isManager();
 
-        return Inertia::render('devices/index', [
+        return Inertia::render('settings/lines', [
             'devices' => $devices->map(fn (Device $d) => [
                 ...$d->toCard(),
                 'connection' => $manager ? $this->connection($d) : null,
@@ -130,7 +130,7 @@ class DeviceController extends Controller
 
         $device->update($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Line saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Line saved.')]);
 
         return back();
     }
@@ -158,8 +158,8 @@ class DeviceController extends Controller
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => $enabled
-                ? "Auto-tickets turned on for {$device->name}."
-                : "Auto-tickets turned off for {$device->name}.",
+                ? __('Auto-tickets turned on for :name.', ['name' => $device->name])
+                : __('Auto-tickets turned off for :name.', ['name' => $device->name]),
         ]);
 
         return back();
@@ -177,7 +177,7 @@ class DeviceController extends Controller
         }
         $device->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Line removed, with its conversations.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Line removed, with its conversations.')]);
 
         return to_route('devices.index');
     }
@@ -222,7 +222,7 @@ class DeviceController extends Controller
             $this->sync($device, $this->gateway->logout($device->session_id));
             // Unlinked on purpose: forget the number, so the monitor does not report it as down.
             $device->update(['phone' => null, 'wa_name' => null, 'offline_since' => null, 'alerted_at' => null]);
-            Inertia::flash('toast', ['type' => 'success', 'message' => "{$device->name} unlinked."]);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __(':name unlinked.', ['name' => $device->name])]);
         } catch (GatewayException $e) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $e->getMessage()]);
         }

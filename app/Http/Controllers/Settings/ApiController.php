@@ -12,33 +12,17 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Settings › AI access (the key the AI gateway uses, whether AI may reply) and Settings › API tokens (each person's own tokens).
+ * Settings › Connections: each person's own API tokens, the key an AI gateway uses, and whether AI may reply.
  * A new key or token is shown once (flashed) and only its hash is kept.
  */
 class ApiController extends Controller
 {
-    /** Settings › AI access: the system-wide key and whether AI may reply. */
-    public function mcp(): Response
+    /** This person's own tokens, and for owners and admins the system-wide key. */
+    public function index(Request $request): Response
     {
         $base = rtrim(config('app.url'), '/');
 
-        return Inertia::render('settings/ai-access', [
-            'mcp' => [
-                'base_url' => $base,
-                'catalog_url' => $base.'/api/mcp/v1/catalog',
-                'has_key' => Setting::get(AuthenticateMcpClient::KEY_HASH) !== null,
-                'env_keys' => count(config('mcp.api_keys', [])),
-                'key_last_used_at' => Setting::get(AuthenticateMcpClient::KEY_LAST_USED),
-                'allow_send' => Setting::get(AuthenticateMcpClient::ALLOW_AI_SEND) === '1',
-                'rate_limit' => (int) config('mcp.rate_limit'),
-            ],
-        ]);
-    }
-
-    /** Settings › API tokens: this person's own tokens. */
-    public function tokens(Request $request): Response
-    {
-        return Inertia::render('settings/tokens', [
+        return Inertia::render('settings/connections', [
             'rate_limit' => (int) config('mcp.rate_limit'),
             'tokens' => $request->user()->tokens()->latest('id')->get()->map(fn ($t) => [
                 'id' => $t->id,
@@ -46,6 +30,15 @@ class ApiController extends Controller
                 'last_used_at' => $t->last_used_at?->toIso8601String(),
                 'created_at' => $t->created_at->toIso8601String(),
             ]),
+            'mcp' => $request->user()->isManager() ? [
+                'base_url' => $base,
+                'catalog_url' => $base.'/api/mcp/v1/catalog',
+                'has_key' => Setting::get(AuthenticateMcpClient::KEY_HASH) !== null,
+                'env_keys' => count(config('mcp.api_keys', [])),
+                'key_last_used_at' => Setting::get(AuthenticateMcpClient::KEY_LAST_USED),
+                'allow_send' => Setting::get(AuthenticateMcpClient::ALLOW_AI_SEND) === '1',
+                'rate_limit' => (int) config('mcp.rate_limit'),
+            ] : null,
         ]);
     }
 
@@ -63,7 +56,7 @@ class ApiController extends Controller
     {
         Setting::put(AuthenticateMcpClient::KEY_HASH, null);
         Setting::put(AuthenticateMcpClient::KEY_LAST_USED, null);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'MCP key revoked. The AI gateway can no longer sign in with it.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('MCP key revoked. The AI gateway can no longer sign in with it.')]);
 
         return back();
     }
@@ -72,7 +65,7 @@ class ApiController extends Controller
     {
         $allow = $request->validate(['allow_send' => ['required', 'boolean']])['allow_send'];
         Setting::put(AuthenticateMcpClient::ALLOW_AI_SEND, $allow ? '1' : '0');
-        Inertia::flash('toast', ['type' => 'success', 'message' => $allow ? 'AI can now reply to customers.' : 'AI can now only read.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $allow ? __('AI can now reply to customers.') : __('AI can now only read.')]);
 
         return back();
     }
@@ -89,7 +82,7 @@ class ApiController extends Controller
     public function revokeToken(Request $request, int $token): RedirectResponse
     {
         $request->user()->tokens()->whereKey($token)->delete();
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Token revoked.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Token revoked.')]);
 
         return back();
     }

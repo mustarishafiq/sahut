@@ -56,10 +56,10 @@ test('inviting keeps only the hash, and inviting again replaces the link', funct
 test('agents reach chats but not shared settings, lines or people', function () {
     $this->actingAs(User::factory()->agent()->create());
 
-    foreach (['/inbox', '/tickets', '/reports', '/lines', '/settings/profile', '/settings/tokens'] as $path) {
+    foreach (['/', '/inbox', '/tickets', '/customers', '/reports', '/settings', '/settings/lines', '/settings/account', '/settings/connections'] as $path) {
         $this->get($path)->assertOk();
     }
-    foreach (['/settings/team', '/settings/ai-access', '/settings/alerts', '/settings/labels', '/settings/auto-tickets', '/settings/system'] as $path) {
+    foreach (['/settings/team', '/settings/labels', '/settings/auto-tickets', '/settings/system'] as $path) {
         $this->get($path)->assertForbidden();
     }
     $this->post('/lines', [])->assertForbidden();
@@ -97,7 +97,7 @@ test('the last owner cannot step down or delete their account', function () {
     $this->actingAs($owner);
 
     $this->patch("/settings/team/{$owner->id}", ['role' => 'agent'])->assertSessionHasErrors('role');
-    $this->delete('/settings/profile', ['password' => 'password'])->assertSessionHasErrors('password');
+    $this->delete('/settings/account', ['password' => 'password'])->assertSessionHasErrors('password');
     expect($owner->refresh()->role)->toBe(Role::Owner);
 });
 

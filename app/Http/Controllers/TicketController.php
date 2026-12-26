@@ -4,92 +4,97 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Device;
-use App\Models\Note;
-use App\Models\Requester;
 use App\Models\Ticket;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** Helpdesk tickets: opened from a chat, worked on in the Inbox, listed on the Tickets page. */
+/** Tickets: opened from a chat, answered in the Inbox, moved along on the board. */
 class TicketController extends Controller
 {
-    public const VIEWS = ['active', 'open', 'waiting', 'resolved', 'all'];
+    /** Cards per column; past that, search or filter. */
+    private const LIMIT = 100;
 
-    public function index(Request $request): Response
+    /** How far back the board shows resolved tickets. A search looks through all of them. */
+    private const RESOLVED_DAYS = 7;
+
+    public function index(Request $request): Response|RedirectResponse
     {
-        $view = in_array($request->query('view'), self::VIEWS, true) ? $request->query('view') : 'active';
+        // Links from before the board: a ticket is read in its chat.
+        if ($ticket = $request->integer('ticket')) {
+            $chat = Ticket::whereKey($ticket)->value('conversation_id');
+
+            return $chat ? to_route('inbox', $chat) : to_route('tickets.index');
+        }
+
+        $mine = $request->boolean('mine');
         $priority = in_array($request->query('priority'), Ticket::PRIORITIES, true) ? $request->query('priority') : null;
         $type = array_key_exists((string) $request->query('type'), Ticket::TYPES) ? $request->query('type') : null;
+        $line = $request->integer('line') ?: null;
         $q = trim((string) $request->query('q', ''));
 
-        $tickets = Ticket::query()
-            ->with(['conversation:id,device_id,title,phone,email,is_group,assigned_user_id', 'conversation.assignee:id,name', 'opener:id,name', 'resolver:id,name', 'rule:id,name'])
-            ->when($view === 'active', fn ($w) => $w->unresolved())
-            ->when(in_array($view, Ticket::STATUSES, true), fn ($w) => $w->where('status', $view))
+        $found = fn () => Ticket::query()
+            ->when($mine, fn ($w) => $w->whereHas('conversation', fn ($c) => $c->where('assigned_user_id', $request->user()->id)))
+            ->when($line, fn ($w) => $w->whereHas('conversation', fn ($c) => $c->where('device_id', $line)))
             ->when($priority, fn ($w) => $w->where('priority', $priority))
             ->when($type, fn ($w) => $w->where('type', $type))
             ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s
                 ->where('subject', 'like', "%{$q}%")
                 ->when(ctype_digit(ltrim($q, '#')), fn ($s) => $s->orWhere('id', (int) ltrim($q, '#')))
                 ->orWhereHas('conversation', fn ($c) => $c->where('title', 'like', "%{$q}%")
-                    ->when(preg_replace('/\D/', '', $q), fn ($c, $digits) => $c->orWhere('phone', 'like', "%{$digits}%")))))
-            // Most urgent first while work is in hand; newest first otherwise.
-            ->when($view !== 'resolved', fn ($w) => $w->orderByRaw("case status when 'open' then 0 when 'waiting' then 1 else 2 end")
-                ->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end"))
-            ->latest('id')
-            ->paginate(50)
-            ->withQueryString()
-            ->through(fn (Ticket $t) => [
-                ...$t->toItem(),
-                'updated_at' => $t->updated_at->toIso8601String(),
-                'conversation' => [
-                    'id' => $t->conversation->id,
-                    'device_id' => $t->conversation->device_id,
-                    'name' => $t->conversation->displayName(),
-                    'assignee' => $t->conversation->assignee ? ['id' => $t->conversation->assignee->id, 'name' => $t->conversation->assignee->name] : null,
-                ],
-            ]);
+                    ->when(preg_replace('/\D/', '', $q), fn ($c, $digits) => $c->orWhere('phone', 'like', "%{$digits}%")))));
+
+        $columns = [];
+        $counts = [];
+
+        foreach (Ticket::STATUSES as $status) {
+            $rows = $found()->where('status', $status)
+                ->when($status === 'resolved' && $q === '', fn ($w) => $w->where('resolved_at', '>=', now()->subDays(self::RESOLVED_DAYS)));
+            $counts[$status] = (clone $rows)->count();
+            $columns[$status] = $rows
+                ->with(['conversation:id,device_id,title,phone,email,is_group,assigned_user_id,unread_count,last_message_from_me', 'conversation.assignee:id,name'])
+                // Most urgent and longest waiting on top while in hand; last resolved on top after.
+                ->when($status === 'resolved', fn ($w) => $w->orderByDesc('resolved_at'), fn ($w) => $w
+                    ->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")
+                    ->orderBy('id'))
+                ->limit(self::LIMIT)
+                ->get()
+                ->map(fn (Ticket $t) => $this->card($t));
+        }
 
         return Inertia::render('tickets', [
-            'tickets' => $tickets,
-            'counts' => [
-                'open' => Ticket::where('status', 'open')->count(),
-                'waiting' => Ticket::where('status', 'waiting')->count(),
-                'urgent' => Ticket::unresolved()->whereIn('priority', ['urgent', 'high'])->count(),
-                'resolved_today' => Ticket::where('status', 'resolved')->where('resolved_at', '>=', now()->startOfDay())->count(),
-            ],
-            'filters' => ['view' => $view, 'priority' => $priority, 'type' => $type, 'q' => $q],
-            'types' => Ticket::TYPES,
-            'devices' => Device::orderBy('name')->get()->map->toCard(),
-            'users' => User::orderBy('name')->get(['id', 'name']),
-            'selected' => $this->detail($request),
+            'columns' => $columns,
+            'counts' => $counts,
+            'mineCount' => Ticket::unresolved()->whereHas('conversation', fn ($c) => $c->where('assigned_user_id', $request->user()->id))->count(),
+            'resolvedDays' => self::RESOLVED_DAYS,
+            'filters' => ['mine' => $mine, 'priority' => $priority, 'type' => $type, 'line' => $line, 'q' => $q],
+            'types' => Ticket::types(),
+            'devices' => Device::orderBy('name')->get(['id', 'name', 'color']),
         ]);
     }
 
-    /**
-     * The ticket picked in the list (?ticket=), with what is needed to work it without
-     * leaving the page: its chat, the team's notes and who asked.
-     */
-    private function detail(Request $request): ?array
+    /** @return array<string, mixed> */
+    private function card(Ticket $ticket): array
     {
-        $ticket = $request->integer('ticket') ? Ticket::with(['opener:id,name', 'resolver:id,name', 'rule:id,name'])->find($request->integer('ticket')) : null;
-
-        if (! $ticket) {
-            return null;
-        }
-
-        $conversation = $ticket->conversation->load(['assignee:id,name', 'labels', 'openTicket']);
+        $chat = $ticket->conversation;
 
         return [
-            'ticket' => [...$ticket->toItem(), 'updated_at' => $ticket->updated_at->toIso8601String()],
-            'conversation' => [...$conversation->toRow(), ...$conversation->replyInfo()],
-            'requester' => Requester::infoFor($conversation),
-            'notes' => $conversation->notes()->with('user:id,name')->latest()->limit(100)->get()->map(fn (Note $n) => $n->toItem($request->user()->id)),
-            'messages' => $conversation->messages()->with('user:id,name')->orderByDesc('sent_at')->orderByDesc('id')->limit(80)->get()->reverse()->values()->map->toBubble(),
+            ...$ticket->toChip(),
+            'subject' => $ticket->subject,
+            'type' => $ticket->type,
+            'auto' => $ticket->ticket_rule_id !== null,
+            'opened_at' => $ticket->created_at->toIso8601String(),
+            'resolved_at' => $ticket->resolved_at?->toIso8601String(),
+            'conversation' => [
+                'id' => $chat->id,
+                'device_id' => $chat->device_id,
+                'name' => $chat->displayName(),
+                // They wrote last: the ball is with us.
+                'unanswered' => ! $chat->last_message_from_me,
+                'assignee' => $chat->assignee ? ['id' => $chat->assignee->id, 'name' => $chat->assignee->name] : null,
+            ],
         ];
     }
 
@@ -100,10 +105,10 @@ class TicketController extends Controller
             'subject' => ['required', 'string', 'max:160'],
             'priority' => ['required', Rule::in(Ticket::PRIORITIES)],
             'type' => ['nullable', Rule::in(array_keys(Ticket::TYPES))],
-        ], ['subject.required' => 'Say what the ticket is about.']);
+        ], ['subject.required' => __('Say what the ticket is about.')]);
 
         if ($conversation->openTicket()->exists()) {
-            return back()->withErrors(['subject' => 'This chat already has a ticket being worked on. Resolve it first.']);
+            return back()->withErrors(['subject' => __('This chat already has a ticket being worked on. Resolve it first.')]);
         }
 
         $conversation->tickets()->create([...$data, 'subject' => trim($data['subject']), 'opened_by' => $request->user()->id]);
@@ -129,7 +134,7 @@ class TicketController extends Controller
             $ticket->conversation->update(['status' => 'done']);
         } elseif (isset($data['status']) && $ticket->status === 'resolved') {
             if ($ticket->conversation->openTicket()->exists()) {
-                return back()->withErrors(['status' => 'This chat already has another ticket being worked on.']);
+                return back()->withErrors(['status' => __('This chat already has another ticket being worked on.')]);
             }
             $ticket->update([...$data, 'resolved_at' => null, 'resolved_by' => null]);
             $ticket->conversation->update(['status' => 'open']);

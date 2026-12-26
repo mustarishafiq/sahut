@@ -63,6 +63,7 @@ import {
 import { useManager } from '@/hooks/use-manager';
 import { cn } from '@/lib/utils';
 import type { AlertSummary, Device, DeviceLive, LineColor } from '@/types/chat';
+import { t, tn } from '@/lib/i18n';
 
 type TicketRuleOption = { id: number; name: string; enabled: boolean };
 
@@ -78,14 +79,14 @@ type Props = {
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
 const colorNames: Record<LineColor, string> = {
-    cobalt: 'Cobalt',
-    teal: 'Teal',
-    plum: 'Plum',
-    ember: 'Ember',
-    moss: 'Moss',
-    rose: 'Rose',
-    lagoon: 'Lagoon',
-    saffron: 'Saffron',
+    cobalt: t('Cobalt'),
+    teal: t('Teal'),
+    plum: t('Plum'),
+    ember: t('Ember'),
+    moss: t('Moss'),
+    rose: t('Rose'),
+    lagoon: t('Lagoon'),
+    saffron: t('Saffron'),
 };
 
 /** What a line needs from you: nothing, a reconnect, a scan in progress, or a first link. */
@@ -167,7 +168,8 @@ export default function Devices({
     const manager = useManager();
     const add = manager ? (
         <Button onClick={() => setConnecting('new')}>
-            <Plus /> Add line
+            <Plus />
+            {t('Add line')}
         </Button>
     ) : null;
 
@@ -179,15 +181,12 @@ export default function Devices({
 
     return (
         <>
-            <Head title="Lines" />
+            <Head title={t('Lines')} />
 
-            <div className="mx-auto w-full max-w-[96rem] px-4 py-6 md:px-6 md:py-8">
-                <header className="flex items-center justify-between gap-4">
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        Lines
-                    </h1>
-                    {add}
-                </header>
+            <div>
+                {devices.length > 0 && (
+                    <div className="absolute top-0 right-0">{add}</div>
+                )}
 
                 <Summary devices={devices} alerts={alerts} />
 
@@ -199,14 +198,16 @@ export default function Devices({
                         <WifiOff className="mt-0.5 size-4 shrink-0 text-destructive" />
                         <div>
                             <p className="font-medium">
-                                Couldn't reach the WhatsApp gateway.
+                                {t("Couldn't reach the WhatsApp gateway.")}
                             </p>
                             <p className="text-muted-foreground">
                                 {gatewayError.replace(
                                     /^Could not reach the WhatsApp Gateway\.\s*/i,
                                     '',
                                 )}{' '}
-                                The statuses below are the last ones known.
+                                {t(
+                                    'The statuses below are the last ones known.',
+                                )}
                             </p>
                         </div>
                     </div>
@@ -218,8 +219,11 @@ export default function Devices({
                     <>
                         <div className="mt-10 flex items-center justify-between gap-3">
                             <h2 className="text-sm font-medium text-muted-foreground tabular-nums">
-                                {devices.length}{' '}
-                                {devices.length === 1 ? 'line' : 'lines'}
+                                {tn(
+                                    devices.length,
+                                    ':count line',
+                                    ':count lines',
+                                )}
                             </h2>
                             <ViewSwitch value={view} onChange={setView} />
                         </div>
@@ -292,10 +296,13 @@ function EmptyLines({ add }: { add: React.ReactNode }) {
                     ),
                 )}
             </div>
-            <h2 className="mt-5 text-lg font-semibold">Add your first line</h2>
+            <h2 className="mt-5 text-lg font-semibold">
+                {t('Add your first line')}
+            </h2>
             <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-                Link a WhatsApp number or connect a mailbox, and its messages
-                arrive in the Inbox.
+                {t(
+                    'Link a WhatsApp number or connect a mailbox, and its messages arrive in the Inbox.',
+                )}
             </p>
             <div className="mt-6">{add}</div>
         </div>
@@ -310,10 +317,10 @@ type RowActions = {
 };
 
 const stateWords: Record<LineState, string> = {
-    connected: 'Connected',
-    down: 'Disconnected',
-    waiting: 'Waiting for scan',
-    unlinked: 'Not linked',
+    connected: t('Connected'),
+    down: t('Disconnected'),
+    waiting: t('Waiting for scan'),
+    unlinked: t('Not linked'),
 };
 
 /** "Connected", or "Disconnected for 9 hr" with the clock time on hover. */
@@ -335,7 +342,9 @@ function StateText({
             )}
             title={
                 state === 'down' && device.offline_since
-                    ? `Since ${clockTime(device.offline_since)}`
+                    ? t('Since :time', {
+                          time: clockTime(device.offline_since),
+                      })
                     : undefined
             }
         >
@@ -343,7 +352,7 @@ function StateText({
             {stateWords[state]}
             {state === 'down' &&
                 device.offline_since &&
-                ` for ${duration(device.offline_since)}`}
+                t(' for :time', { time: duration(device.offline_since) })}
         </span>
     );
 }
@@ -368,14 +377,14 @@ function ViewSwitch({
     onChange: (v: 'grid' | 'list') => void;
 }) {
     const options = [
-        { key: 'grid', label: 'Grid', icon: LayoutGrid },
-        { key: 'list', label: 'List', icon: LayoutList },
+        { key: 'grid', label: t('Grid'), icon: LayoutGrid },
+        { key: 'list', label: t('List'), icon: LayoutList },
     ] as const;
 
     return (
         <div
             role="radiogroup"
-            aria-label="Show lines as"
+            aria-label={t('Show lines as')}
             className="flex rounded-lg bg-muted p-0.5"
         >
             {options.map(({ key, label, icon: Icon }) => (
@@ -476,17 +485,20 @@ function LineCard({
                         >
                             {(state === 'down' && device.last_error) ||
                                 (device.channel === 'email'
-                                    ? 'Email'
+                                    ? t('Email')
                                     : device.channel === 'whatsapp_cloud'
-                                      ? `Official WhatsApp${device.wa_name ? ` · ${device.wa_name}` : ''}`
-                                      : (device.wa_name ?? 'No WhatsApp name'))}
+                                      ? [t('Official WhatsApp'), device.wa_name]
+                                            .filter(Boolean)
+                                            .join(', ')
+                                      : (device.wa_name ??
+                                        t('No WhatsApp name')))}
                         </p>
                     </>
                 ) : (
                     <p className="mt-1 text-sm text-muted-foreground">
                         {state === 'waiting'
-                            ? 'Waiting for the phone to scan'
-                            : 'No number linked yet'}
+                            ? t('Waiting for the phone to scan')
+                            : t('No number linked yet')}
                     </p>
                 )}
             </div>
@@ -494,12 +506,12 @@ function LineCard({
             <dl className="grid grid-cols-3 divide-x border-y">
                 {[
                     {
-                        label: 'Open chats',
+                        label: t('Open chats'),
                         value: open,
                         href: open > 0 ? `/inbox?line=${device.id}` : null,
                     },
-                    { label: 'Today', value: today, href: null },
-                    { label: 'Last 14 days', value: fortnight, href: null },
+                    { label: t('Today'), value: today, href: null },
+                    { label: t('Last 14 days'), value: fortnight, href: null },
                 ].map((stat) => {
                     const body = (
                         <>
@@ -541,7 +553,7 @@ function LineCard({
                 <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
                     <Sparkles className="size-3.5 shrink-0" />
                     <span className="truncate">
-                        {device.ticket_rule_name ?? 'No auto-ticket rule'}
+                        {device.ticket_rule_name ?? t('No auto-ticket rule')}
                     </span>
                 </span>
                 <AutoTicketToggle
@@ -554,14 +566,16 @@ function LineCard({
             <div className="flex items-center justify-between gap-3 px-5 py-3">
                 <div className="min-w-0 text-2xs text-muted-foreground">
                     <CopyId
-                        label="Line ID"
+                        label={t('Line ID')}
                         value={device.id}
                         className="-ml-1.5"
                     />
                     <p className="tabular-nums">
                         {device.last_message_at
-                            ? `Last message ${listTime(device.last_message_at)}`
-                            : 'No messages yet'}
+                            ? t('Last message :time', {
+                                  time: listTime(device.last_message_at),
+                              })
+                            : t('No messages yet')}
                     </p>
                 </div>
                 <LineAction device={device} state={state} onPair={onPair} />
@@ -594,15 +608,19 @@ function LineTable({
             <table className="w-full min-w-[54rem] text-sm">
                 <thead className="border-b">
                     <tr>
-                        <th className={cn(th, 'pl-5')}>Line</th>
-                        <th className={th}>Number or address</th>
-                        <th className={cn(th, 'text-right')}>Open chats</th>
-                        <th className={cn(th, 'text-right')}>Today</th>
-                        <th className={cn(th, 'text-right')}>Last 14 days</th>
-                        <th className={th}>Auto-tickets</th>
-                        <th className={th}>Last message</th>
+                        <th className={cn(th, 'pl-5')}>{t('Line')}</th>
+                        <th className={th}>{t('Number or address')}</th>
+                        <th className={cn(th, 'text-right')}>
+                            {t('Open chats')}
+                        </th>
+                        <th className={cn(th, 'text-right')}>{t('Today')}</th>
+                        <th className={cn(th, 'text-right')}>
+                            {t('Last 14 days')}
+                        </th>
+                        <th className={th}>{t('Auto-tickets')}</th>
+                        <th className={th}>{t('Last message')}</th>
                         <th className={th}>
-                            <span className="sr-only">Actions</span>
+                            <span className="sr-only">{t('Actions')}</span>
                         </th>
                     </tr>
                 </thead>
@@ -655,15 +673,18 @@ function LineTable({
                                             {(device.wa_name ||
                                                 device.channel === 'email') && (
                                                 <p className="text-xs text-muted-foreground">
-                                                    {device.wa_name ?? 'Email'}
+                                                    {device.wa_name ??
+                                                        t('Email')}
                                                 </p>
                                             )}
                                         </>
                                     ) : (
                                         <p className="text-xs text-muted-foreground">
                                             {state === 'waiting'
-                                                ? 'Waiting for the phone to scan'
-                                                : 'No number linked yet'}
+                                                ? t(
+                                                      'Waiting for the phone to scan',
+                                                  )
+                                                : t('No number linked yet')}
                                         </p>
                                     )}
                                 </td>
@@ -773,25 +794,28 @@ function LineMenu({
                     variant="ghost"
                     size="icon"
                     className="size-8 text-muted-foreground"
-                    aria-label={`Options for ${device.name}`}
+                    aria-label={t('Options for :name', { name: device.name })}
                 >
                     <MoreHorizontal />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
                 <DropdownMenuItem onSelect={onEdit}>
-                    <Pencil /> Rename or recolour
+                    <Pencil />
+                    {t('Rename or recolour')}
                 </DropdownMenuItem>
                 {device.channel === 'whatsapp' ? (
                     <DropdownMenuItem
                         onSelect={onGroups}
                         disabled={state !== 'connected'}
                     >
-                        <Users /> Groups and their IDs
+                        <Users />
+                        {t('Groups and their IDs')}
                     </DropdownMenuItem>
                 ) : (
                     <DropdownMenuItem onSelect={onConnection}>
-                        <Plug /> Connection
+                        <Plug />
+                        {t('Connection')}
                     </DropdownMenuItem>
                 )}
                 {device.channel === 'whatsapp' && device.phone && (
@@ -804,12 +828,14 @@ function LineMenu({
                             )
                         }
                     >
-                        <Unlink /> Unlink number
+                        <Unlink />
+                        {t('Unlink number')}
                     </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-                    <Trash2 /> Remove line
+                    <Trash2 />
+                    {t('Remove line')}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
@@ -834,13 +860,13 @@ function LineAction({
                 <TooltipTrigger asChild>
                     <span
                         className="inline-flex size-7 items-center justify-center rounded-full bg-ok/12 text-ok"
-                        aria-label="Messages are arriving in the Inbox"
+                        aria-label={t('Messages are arriving in the Inbox')}
                     >
                         <Check className="size-4" />
                     </span>
                 </TooltipTrigger>
                 <TooltipContent>
-                    Messages are arriving in the Inbox
+                    {t('Messages are arriving in the Inbox')}
                 </TooltipContent>
             </Tooltip>
         );
@@ -854,7 +880,9 @@ function LineAction({
         return (
             <Button size="sm" onClick={onPair}>
                 <RefreshCw />{' '}
-                {device.channel === 'whatsapp' ? 'Reconnect' : 'Fix connection'}
+                {device.channel === 'whatsapp'
+                    ? t('Reconnect')
+                    : t('Fix connection')}
             </Button>
         );
     }
@@ -862,14 +890,16 @@ function LineAction({
     if (state === 'waiting') {
         return (
             <Button size="sm" variant="outline" onClick={onPair}>
-                <QrCode /> Show QR code
+                <QrCode />
+                {t('Show QR code')}
             </Button>
         );
     }
 
     return (
         <Button size="sm" variant="outline" onClick={onPair}>
-            <QrCode /> Link number
+            <QrCode />
+            {t('Link number')}
         </Button>
     );
 }
@@ -919,8 +949,10 @@ function AutoTicketToggle({
             aria-checked={on}
             aria-label={
                 on
-                    ? `Turn off auto-tickets for ${device.name}`
-                    : `Turn on auto-tickets for ${device.name}`
+                    ? t('Turn off auto-tickets for :name', {
+                          name: device.name,
+                      })
+                    : t('Turn on auto-tickets for :name', { name: device.name })
             }
             disabled={!manager}
             onClick={handleClick}
@@ -937,7 +969,7 @@ function AutoTicketToggle({
                     on ? 'bg-(--ok)' : 'bg-muted-foreground/50',
                 )}
             />
-            {on ? 'On' : 'Off'}
+            {on ? t('On') : t('Off')}
         </button>
     );
 }
@@ -978,8 +1010,10 @@ function LineForm({
                     className="flex min-h-0 flex-1 flex-col"
                 >
                     <NamePlate
-                        title="Edit line"
-                        description="Change the line's name, colour and auto-tickets."
+                        title={t('Edit line')}
+                        description={t(
+                            "Change the line's name, colour and auto-tickets.",
+                        )}
                         name={form.data.name}
                         color={form.data.color}
                         colors={colors}
@@ -1002,7 +1036,9 @@ function LineForm({
                                             {device.address ??
                                                 (device.phone
                                                     ? formatPhone(device.phone)
-                                                    : 'No number linked yet')}
+                                                    : t(
+                                                          'No number linked yet',
+                                                      ))}
                                         </p>
                                     </div>
                                 </div>
@@ -1010,13 +1046,13 @@ function LineForm({
                             <div className="grid gap-1.5">
                                 <div className="flex items-center justify-between gap-2">
                                     <Label htmlFor="line-ticket-rule">
-                                        Auto-ticket rule
+                                        {t('Auto-ticket rule')}
                                     </Label>
                                     <Link
                                         href="/settings/auto-tickets"
                                         className="text-xs text-primary hover:underline"
                                     >
-                                        Manage rules
+                                        {t('Manage rules')}
                                     </Link>
                                 </div>
                                 <select
@@ -1036,11 +1072,13 @@ function LineForm({
                                     }}
                                     className="h-9 rounded-lg border border-input bg-card px-2.5 text-sm"
                                 >
-                                    <option value="">None</option>
+                                    <option value="">{t('None')}</option>
                                     {ticketRules.map((r) => (
                                         <option key={r.id} value={r.id}>
                                             {r.name}
-                                            {!r.enabled ? ' (Paused)' : ''}
+                                            {!r.enabled
+                                                ? ` (${t('Paused')})`
+                                                : ''}
                                         </option>
                                     ))}
                                 </select>
@@ -1062,17 +1100,19 @@ function LineForm({
                                         )
                                     }
                                 />
-                                <span>Turn on auto-tickets for this line</span>
+                                <span>
+                                    {t('Turn on auto-tickets for this line')}
+                                </span>
                             </label>
                         </div>
                     )}
 
                     <DialogFooter className="flex-row justify-end border-t px-6 py-4">
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            Save
+                            {t('Save')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -1174,9 +1214,9 @@ function PairDialog({
                                 {device.name}
                             </DialogTitle>
                             <DialogDescription>
-                                On the phone, open WhatsApp and go to Settings ›
-                                Linked devices › Link a device, then point the
-                                camera at this code.
+                                {t(
+                                    'On the phone, open WhatsApp and go to Settings › Linked devices › Link a device, then point the camera at this code.',
+                                )}
                             </DialogDescription>
                         </DialogHeader>
 
@@ -1214,7 +1254,9 @@ function PairDialog({
                                             <Check className="size-7" />
                                         </motion.span>
                                     </span>
-                                    <p className="font-semibold">Linked</p>
+                                    <p className="font-semibold">
+                                        {t('Linked')}
+                                    </p>
                                     <p className="text-sm tabular-nums opacity-70">
                                         {formatPhone(live?.phone)}
                                     </p>
@@ -1232,7 +1274,7 @@ function PairDialog({
                                     }}
                                     transition={{ duration: 0.3 }}
                                     src={live.qr}
-                                    alt="QR code to link this number"
+                                    alt={t('QR code to link this number')}
                                     className="size-full [image-rendering:pixelated]"
                                 />
                             ) : (
@@ -1240,8 +1282,8 @@ function PairDialog({
                                     <RefreshCw className="size-5 animate-spin" />
                                     {status === 'reconnecting' ||
                                     status === 'connecting'
-                                        ? 'Connecting to WhatsApp…'
-                                        : 'Preparing the code…'}
+                                        ? t('Connecting to WhatsApp…')
+                                        : t('Preparing the code…')}
                                 </div>
                             )}
                         </div>
@@ -1257,8 +1299,12 @@ function PairDialog({
                         >
                             {error ??
                                 (status === 'open'
-                                    ? 'Messages to this number now arrive in the Inbox.'
-                                    : 'The code changes every 20 seconds; this screen keeps up on its own.')}
+                                    ? t(
+                                          'Messages to this number now arrive in the Inbox.',
+                                      )
+                                    : t(
+                                          'The code changes every 20 seconds; this screen keeps up on its own.',
+                                      ))}
                         </p>
                     </div>
                 )}
@@ -1280,16 +1326,22 @@ function RemoveDialog({
         <Dialog open={device !== null} onOpenChange={(o) => !o && onClose()}>
             <DialogContent className="lg:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Remove {device?.name}?</DialogTitle>
+                    <DialogTitle>
+                        {t('Remove :name?', { name: device?.name })}
+                    </DialogTitle>
                     <DialogDescription>
                         {device?.channel === 'email'
-                            ? "The mailbox is disconnected and all of its chats are deleted from Sahut. The emails in the mailbox stay as they are. This can't be undone."
-                            : "The number is unlinked and all of its conversations are deleted from Sahut. Messages on the phone stay as they are. This can't be undone."}
+                            ? t(
+                                  "The mailbox is disconnected and all of its chats are deleted from Sahut. The emails in the mailbox stay as they are. This can't be undone.",
+                              )
+                            : t(
+                                  "The number is unlinked and all of its conversations are deleted from Sahut. Messages on the phone stay as they are. This can't be undone.",
+                              )}
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button variant="ghost" onClick={onClose}>
-                        Cancel
+                        {t('Cancel')}
                     </Button>
                     <Button
                         variant="destructive"
@@ -1305,7 +1357,7 @@ function RemoveDialog({
                             })
                         }
                     >
-                        Remove line
+                        {t('Remove line')}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -1364,14 +1416,13 @@ function GroupsDialog({
                         <DialogHeader>
                             <DialogTitle className="flex items-center gap-2">
                                 <LineDot color={device.color} />
-                                Groups on {device.name}
+                                {t('Groups on :name', { name: device.name })}
                             </DialogTitle>
                             <DialogDescription>
-                                Copy a group ID into your automation tool's
-                                Sahut node (Send to a number) to post in that
-                                group. Line ID{' '}
-                                <span className="font-mono">{device.id}</span>{' '}
-                                goes in From Line ID.
+                                {t(
+                                    'To post in a group from your automation tool, send to the group ID, from line ID :id.',
+                                    { id: device.id },
+                                )}
                             </DialogDescription>
                         </DialogHeader>
 
@@ -1379,8 +1430,8 @@ function GroupsDialog({
                             <Input
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                placeholder="Search groups"
-                                aria-label="Search groups"
+                                placeholder={t('Search groups')}
+                                aria-label={t('Search groups')}
                             />
                         )}
 
@@ -1395,13 +1446,15 @@ function GroupsDialog({
                             ) : groups === null ? (
                                 <p className="flex items-center justify-center gap-2 px-2 py-8 text-sm text-muted-foreground">
                                     <RefreshCw className="size-4 animate-spin" />
-                                    Asking WhatsApp for this line's groups…
+                                    {t(
+                                        "Asking WhatsApp for this line's groups…",
+                                    )}
                                 </p>
                             ) : shown.length === 0 ? (
                                 <p className="px-2 py-8 text-center text-sm text-muted-foreground">
                                     {groups.length === 0
-                                        ? 'This number is not in any group.'
-                                        : 'No group matches.'}
+                                        ? t('This number is not in any group.')
+                                        : t('No group matches.')}
                                 </p>
                             ) : (
                                 <ul className="grid gap-0.5">
@@ -1417,26 +1470,28 @@ function GroupsDialog({
                                                 <p className="flex items-center gap-2 text-sm font-medium">
                                                     <span className="truncate">
                                                         {g.name ??
-                                                            'Unnamed group'}
+                                                            t('Unnamed group')}
                                                     </span>
                                                     {g.members !== null && (
                                                         <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
-                                                            {g.members}{' '}
-                                                            {g.members === 1
-                                                                ? 'member'
-                                                                : 'members'}
+                                                            {tn(
+                                                                g.members,
+                                                                ':count member',
+                                                                ':count members',
+                                                            )}
                                                         </span>
                                                     )}
                                                 </p>
                                                 <CopyId
-                                                    label="Group ID"
+                                                    label={t('Group ID')}
                                                     value={g.id}
                                                     className="-ml-1.5"
                                                 />
                                                 {g.only_admins_can_send && (
                                                     <p className="text-xs text-muted-foreground">
-                                                        Only admins can post
-                                                        here.
+                                                        {t(
+                                                            'Only admins can post here.',
+                                                        )}
                                                     </p>
                                                 )}
                                             </div>
@@ -1450,7 +1505,7 @@ function GroupsDialog({
                                                     <Link
                                                         href={`/inbox/${g.conversation_id}`}
                                                     >
-                                                        Open chat
+                                                        {t('Open chat')}
                                                     </Link>
                                                 </Button>
                                             )}
@@ -1470,7 +1525,7 @@ function GroupsDialog({
 function spoken(parts: string[]): string {
     return parts.length < 2
         ? (parts[0] ?? '')
-        : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+        : `${parts.slice(0, -1).join(', ')} ${t('and')} ${parts[parts.length - 1]}`;
 }
 
 /** The state of every line in one sentence, and the three things around it. */
@@ -1491,34 +1546,38 @@ function Summary({
     const count = (s: LineState) => states.filter((x) => x === s).length;
     const n = devices.length;
     const connected = count('connected');
-    const plural = (k: number, one: string, many: string) =>
-        `${k} ${k === 1 ? one : many}`;
 
     const headline =
         connected === n
             ? n === 1
-                ? 'Your line is taking messages.'
-                : `All ${n} lines are taking messages.`
+                ? t('Your line is taking messages.')
+                : t('All :n lines are taking messages.', { n })
             : connected === 0
               ? n === 1
-                  ? 'Your line is not taking messages.'
-                  : 'No line is taking messages.'
-              : `${connected} of ${n} lines ${connected === 1 ? 'is' : 'are'} taking messages.`;
+                  ? t('Your line is not taking messages.')
+                  : t('No line is taking messages.')
+              : tn(
+                    connected,
+                    ':count of :n lines is taking messages.',
+                    ':count of :n lines are taking messages.',
+                    { n },
+                );
 
     const rest = spoken(
         [
-            count('down') > 0 && plural(count('down'), 'is down', 'are down'),
+            count('down') > 0 &&
+                tn(count('down'), ':count is down', ':count are down'),
             count('waiting') > 0 &&
-                plural(
+                tn(
                     count('waiting'),
-                    'is waiting for a scan',
-                    'are waiting for a scan',
+                    ':count is waiting for a scan',
+                    ':count are waiting for a scan',
                 ),
             count('unlinked') > 0 &&
-                plural(
+                tn(
                     count('unlinked'),
-                    "isn't linked yet",
-                    "aren't linked yet",
+                    ':count is not linked yet',
+                    ':count are not linked yet',
                 ),
         ].filter(Boolean) as string[],
     );
@@ -1537,9 +1596,9 @@ function Summary({
     const routes = [
         alerts.it_whatsapp &&
             (alerts.it_whatsapp.includes('@')
-                ? 'a WhatsApp group'
+                ? t('a WhatsApp group')
                 : formatPhone(alerts.it_whatsapp)),
-        alerts.telegram && 'Telegram',
+        alerts.telegram && t('Telegram'),
     ].filter(Boolean) as string[];
 
     const fact =
@@ -1561,27 +1620,30 @@ function Summary({
                 <Link href="/inbox" className={cn(fact, 'hover:underline')}>
                     <MessagesSquare className="size-4 text-muted-foreground" />
                     <span className="tabular-nums">
-                        {plural(openTotal, 'open chat', 'open chats')}
+                        {tn(openTotal, ':count open chat', ':count open chats')}
                     </span>
                 </Link>
                 <span className={fact}>
                     <Inbox className="size-4 text-muted-foreground" />
                     <span className="tabular-nums">
-                        {plural(
+                        {tn(
                             today.received + today.sent,
-                            'message today',
-                            'messages today',
+                            ':count message today',
+                            ':count messages today',
                         )}
                     </span>
                     {today.received + today.sent > 0 && (
                         <span className="text-muted-foreground tabular-nums">
-                            ({today.received} received, {today.sent} sent)
+                            {t('(:received received, :sent sent)', {
+                                received: today.received,
+                                sent: today.sent,
+                            })}
                         </span>
                     )}
                 </span>
                 {manager && (
                     <Link
-                        href="/settings/alerts"
+                        href="/settings/system"
                         className={cn(
                             fact,
                             'hover:underline',
@@ -1591,14 +1653,20 @@ function Summary({
                         {routes.length > 0 ? (
                             <>
                                 <BellRing className="size-4 text-muted-foreground" />
-                                Drop alerts go to {routes.join(' and ')} after{' '}
-                                {alerts.grace_minutes} min
+                                {t(
+                                    'Drop alerts go to :places after :count min',
+                                    {
+                                        places: spoken(routes),
+                                        count: alerts.grace_minutes,
+                                    },
+                                )}
                             </>
                         ) : (
                             <>
                                 <TriangleAlert className="size-4" />
-                                Nobody is alerted when a line drops. Set up
-                                alerts
+                                {t(
+                                    'Nobody is alerted when a line drops. Set up alerts',
+                                )}
                             </>
                         )}
                     </Link>

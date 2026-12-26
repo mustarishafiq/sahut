@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import {
     BellRing,
     CircleCheck,
@@ -16,8 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { clockTime, listTime } from '@/lib/chat';
+import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { edit } from '@/routes/alerts';
 import type { AlertSettings, LineAlertRow } from '@/types/chat';
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -31,7 +31,7 @@ const kindIcon = {
 };
 
 /** Where alerts about numbers going off are sent, and what was sent lately. */
-export default function Alerts({ alerts }: { alerts: AlertSettings }) {
+export function Alerts({ alerts }: { alerts: AlertSettings }) {
     const form = useForm({
         it_whatsapp: alerts.it_whatsapp ?? '',
         telegram_chat_id: alerts.telegram_chat_id ?? '',
@@ -45,14 +45,14 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
 
     return (
         <>
-            <Head title="Alerts" />
-            <h1 className="sr-only">Alerts</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Disconnected line alerts"
-                    description={`When a line is disconnected for more than ${alerts.grace_minutes} minutes, the IT team is told once, and again when it reconnects. Lines you unlink yourself are not reported.`}
+                    title={t('Disconnected line alerts')}
+                    description={t(
+                        'When a line is disconnected for more than :minutes minutes, you are told once, and again when it reconnects. Lines you unlink yourself are not reported.',
+                        { minutes: alerts.grace_minutes },
+                    )}
                 />
                 <div className="grid gap-4">
                     <form
@@ -79,10 +79,11 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                         htmlFor="it-whatsapp"
                                         className="leading-snug"
                                     >
-                                        WhatsApp IT
+                                        {t('WhatsApp number or group')}
                                         <span className="mt-0.5 block font-normal text-muted-foreground">
-                                            Sent from any line that is still
-                                            connected.
+                                            {t(
+                                                'Sent from any line that is still connected.',
+                                            )}
                                         </span>
                                     </Label>
                                     <Input
@@ -94,7 +95,9 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="60123456789 or 1203…@g.us"
+                                        placeholder={t(
+                                            '60123456789 or 1203…@g.us',
+                                        )}
                                         inputMode="tel"
                                     />
                                     <InputError
@@ -111,10 +114,13 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                         htmlFor="telegram-chat"
                                         className="leading-snug"
                                     >
-                                        Telegram, when no line is connected
+                                        {t(
+                                            'Telegram, when no line is connected',
+                                        )}
                                         <span className="mt-0.5 block font-normal text-muted-foreground">
-                                            Also used when the WhatsApp Gateway
-                                            itself is not running.
+                                            {t(
+                                                'Also used when the WhatsApp Gateway itself is not running.',
+                                            )}
                                         </span>
                                     </Label>
                                     <Input
@@ -126,7 +132,9 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                                 e.target.value,
                                             )
                                         }
-                                        placeholder="Chat ID, e.g. -1001234567890"
+                                        placeholder={t(
+                                            'Chat ID, e.g. -1001234567890',
+                                        )}
                                     />
                                     <InputError
                                         message={form.errors.telegram_chat_id}
@@ -135,7 +143,7 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                         htmlFor="telegram-token"
                                         className="mt-2 font-normal text-muted-foreground"
                                     >
-                                        Bot token, from @BotFather
+                                        {t('Bot token, from @BotFather')}
                                     </Label>
                                     <div className="flex gap-2">
                                         <Input
@@ -151,7 +159,9 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                             }
                                             placeholder={
                                                 tokenSaved
-                                                    ? 'Saved. Enter a new one to change it.'
+                                                    ? t(
+                                                          'Saved. Enter a new one to change it.',
+                                                      )
                                                     : '123456789:AA…'
                                             }
                                         />
@@ -167,7 +177,7 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                                     })
                                                 }
                                             >
-                                                Remove
+                                                {t('Remove')}
                                             </Button>
                                         )}
                                     </div>
@@ -176,19 +186,17 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                     />
                                     {form.data.remove_telegram_token ? (
                                         <p className="text-xs text-muted-foreground">
-                                            The token will be removed when you
-                                            save.
+                                            {t(
+                                                'The token will be removed when you save.',
+                                            )}
                                         </p>
                                     ) : (
                                         alerts.telegram_token === 'env' &&
                                         !form.data.telegram_bot_token && (
                                             <p className="text-xs text-muted-foreground">
-                                                Using{' '}
-                                                <code className="rounded bg-muted px-1 py-0.5 text-[0.6875rem]">
-                                                    TELEGRAM_BOT_TOKEN
-                                                </code>{' '}
-                                                from .env. A token saved here is
-                                                used instead.
+                                                {t(
+                                                    'Using the token from the server settings. A token saved here is used instead.',
+                                                )}
                                             </p>
                                         )
                                     )}
@@ -216,25 +224,26 @@ export default function Alerts({ alerts }: { alerts: AlertSettings }) {
                                 <Send
                                     className={cn(testing && 'animate-pulse')}
                                 />
-                                {testing ? 'Sending…' : 'Send test'}
+                                {testing ? t('Sending…') : t('Send test')}
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={form.processing || !form.isDirty}
                             >
-                                Save
+                                {t('Save')}
                             </Button>
                         </div>
                     </form>
 
                     <div className="min-w-0 rounded-2xl border bg-card">
                         <h3 className="border-b px-5 py-3.5 text-sm font-semibold">
-                            Recent alerts
+                            {t('Recent alerts')}
                         </h3>
                         {alerts.recent.length === 0 ? (
                             <p className="px-5 py-10 text-center text-sm text-muted-foreground">
-                                No alerts yet. Send a test to make sure they
-                                arrive.
+                                {t(
+                                    'No alerts yet. Send a test to make sure they arrive.',
+                                )}
                             </p>
                         ) : (
                             <ul className="divide-y">
@@ -297,18 +306,22 @@ function AlertRow({ alert }: { alert: LineAlertRow }) {
                 <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-2xs">
                     {alert.channel === 'whatsapp' && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-(--line-teal)/12 px-2 py-0.5 font-medium text-(--line-teal)">
-                            <MessageCircle className="size-3" /> WhatsApp from{' '}
-                            {alert.via ?? 'a line'}
+                            <MessageCircle className="size-3" />
+                            {t('WhatsApp from :line', {
+                                line: alert.via ?? t('a line'),
+                            })}
                         </span>
                     )}
                     {alert.channel === 'telegram' && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#229ed9]/12 px-2 py-0.5 font-medium text-[#229ed9]">
-                            <Send className="size-3" /> Telegram
+                            <Send className="size-3" />
+                            {t('Telegram')}
                         </span>
                     )}
                     {alert.channel === 'none' && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-destructive">
-                            <TriangleAlert className="size-3" /> Not sent
+                            <TriangleAlert className="size-3" />
+                            {t('Not sent')}
                         </span>
                     )}
                     {alert.error && alert.channel !== 'whatsapp' && (
@@ -321,7 +334,3 @@ function AlertRow({ alert }: { alert: LineAlertRow }) {
         </motion.li>
     );
 }
-
-Alerts.layout = {
-    breadcrumbs: [{ title: 'Alerts', href: edit() }],
-};

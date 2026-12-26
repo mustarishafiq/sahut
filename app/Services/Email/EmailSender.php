@@ -42,7 +42,7 @@ class EmailSender
         $device = $conversation->device;
         ['to' => $to, 'cc' => $cc] = self::recipients($conversation);
         if (! $to) {
-            throw new GatewayException('This email has no address to reply to.');
+            throw new GatewayException(__('This email has no address to reply to.'));
         }
 
         $previous = $conversation->messages()->whereNotNull('email')->orderByDesc('sent_at')->orderByDesc('id')->first();

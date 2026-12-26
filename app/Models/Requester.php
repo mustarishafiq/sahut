@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Someone who asks for help, known by their phone number or email address on every line. */
+/** A customer: someone who has written to us, known by their phone number or email address on every line. */
 class Requester extends Model
 {
-    protected $fillable = ['phone', 'email', 'name', 'department', 'role', 'location', 'note', 'updated_by'];
+    protected $fillable = ['phone', 'email', 'name', 'company', 'address', 'note', 'updated_by'];
 
     public function editor(): BelongsTo
     {
@@ -19,9 +19,8 @@ class Requester extends Model
     {
         return [
             'name' => $this->name,
-            'department' => $this->department,
-            'role' => $this->role,
-            'location' => $this->location,
+            'company' => $this->company,
+            'address' => $this->address,
             'note' => $this->note,
             'updated_at' => $this->updated_at?->toIso8601String(),
             'updated_by' => $this->editor?->name,

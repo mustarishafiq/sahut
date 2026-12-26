@@ -21,7 +21,6 @@ import { useMemo, useState } from 'react';
 import { LineDot } from '@/components/chat/line';
 import { PRIORITY } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -38,6 +37,7 @@ import { Label } from '@/components/ui/label';
 import { api } from '@/lib/chat';
 import { cn } from '@/lib/utils';
 import type { Device, TicketPriority, TicketRule } from '@/types/chat';
+import { t, tn } from '@/lib/i18n';
 
 type Props = {
     rules: TicketRule[];
@@ -100,23 +100,23 @@ export default function AutoTickets({
 
     return (
         <>
-            <Head title="Auto-tickets" />
-            <h1 className="sr-only">Auto-tickets</h1>
+            <Head title={t('Auto-tickets')} />
 
             <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4 max-sm:flex-col">
                     <div className="min-w-0 flex-1">
-                        <Heading
-                            variant="small"
-                            title="Auto-tickets"
-                            description="Silently open helpdesk tickets from personal messages with trigger keywords, or group messages that mention a line with a keyword."
-                        />
+                        <p className="max-w-prose text-sm text-muted-foreground">
+                            {t(
+                                'A message with one of your keywords opens a ticket by itself. In groups, the line has to be mentioned too. The customer sees nothing.',
+                            )}
+                        </p>
                     </div>
                     <Button
-                        className="shrink-0"
+                        className="shrink-0 max-sm:w-full"
                         onClick={() => setEditing('new')}
                     >
-                        <Plus /> New rule
+                        <Plus />
+                        {t('New rule')}
                     </Button>
                 </div>
 
@@ -124,7 +124,7 @@ export default function AutoTickets({
                 <div className="grid grid-cols-3 divide-x rounded-2xl border bg-card">
                     <div className="px-4 py-3">
                         <p className="text-[11px] text-muted-foreground">
-                            Active rules
+                            {t('Active rules')}
                         </p>
                         <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
                             {activeRulesCount}
@@ -135,7 +135,7 @@ export default function AutoTickets({
                     </div>
                     <div className="px-4 py-3">
                         <p className="text-[11px] text-muted-foreground">
-                            Lines turned on
+                            {t('Lines turned on')}
                         </p>
                         <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
                             {activeLinesCount}
@@ -146,7 +146,7 @@ export default function AutoTickets({
                     </div>
                     <div className="px-4 py-3">
                         <p className="text-[11px] text-muted-foreground">
-                            Tickets opened
+                            {t('Tickets opened')}
                         </p>
                         <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
                             {totalAutoTickets}
@@ -158,18 +158,20 @@ export default function AutoTickets({
                     <div className="rounded-2xl border border-dashed bg-card/60 px-6 py-12 text-center">
                         <Sparkles className="mx-auto size-6 text-muted-foreground/60" />
                         <p className="mt-3 text-sm font-medium">
-                            No auto-ticket rules yet
+                            {t('No auto-ticket rules yet')}
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                            Create a rule with pre-populated keywords, then link
-                            it to any line, WhatsApp or email.
+                            {t(
+                                'Create a rule with pre-populated keywords, then link it to any line, WhatsApp or email.',
+                            )}
                         </p>
                         <Button
                             className="mt-4"
                             size="sm"
                             onClick={() => setEditing('new')}
                         >
-                            <Plus /> New rule
+                            <Plus />
+                            {t('New rule')}
                         </Button>
                     </div>
                 ) : (
@@ -224,17 +226,17 @@ export default function AutoTickets({
                                                             )}
                                                         />
                                                         {rule.enabled
-                                                            ? 'Active'
-                                                            : 'Paused'}
+                                                            ? t('Active')
+                                                            : t('Paused')}
                                                     </span>
                                                     {rule.tickets_count > 0 && (
                                                         <span className="text-xs text-muted-foreground tabular-nums">
                                                             ·{' '}
-                                                            {rule.tickets_count}{' '}
-                                                            {rule.tickets_count ===
-                                                            1
-                                                                ? 'ticket'
-                                                                : 'tickets'}
+                                                            {tn(
+                                                                rule.tickets_count,
+                                                                ':count ticket',
+                                                                ':count tickets',
+                                                            )}
                                                         </span>
                                                     )}
                                                 </div>
@@ -247,20 +249,24 @@ export default function AutoTickets({
                                                 size="sm"
                                                 onClick={() => setTesting(rule)}
                                             >
-                                                <FlaskConical /> Test
+                                                <FlaskConical />
+                                                {t('Test')}
                                             </Button>
                                             <Button
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => setEditing(rule)}
                                             >
-                                                <Pencil /> Edit
+                                                <Pencil />
+                                                {t('Edit')}
                                             </Button>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
                                                 className="size-8 text-muted-foreground hover:text-destructive"
-                                                aria-label={`Remove ${rule.name}`}
+                                                aria-label={t('Remove :name', {
+                                                    name: rule.name,
+                                                })}
                                                 onClick={() =>
                                                     setRemoving(rule)
                                                 }
@@ -274,7 +280,7 @@ export default function AutoTickets({
                                     <div className="grid gap-4 border-t px-5 py-4 sm:grid-cols-2">
                                         <div className="space-y-2">
                                             <p className="text-[11px] font-medium text-muted-foreground">
-                                                Triggers &amp; mentions
+                                                {t('Triggers & mentions')}
                                             </p>
                                             <div className="flex flex-wrap gap-1.5">
                                                 <span
@@ -286,7 +292,7 @@ export default function AutoTickets({
                                                     )}
                                                 >
                                                     <MessageSquare className="size-3.5 text-muted-foreground" />
-                                                    Personal
+                                                    {t('Personal')}
                                                 </span>
                                                 <span
                                                     className={cn(
@@ -297,7 +303,7 @@ export default function AutoTickets({
                                                     )}
                                                 >
                                                     <Users className="size-3.5 text-muted-foreground" />
-                                                    Group mentions
+                                                    {t('Group mentions')}
                                                 </span>
                                             </div>
                                             {rule.group_enabled &&
@@ -321,14 +327,16 @@ export default function AutoTickets({
                                         <div className="space-y-2">
                                             <div className="flex items-center justify-between gap-2">
                                                 <p className="text-[11px] font-medium text-muted-foreground">
-                                                    Keywords &amp;
-                                                    classification
+                                                    {t(
+                                                        'Keywords & classification',
+                                                    )}
                                                 </p>
                                                 <span className="text-[11px] text-muted-foreground tabular-nums">
-                                                    {rule.keywords.length}{' '}
-                                                    {rule.keywords.length === 1
-                                                        ? 'keyword'
-                                                        : 'keywords'}
+                                                    {tn(
+                                                        rule.keywords.length,
+                                                        ':count keyword',
+                                                        ':count keywords',
+                                                    )}
                                                 </span>
                                             </div>
                                             <div className="flex flex-wrap gap-1">
@@ -348,22 +356,41 @@ export default function AutoTickets({
                                                         }
                                                         className="rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-foreground/[0.1] hover:text-foreground"
                                                     >
-                                                        +{moreKeywords} more
+                                                        {t(
+                                                            '+:morekeywords more',
+                                                            {
+                                                                morekeywords:
+                                                                    moreKeywords,
+                                                            },
+                                                        )}
                                                     </button>
                                                 )}
                                             </div>
                                             <p className="text-[11px] text-muted-foreground">
                                                 {rule.auto_detect_type
-                                                    ? 'Auto type'
+                                                    ? t('Auto type')
                                                     : rule.default_type
                                                       ? (types[
                                                             rule.default_type
                                                         ] ?? rule.default_type)
-                                                      : 'No default type'}
+                                                      : t('No default type')}
                                                 {' · '}
                                                 {rule.auto_detect_priority
-                                                    ? `Auto priority (${PRIORITY[rule.default_priority].label} fallback)`
-                                                    : `${PRIORITY[rule.default_priority].label} priority`}
+                                                    ? t(
+                                                          'Auto priority (:label fallback)',
+                                                          {
+                                                              label: PRIORITY[
+                                                                  rule
+                                                                      .default_priority
+                                                              ].label,
+                                                          },
+                                                      )
+                                                    : t(':label priority', {
+                                                          label: PRIORITY[
+                                                              rule
+                                                                  .default_priority
+                                                          ].label,
+                                                      })}
                                             </p>
                                         </div>
                                     </div>
@@ -373,7 +400,9 @@ export default function AutoTickets({
                                         {linked.length === 0 ? (
                                             <>
                                                 <span className="text-xs text-muted-foreground">
-                                                    Not linked to any line yet.
+                                                    {t(
+                                                        'Not linked to any line yet.',
+                                                    )}
                                                 </span>
                                                 <Button
                                                     variant="ghost"
@@ -384,7 +413,7 @@ export default function AutoTickets({
                                                     }
                                                 >
                                                     <Plus className="size-3.5" />
-                                                    Link lines
+                                                    {t('Link lines')}
                                                 </Button>
                                             </>
                                         ) : (
@@ -410,7 +439,21 @@ export default function AutoTickets({
                                                                         line,
                                                                     )
                                                                 }
-                                                                title={`Click to turn auto-tickets ${line.auto_ticket_enabled ? 'off' : 'on'} for ${line.name}`}
+                                                                title={
+                                                                    line.auto_ticket_enabled
+                                                                        ? t(
+                                                                              'Turn auto-tickets off for :name',
+                                                                              {
+                                                                                  name: line.name,
+                                                                              },
+                                                                          )
+                                                                        : t(
+                                                                              'Turn auto-tickets on for :name',
+                                                                              {
+                                                                                  name: line.name,
+                                                                              },
+                                                                          )
+                                                                }
                                                                 className={cn(
                                                                     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                                                     on
@@ -435,18 +478,22 @@ export default function AutoTickets({
                                                                     )}
                                                                 >
                                                                     {line.auto_ticket_enabled
-                                                                        ? 'On'
-                                                                        : 'Off'}
+                                                                        ? t(
+                                                                              'On',
+                                                                          )
+                                                                        : t(
+                                                                              'Off',
+                                                                          )}
                                                                 </span>
                                                             </button>
                                                         );
                                                     })}
                                                 </div>
                                                 <Link
-                                                    href="/lines"
+                                                    href="/settings/lines"
                                                     className="text-xs text-muted-foreground hover:text-foreground hover:underline"
                                                 >
-                                                    Manage on Lines
+                                                    {t('Manage lines')}
                                                 </Link>
                                             </>
                                         )}
@@ -483,10 +530,13 @@ export default function AutoTickets({
             >
                 <DialogContent className="lg:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Remove {removing?.name}?</DialogTitle>
+                        <DialogTitle>
+                            {t('Remove :name?', { name: removing?.name })}
+                        </DialogTitle>
                         <DialogDescription>
-                            Lines linked to this rule will have auto-tickets
-                            turned off. Existing tickets stay as they are.
+                            {t(
+                                'Lines linked to this rule will have auto-tickets turned off. Existing tickets stay as they are.',
+                            )}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -494,7 +544,7 @@ export default function AutoTickets({
                             variant="ghost"
                             onClick={() => setRemoving(null)}
                         >
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             variant="destructive"
@@ -509,7 +559,7 @@ export default function AutoTickets({
                                 )
                             }
                         >
-                            Remove rule
+                            {t('Remove rule')}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -640,19 +690,19 @@ function RuleDialog({
     }[] = [
         {
             id: 'triggers',
-            label: 'Triggers & lines',
+            label: t('Triggers & lines'),
             count: form.data.device_ids.length,
             icon: MessageSquare,
         },
         {
             id: 'keywords',
-            label: 'Keywords',
+            label: t('Keywords'),
             count: activeKeywordCount,
             icon: Hash,
         },
         {
             id: 'classification',
-            label: 'Classification',
+            label: t('Classification'),
             icon: SlidersHorizontal,
         },
     ];
@@ -669,19 +719,20 @@ function RuleDialog({
                         <DialogHeader className="pr-8">
                             <DialogTitle>
                                 {rule
-                                    ? `Edit ${rule.name}`
-                                    : 'New auto-ticket rule'}
+                                    ? t('Edit :name', { name: rule.name })
+                                    : t('New auto-ticket rule')}
                             </DialogTitle>
                             <DialogDescription>
-                                Configure triggers, linked lines, keywords, and
-                                automatic ticket classification.
+                                {t(
+                                    'Configure triggers, linked lines, keywords, and automatic ticket classification.',
+                                )}
                             </DialogDescription>
                         </DialogHeader>
 
                         <div className="mt-4 flex flex-wrap items-center gap-3">
                             <div className="min-w-0 flex-1">
                                 <Label htmlFor="rule-name" className="sr-only">
-                                    Rule name
+                                    {t('Rule name')}
                                 </Label>
                                 <Input
                                     id="rule-name"
@@ -689,7 +740,9 @@ function RuleDialog({
                                     onChange={(e) =>
                                         form.setData('name', e.target.value)
                                     }
-                                    placeholder="Rule name, e.g. IT helpdesk or Personal support"
+                                    placeholder={t(
+                                        'Rule name, such as Delivery questions',
+                                    )}
                                     maxLength={60}
                                     required
                                 />
@@ -717,7 +770,7 @@ function RuleDialog({
                                             : 'bg-muted-foreground/50',
                                     )}
                                 />
-                                {form.data.enabled ? 'Active' : 'Paused'}
+                                {form.data.enabled ? t('Active') : t('Paused')}
                             </button>
                         </div>
 
@@ -769,12 +822,14 @@ function RuleDialog({
                         {tab === 'triggers' && (
                             <div className="space-y-5">
                                 <div className="grid gap-2">
-                                    <Label>When to open a ticket</Label>
+                                    <Label>{t('When to open a ticket')}</Label>
                                     <div className="grid gap-2.5 sm:grid-cols-2">
                                         <TriggerCard
                                             icon={MessageSquare}
-                                            title="Personal messages"
-                                            description="Any direct message with a trigger keyword."
+                                            title={t('Personal messages')}
+                                            description={t(
+                                                'Any direct message with a trigger keyword.',
+                                            )}
                                             checked={form.data.direct_enabled}
                                             onToggle={() =>
                                                 form.setData(
@@ -785,8 +840,10 @@ function RuleDialog({
                                         />
                                         <TriggerCard
                                             icon={Users}
-                                            title="Group messages"
-                                            description="Only when mentioned together with a keyword."
+                                            title={t('Group messages')}
+                                            description={t(
+                                                'Only when mentioned together with a keyword.',
+                                            )}
                                             checked={form.data.group_enabled}
                                             onToggle={() =>
                                                 form.setData(
@@ -801,7 +858,7 @@ function RuleDialog({
                                 {form.data.group_enabled && (
                                     <div className="grid gap-2">
                                         <Label htmlFor="rule-alias-input">
-                                            Group mention aliases
+                                            {t('Group mention aliases')}
                                         </Label>
                                         <div className="rounded-xl border bg-background/50 p-3">
                                             <div className="flex gap-2">
@@ -825,7 +882,9 @@ function RuleDialog({
                                                                 addAliases();
                                                             }
                                                         }}
-                                                        placeholder="Add alias (e.g. it, support, amir)"
+                                                        placeholder={t(
+                                                            'Add alias (e.g. admin, support, amir)',
+                                                        )}
                                                         className="h-8 pl-8 text-sm"
                                                     />
                                                 </div>
@@ -840,7 +899,7 @@ function RuleDialog({
                                                     }
                                                 >
                                                     <Plus className="size-3.5" />
-                                                    Add
+                                                    {t('Add')}
                                                 </Button>
                                             </div>
                                             {aliases.length > 0 && (
@@ -853,7 +912,10 @@ function RuleDialog({
                                                             @{alias}
                                                             <button
                                                                 type="button"
-                                                                aria-label={`Remove @${alias}`}
+                                                                aria-label={t(
+                                                                    'Remove @:alias',
+                                                                    { alias },
+                                                                )}
                                                                 onClick={() =>
                                                                     setAliases(
                                                                         (
@@ -877,9 +939,9 @@ function RuleDialog({
                                                 </div>
                                             )}
                                             <p className="mt-2 text-[11px] text-muted-foreground">
-                                                Official WhatsApp tags and
-                                                @&lt;line number&gt; always
-                                                count as a mention.
+                                                {t(
+                                                    'Official WhatsApp tags and @<line number> always count as a mention.',
+                                                )}
                                             </p>
                                         </div>
                                     </div>
@@ -887,16 +949,20 @@ function RuleDialog({
 
                                 <div className="grid gap-2">
                                     <div className="flex items-center justify-between gap-2">
-                                        <Label>Linked lines</Label>
+                                        <Label>{t('Linked lines')}</Label>
                                         <span className="text-xs text-muted-foreground tabular-nums">
-                                            {form.data.device_ids.length} of{' '}
-                                            {devices.length} selected
+                                            {t(':count of :counta selected', {
+                                                count: form.data.device_ids
+                                                    .length,
+                                                counta: devices.length,
+                                            })}
                                         </span>
                                     </div>
                                     {devices.length === 0 ? (
                                         <p className="rounded-xl border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">
-                                            No lines added yet. Add a WhatsApp
-                                            line on the Lines page first.
+                                            {t(
+                                                'No lines added yet. Add a WhatsApp line in Settings › Lines first.',
+                                            )}
                                         </p>
                                     ) : (
                                         <div className="grid gap-2 sm:grid-cols-2">
@@ -955,12 +1021,19 @@ function RuleDialog({
                                                             <span className="mt-0.5 block truncate text-xs text-muted-foreground tabular-nums">
                                                                 {line.phone
                                                                     ? `+${line.phone}`
-                                                                    : 'Not linked yet'}
+                                                                    : t(
+                                                                          'Not linked yet',
+                                                                      )}
                                                             </span>
                                                             {otherRule && (
                                                                 <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-                                                                    Currently on{' '}
-                                                                    {otherRule}
+                                                                    {t(
+                                                                        'Currently on :otherrule',
+                                                                        {
+                                                                            otherrule:
+                                                                                otherRule,
+                                                                        },
+                                                                    )}
                                                                 </span>
                                                             )}
                                                         </span>
@@ -977,9 +1050,9 @@ function RuleDialog({
                             <div className="space-y-3.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <p className="text-xs text-muted-foreground">
-                                        Whole-word matching is used so words
-                                        like &ldquo;lagi&rdquo; will not trigger
-                                        &ldquo;lag&rdquo;.
+                                        {t(
+                                            'Whole-word matching is used so words like “resitasi” do not trigger “resit”.',
+                                        )}
                                     </p>
                                     <div className="flex items-center gap-1.5">
                                         <Button
@@ -990,8 +1063,8 @@ function RuleDialog({
                                             onClick={toggleBulkMode}
                                         >
                                             {bulkEdit
-                                                ? 'Chip view'
-                                                : 'Bulk edit'}
+                                                ? t('Chip view')
+                                                : t('Bulk edit')}
                                         </Button>
                                         <Button
                                             type="button"
@@ -1010,7 +1083,7 @@ function RuleDialog({
                                             }}
                                         >
                                             <RotateCcw className="size-3.5" />
-                                            Restore defaults
+                                            {t('Restore defaults')}
                                         </Button>
                                     </div>
                                 </div>
@@ -1024,13 +1097,19 @@ function RuleDialog({
                                             onChange={(e) =>
                                                 setBulkText(e.target.value)
                                             }
-                                            placeholder="isu, masalah, tolong, error, rosak, ..."
+                                            placeholder={t(
+                                                'bila sampai, belum terima, resit, rosak, ...',
+                                            )}
                                             className="w-full rounded-xl border border-input bg-background/50 px-3 py-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                         />
                                         <p className="text-xs text-muted-foreground tabular-nums">
-                                            Separate with commas or new lines (
-                                            {parseList(bulkText).length}{' '}
-                                            keywords).
+                                            {t(
+                                                'Separate with commas or new lines (:count keywords).',
+                                                {
+                                                    count: parseList(bulkText)
+                                                        .length,
+                                                },
+                                            )}
                                         </p>
                                     </div>
                                 ) : (
@@ -1050,7 +1129,9 @@ function RuleDialog({
                                                             addKeywords();
                                                         }
                                                     }}
-                                                    placeholder="Add keyword or phrase…"
+                                                    placeholder={t(
+                                                        'Add keyword or phrase…',
+                                                    )}
                                                     className="h-8 text-sm"
                                                 />
                                                 <Button
@@ -1064,7 +1145,7 @@ function RuleDialog({
                                                     }
                                                 >
                                                     <Plus className="size-3.5" />
-                                                    Add
+                                                    {t('Add')}
                                                 </Button>
                                             </div>
                                             <div className="relative">
@@ -1076,13 +1157,17 @@ function RuleDialog({
                                                             e.target.value,
                                                         )
                                                     }
-                                                    placeholder="Filter keywords…"
+                                                    placeholder={t(
+                                                        'Filter keywords…',
+                                                    )}
                                                     className="h-8 pr-7 pl-8 text-sm"
                                                 />
                                                 {keywordQuery && (
                                                     <button
                                                         type="button"
-                                                        aria-label="Clear filter"
+                                                        aria-label={t(
+                                                            'Clear filter',
+                                                        )}
                                                         onClick={() =>
                                                             setKeywordQuery('')
                                                         }
@@ -1098,8 +1183,16 @@ function RuleDialog({
                                             {filteredKeywords.length === 0 ? (
                                                 <p className="py-6 text-center text-xs text-muted-foreground">
                                                     {keywords.length === 0
-                                                        ? 'No keywords yet. Add one above or restore defaults.'
-                                                        : `No keywords matching "${keywordQuery}".`}
+                                                        ? t(
+                                                              'No keywords yet. Add one above or restore defaults.',
+                                                          )
+                                                        : t(
+                                                              'No keywords matching ":keywordquery".',
+                                                              {
+                                                                  keywordquery:
+                                                                      keywordQuery,
+                                                              },
+                                                          )}
                                                 </p>
                                             ) : (
                                                 <div className="flex flex-wrap gap-1.5">
@@ -1112,7 +1205,12 @@ function RuleDialog({
                                                                 {word}
                                                                 <button
                                                                     type="button"
-                                                                    aria-label={`Remove ${word}`}
+                                                                    aria-label={t(
+                                                                        'Remove :word',
+                                                                        {
+                                                                            word,
+                                                                        },
+                                                                    )}
                                                                     onClick={() =>
                                                                         setKeywords(
                                                                             (
@@ -1138,8 +1236,13 @@ function RuleDialog({
                                             )}
                                         </div>
                                         <p className="text-[11px] text-muted-foreground tabular-nums">
-                                            Showing {filteredKeywords.length} of{' '}
-                                            {keywords.length} keywords
+                                            {t(
+                                                'Showing :count of :counta keywords',
+                                                {
+                                                    count: filteredKeywords.length,
+                                                    counta: keywords.length,
+                                                },
+                                            )}
                                         </p>
                                     </>
                                 )}
@@ -1163,11 +1266,12 @@ function RuleDialog({
                                         />
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-sm font-medium">
-                                                Auto-detect ticket type
+                                                {t('Auto-detect ticket type')}
                                             </span>
                                             <span className="mt-0.5 block text-xs text-muted-foreground">
-                                                Categorize the ticket from
-                                                domain words in the message.
+                                                {t(
+                                                    'Categorize the ticket from domain words in the message.',
+                                                )}
                                             </span>
                                             <span className="mt-2 flex flex-wrap gap-1">
                                                 {Object.entries(types)
@@ -1201,12 +1305,12 @@ function RuleDialog({
                                         />
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-sm font-medium">
-                                                Auto-detect priority
+                                                {t('Auto-detect priority')}
                                             </span>
                                             <span className="mt-0.5 block text-xs text-muted-foreground">
-                                                Escalate to Urgent or High when
-                                                words like urgent, server down,
-                                                kecemasan, or boss appear.
+                                                {t(
+                                                    'Escalate to Urgent or High when words like urgent, segera, kecemasan or hari ini juga appear.',
+                                                )}
                                             </span>
                                         </span>
                                     </label>
@@ -1215,7 +1319,7 @@ function RuleDialog({
                                 <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="rule-priority">
-                                            Fallback priority
+                                            {t('Fallback priority')}
                                         </Label>
                                         <select
                                             id="rule-priority"
@@ -1238,7 +1342,7 @@ function RuleDialog({
                                     </div>
                                     <div className="grid gap-1.5">
                                         <Label htmlFor="rule-type">
-                                            Fallback type
+                                            {t('Fallback type')}
                                         </Label>
                                         <select
                                             id="rule-type"
@@ -1251,7 +1355,9 @@ function RuleDialog({
                                             }
                                             className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
                                         >
-                                            <option value="">None</option>
+                                            <option value="">
+                                                {t('None')}
+                                            </option>
                                             {Object.entries(types).map(
                                                 ([k, label]) => (
                                                     <option key={k} value={k}>
@@ -1269,7 +1375,7 @@ function RuleDialog({
                     {/* Fixed footer */}
                     <DialogFooter className="shrink-0 border-t bg-card px-6 py-4">
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Cancel
+                            {t('Cancel')}
                         </Button>
                         <Button
                             type="submit"
@@ -1279,7 +1385,7 @@ function RuleDialog({
                                 activeKeywordCount === 0
                             }
                         >
-                            {rule ? 'Save changes' : 'Create rule'}
+                            {rule ? t('Save changes') : t('Create rule')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -1335,7 +1441,7 @@ function TriggerCard({
                                 : 'bg-foreground/[0.06] text-muted-foreground',
                         )}
                     >
-                        {checked ? 'On' : 'Off'}
+                        {checked ? t('On') : t('Off')}
                     </span>
                 </span>
                 <span className="mt-1 block text-xs text-muted-foreground">
@@ -1387,10 +1493,13 @@ function TestRuleDialog({
         <Dialog open onOpenChange={(o) => !o && onClose()}>
             <DialogContent className="lg:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle>Test {rule.name}</DialogTitle>
+                    <DialogTitle>
+                        {t('Test :name', { name: rule.name })}
+                    </DialogTitle>
                     <DialogDescription>
-                        Try a sample message to see whether it would open a
-                        ticket. Nothing is saved or sent.
+                        {t(
+                            'Try a sample message to see whether it would open a ticket. Nothing is saved or sent.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -1402,7 +1511,8 @@ function TestRuleDialog({
                             size="sm"
                             onClick={() => setIsGroup(false)}
                         >
-                            <MessageSquare className="size-3.5" /> Personal chat
+                            <MessageSquare className="size-3.5" />
+                            {t('Personal chat')}
                         </Button>
                         <Button
                             type="button"
@@ -1410,7 +1520,8 @@ function TestRuleDialog({
                             size="sm"
                             onClick={() => setIsGroup(true)}
                         >
-                            <Users className="size-3.5" /> Group chat
+                            <Users className="size-3.5" />
+                            {t('Group chat')}
                         </Button>
                     </div>
 
@@ -1422,12 +1533,14 @@ function TestRuleDialog({
                                     setMentionedByGateway(Boolean(v))
                                 }
                             />
-                            Simulate WhatsApp @tag metadata from gateway
+                            {t('Simulate WhatsApp @tag metadata from gateway')}
                         </label>
                     )}
 
                     <div className="grid gap-1.5">
-                        <Label htmlFor="test-message">Sample message</Label>
+                        <Label htmlFor="test-message">
+                            {t('Sample message')}
+                        </Label>
                         <textarea
                             id="test-message"
                             rows={3}
@@ -1435,8 +1548,12 @@ function TestRuleDialog({
                             onChange={(e) => setText(e.target.value)}
                             placeholder={
                                 isGroup
-                                    ? 'e.g. @it tolong check printer sangkut urgent'
-                                    : 'e.g. Salam, wifi pejabat tak boleh connect'
+                                    ? t(
+                                          '@admin my parcel has not arrived, urgent please',
+                                      )
+                                    : t(
+                                          'Hi, I have paid but there is no receipt yet',
+                                      )
                             }
                             className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                         />
@@ -1455,12 +1572,12 @@ function TestRuleDialog({
                                 {result.matched ? (
                                     <>
                                         <CheckCircle2 className="size-4 text-(--ok)" />
-                                        Would open a ticket
+                                        {t('Would open a ticket')}
                                     </>
                                 ) : (
                                     <>
                                         <XCircle className="size-4 text-muted-foreground" />
-                                        Would not open a ticket
+                                        {t('Would not open a ticket')}
                                     </>
                                 )}
                             </div>
@@ -1471,7 +1588,7 @@ function TestRuleDialog({
                                 <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
                                     <div>
                                         <dt className="text-muted-foreground">
-                                            Subject
+                                            {t('Subject')}
                                         </dt>
                                         <dd className="font-medium">
                                             {result.subject}
@@ -1479,7 +1596,7 @@ function TestRuleDialog({
                                     </div>
                                     <div>
                                         <dt className="text-muted-foreground">
-                                            Priority &amp; type
+                                            {t('Priority & type')}
                                         </dt>
                                         <dd className="font-medium">
                                             {PRIORITY[result.priority].label}
@@ -1495,13 +1612,14 @@ function TestRuleDialog({
 
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Close
+                            {t('Close')}
                         </Button>
                         <Button
                             type="submit"
                             disabled={running || !text.trim()}
                         >
-                            <FlaskConical /> Run test
+                            <FlaskConical />
+                            {t('Run test')}
                         </Button>
                     </DialogFooter>
                 </form>

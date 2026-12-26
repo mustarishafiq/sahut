@@ -64,7 +64,7 @@ class Telegram
     {
         $token = self::token();
         if ($token === '') {
-            throw new GatewayException('No Telegram bot token is set.');
+            throw new GatewayException(__('No Telegram bot token is set.'));
         }
 
         try {
@@ -74,11 +74,11 @@ class Telegram
                 'disable_web_page_preview' => true,
             ]);
         } catch (ConnectionException) {
-            throw new GatewayException('Could not reach Telegram.');
+            throw new GatewayException(__('Could not reach Telegram.'));
         }
 
         if (! $res->json('ok')) {
-            throw new GatewayException('Telegram rejected the message: '.($res->json('description') ?? "status {$res->status()}"));
+            throw new GatewayException(__('Telegram rejected the message: :message', ['message' => $res->json('description') ?? "status {$res->status()}"]));
         }
     }
 }

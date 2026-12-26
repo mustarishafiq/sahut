@@ -3,87 +3,67 @@
 namespace App\Support;
 
 /**
- * Default Malay, English and Manglish keywords for auto-creating helpdesk tickets,
- * plus domain & urgency mappings used for automatic type and priority detection.
+ * The Malay, English and Manglish words that open a ticket by themselves,
+ * and those that tell its type and how urgent it is.
  */
 class TicketKeywords
 {
-    /** General issue/help trigger keywords (Malay, Manglish, English). */
+    /** Words that show something needs doing, whatever it is about (Malay, Manglish, English). */
     public const GENERAL = [
-        // Malay & Manglish
-        'isu', 'masalah', 'tolong', 'bantu', 'bantuan', 'minta tolong', 'mintak tolong', 'tlg',
-        'rosak', 'tak boleh', 'takleh', 'xboleh', 'x boleh', 'tak dapat', 'xdapat', 'x dapat',
-        'tak jalan', 'tak berfungsi', 'tak keluar', 'tak detect', 'tak connect', 'tak masuk',
-        'tak lepas', 'gagal', 'sangkut', 'lembap', 'putus', 'hilang', 'terpadam', 'pecah',
-        'terbakar', 'berasap', 'check kan', 'cek kan', 'tengokkan', 'baiki', 'betulkan',
-        'aduan', 'lapor', 'tiket', 'kecemasan', 'segera', 'kritikal', 'penting',
+        // Malay and Manglish
+        'masalah', 'tolong', 'bantu', 'bantuan', 'minta tolong', 'mintak tolong', 'tlg',
+        'tak boleh', 'takleh', 'xboleh', 'x boleh', 'tak dapat', 'xdapat', 'x dapat',
+        'tukar', 'batal', 'cancel', 'segera', 'kecemasan', 'tiket',
         // English
-        'issue', 'problem', 'error', 'bug', 'crash', 'crashed', 'down', 'offline',
-        'failed', 'failure', 'broken', 'not working', "can't", 'cannot', 'unable',
-        'stuck', 'freeze', 'frozen', 'hang', 'hanging', 'slow', 'lag',
-        'blank', 'black screen', 'blue screen', 'bsod', 'timeout', 'timed out',
-        'denied', 'blocked', 'locked', 'expired', 'missing', 'corrupt', 'corrupted',
-        'glitch', 'troubleshoot', 'help', 'please', 'pls', 'plz', 'support',
-        'assist', 'assistance', 'fix', 'repair', 'report', 'ticket',
-        'urgent', 'asap', 'emergency', 'critical', 'outage', 'malfunction', 'faulty',
+        'problem', 'issue', 'help', 'support', 'change', 'exchange', 'urgent', 'asap', 'ticket',
     ];
 
     /**
-     * Keywords that identify a ticket type (checked in specificity order).
-     * Keys match Ticket::TYPES.
+     * Words that tell the ticket type, checked in this order: a complaint about an order is a complaint,
+     * and money or a parcel says more than the word "order" beside it. Keys match Ticket::TYPES.
      *
      * @var array<string, list<string>>
      */
     public const BY_TYPE = [
-        'printer' => [
-            'printer', 'print', 'toner', 'ink', 'dakwat', 'paper jam', 'kertas sangkut',
-            'scanner', 'scan', 'photostat', 'fotostat', 'copier', 'mesin cetak',
+        'complaint' => [
+            'aduan', 'komplen', 'complain', 'complaint', 'kecewa', 'tak puas hati', 'tidak puas hati', 'teruk',
+            'rosak', 'pecah', 'cacat', 'bocor', 'salah barang', 'salah item', 'salah saiz', 'barang salah',
+            'tak sama', 'kurang barang', 'tak cukup barang', 'tertinggal', 'refund', 'pulangan', 'warranty', 'waranti',
+            'broken', 'damaged', 'defective', 'faulty', 'wrong item', 'wrong size', 'missing item', 'not working',
+            'tak berfungsi', 'disappointed', 'scam', 'tipu',
         ],
-        'network' => [
-            'wifi', 'wi-fi', 'internet', 'network', 'rangkaian', 'vpn', 'lan', 'ethernet',
-            'router', 'switch', 'unifi', 'hotspot', 'line putus', 'no internet',
-            'tiada internet', 'takde internet', 'server down', 'dns', 'network down', 'internet down',
+        'delivery' => [
+            'penghantaran', 'bila hantar', 'belum hantar', 'tak hantar', 'bila sampai', 'tak sampai', 'belum sampai',
+            'lambat sampai', 'tak terima', 'belum terima',
+            'kurier', 'courier', 'tracking', 'track', 'no tracking', 'tracking number', 'parcel', 'bungkusan',
+            'delivery', 'deliver', 'delivered', 'shipping', 'shipment', 'shipped', 'lalamove', 'j&t', 'poslaju',
+            'pos laju', 'ninja van', 'dhl', 'pickup', 'self collect', 'ambil sendiri', 'alamat', 'address',
         ],
-        'access' => [
-            'password', 'kata laluan', 'login', 'log masuk', 'sign in', 'akaun', 'account',
-            'reset password', 'lupa password', 'forgot password', 'access', 'akses',
-            'permission', 'kebenaran', 'otp', '2fa', 'mfa', 'locked out', 'terkunci',
-            'email', 'emel', 'outlook', 'license', 'lesen', 'unauthorized',
+        'payment' => [
+            'bayar', 'bayaran', 'dah bayar', 'sudah bayar', 'pembayaran', 'resit', 'receipt', 'invois', 'invoice',
+            'payment', 'paid', 'transfer', 'bank in', 'duitnow', 'fpx', 'tng', 'deposit', 'ansuran', 'installment',
+            'cod', 'kad kredit', 'credit card', 'baki', 'hutang', 'overcharged', 'charged twice',
         ],
-        'hardware' => [
-            'laptop', 'pc', 'komputer', 'computer', 'monitor', 'screen', 'skrin',
-            'keyboard', 'mouse', 'tetikus', 'charger', 'bateri', 'battery', 'usb',
-            'hdmi', 'cable', 'kabel', 'projector', 'projektor', 'webcam', 'microphone',
-            'speaker', 'headset', 'cctv', 'thumbprint', 'biometric', 'fingerprint',
-            'power supply', 'motherboard', 'ram', 'ssd', 'hard disk', 'hdd',
-            'tak boleh on', 'tak hidup',
-        ],
-        'software' => [
-            'software', 'app', 'aplikasi', 'system', 'sistem', 'website', 'portal',
-            'erp', 'crm', 'pos', 'sql', 'database', 'excel', 'word', 'pdf',
-            'windows', 'macos', 'install', 'antivirus', 'zoom', 'teams',
-            'browser', 'chrome', 'sync', 'backup',
+        'order' => [
+            'order', 'pesanan', 'pesan', 'tempah', 'tempahan', 'beli', 'nak beli', 'harga', 'price', 'quotation',
+            'sebut harga', 'quote', 'stok', 'stock', 'ada lagi', 'borong', 'wholesale', 'purchase', 'buy',
         ],
     ];
 
     /**
-     * Keywords that escalate ticket priority above the rule's default.
+     * Words that raise a ticket's priority above the rule's default.
      * Checked in order: urgent first, then high.
      *
      * @var array<string, list<string>>
      */
     public const BY_PRIORITY = [
         'urgent' => [
-            'urgent', 'kecemasan', 'emergency', 'critical', 'kritikal',
-            'server down', 'system down', 'sistem down', 'network down', 'internet down',
-            'production down', 'outage', 'asap', 'terbakar', 'berasap',
-            'satu office', 'one office', 'semua tak boleh', 'tak boleh on',
+            'urgent', 'kecemasan', 'emergency', 'asap', 'sekarang juga', 'hari ini juga', 'right now',
+            'scam', 'tipu', 'lapor polis', 'police report', 'tribunal', 'kpdn',
         ],
         'high' => [
-            'segera', 'penting', 'important', 'boss', 'bos', 'ceo', 'director',
-            'client', 'meeting', 'presentation', 'deadline', 'blocked',
-            'crash', 'crashed', 'blue screen', 'bsod', 'locked out', 'down',
-            'tak boleh kerja', 'cannot work',
+            'segera', 'penting', 'important', 'refund', 'tak sampai', 'belum sampai', 'dah lama tunggu',
+            'lama dah', 'berapa kali', 'still waiting', 'charged twice', 'kecewa', 'tak puas hati', 'esok', 'deadline',
         ],
     ];
 

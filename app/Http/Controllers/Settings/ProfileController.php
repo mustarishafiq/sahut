@@ -20,8 +20,9 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
-        return Inertia::render('settings/profile', [
+        return Inertia::render('settings/account', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+            'twoFactor' => $request->user()->hasEnabledTwoFactorAuthentication(),
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -39,7 +40,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Profile saved.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile saved.')]);
 
         return to_route('profile.edit');
     }
@@ -52,7 +53,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         if ($user->isLastOwner()) {
-            throw ValidationException::withMessages(['password' => 'You are the only owner. Make someone else an owner in Settings › Team first.']);
+            throw ValidationException::withMessages(['password' => __('You are the only owner. Make someone else an owner in Settings › Team first.')]);
         }
 
         Auth::logout();

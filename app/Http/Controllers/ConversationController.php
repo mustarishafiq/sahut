@@ -43,13 +43,12 @@ class ConversationController extends Controller
     public function requester(Request $request, Conversation $conversation): RedirectResponse
     {
         $key = Requester::keyFor($conversation);
-        abort_if($conversation->is_group || ! $key, 422, 'Group chats have no single requester.');
+        abort_if($conversation->is_group || ! $key, 422, __('A group chat has no single customer.'));
 
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:120'],
-            'department' => ['nullable', 'string', 'max:120'],
-            'role' => ['nullable', 'string', 'max:120'],
-            'location' => ['nullable', 'string', 'max:120'],
+            'company' => ['nullable', 'string', 'max:120'],
+            'address' => ['nullable', 'string', 'max:300'],
             'note' => ['nullable', 'string', 'max:2000'],
         ]);
 

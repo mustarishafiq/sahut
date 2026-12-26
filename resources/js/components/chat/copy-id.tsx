@@ -2,6 +2,7 @@ import { Check, Copy } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 /** An id people paste into automations (n8n), shown in monospace and copied with one click. */
 export function CopyId({
@@ -28,7 +29,7 @@ export function CopyId({
                     setTimeout(() => setDone(false), 1400);
                 });
             }}
-            aria-label={`Copy ${label}: ${text}`}
+            aria-label={t('Copy :label: :text', { label, text })}
             className={cn(
                 'group/copy inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                 className,

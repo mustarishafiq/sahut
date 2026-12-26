@@ -158,8 +158,8 @@ class ImapMailbox implements EmailMailbox
         $m = $e->getMessage();
 
         return new GatewayException(preg_match('/auth|login|credential|password/i', $m)
-            ? 'The mail server refused the sign-in for reading. Check the username and password (Gmail needs an app password).'
-            : 'Could not read the mailbox. Check the IMAP server and port, and that this server may reach it.');
+            ? __('The mail server refused the sign-in for reading. Check the username and password (Gmail needs an app password).')
+            : __('Could not read the mailbox. Check the IMAP server and port, and that this server may reach it.'));
     }
 
     private static function sendError(Throwable $e): GatewayException
@@ -168,9 +168,9 @@ class ImapMailbox implements EmailMailbox
         $m = $e->getMessage();
 
         return new GatewayException(match (true) {
-            (bool) preg_match('/\b(535|534|530)\b|authenticat/i', $m) => 'The mail server refused the sign-in for sending. Check the username and password (Gmail needs an app password).',
-            (bool) preg_match('/\b(550|551|553|554)\b/', $m) => 'The mail server refused this email. Check the recipient\'s address.',
-            default => 'Could not confirm the email was sent. Check the SMTP server and port, and the mailbox\'s Sent folder before sending again.',
+            (bool) preg_match('/\b(535|534|530)\b|authenticat/i', $m) => __('The mail server refused the sign-in for sending. Check the username and password (Gmail needs an app password).'),
+            (bool) preg_match('/\b(550|551|553|554)\b/', $m) => __('The mail server refused this email. Check the recipient\'s address.'),
+            default => __('Could not confirm the email was sent. Check the SMTP server and port, and the mailbox\'s Sent folder before sending again.'),
         });
     }
 }

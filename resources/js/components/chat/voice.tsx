@@ -7,6 +7,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 /**
  * Voice notes from the reply box. The browser records what it can (Ogg in Firefox, WebM in Chrome and
@@ -80,8 +81,8 @@ export function useVoiceRecorder(
         if (!canRecord()) {
             setError(
                 window.isSecureContext
-                    ? 'This browser cannot record voice notes.'
-                    : 'Voice notes need Sahut opened over https.',
+                    ? t('This browser cannot record voice notes.')
+                    : t('Voice notes need Sahut opened over https.'),
             );
 
             return;
@@ -103,10 +104,12 @@ export function useVoiceRecorder(
             const name = (e as DOMException).name;
             setError(
                 name === 'NotAllowedError'
-                    ? 'The microphone is blocked. Allow it for this site in the browser, then try again.'
+                    ? t(
+                          'The microphone is blocked. Allow it for this site in the browser, then try again.',
+                      )
                     : name === 'NotFoundError'
-                      ? 'No microphone found. Plug one in, then try again.'
-                      : 'Could not start the microphone.',
+                      ? t('No microphone found. Plug one in, then try again.')
+                      : t('Could not start the microphone.'),
             );
 
             return;
@@ -157,14 +160,16 @@ export function useVoiceRecorder(
             rec.onstop = end;
             rec.onerror = () => {
                 keep.current = false;
-                setError('Recording stopped: the microphone stopped working.');
+                setError(
+                    t('Recording stopped: the microphone stopped working.'),
+                );
                 end();
             };
             recorder.current = rec;
             rec.start(250);
         } catch {
             end();
-            setError('Could not start recording.');
+            setError(t('Could not start recording.'));
 
             return;
         }
@@ -212,7 +217,7 @@ export function MicButton({
                     size="icon"
                     onClick={voice.start}
                     disabled={disabled}
-                    aria-label="Record voice note"
+                    aria-label={t('Record voice note')}
                     className={cn(
                         'shrink-0 rounded-xl bg-primary text-primary-foreground transition-[transform,background-color] duration-150 hover:bg-primary/90 active:scale-90',
                         className,
@@ -221,7 +226,7 @@ export function MicButton({
                     <Mic />
                 </Button>
             </TooltipTrigger>
-            <TooltipContent>Record voice note</TooltipContent>
+            <TooltipContent>{t('Record voice note')}</TooltipContent>
         </Tooltip>
     );
 }
@@ -269,13 +274,13 @@ export function RecordingBar({
                         variant="ghost"
                         size="icon"
                         onClick={voice.cancel}
-                        aria-label="Delete recording"
+                        aria-label={t('Delete recording')}
                         className="shrink-0 rounded-xl text-muted-foreground hover:text-destructive"
                     >
                         <Trash2 />
                     </Button>
                 </TooltipTrigger>
-                <TooltipContent>Delete (Esc)</TooltipContent>
+                <TooltipContent>{t('Delete (Esc)')}</TooltipContent>
             </Tooltip>
             <span
                 role="status"
@@ -289,7 +294,7 @@ export function RecordingBar({
                     {m}:{s}
                 </span>
                 <span className="truncate text-muted-foreground">
-                    Recording voice note
+                    {t('Recording voice note')}
                 </span>
             </span>
             <Tooltip>
@@ -298,13 +303,13 @@ export function RecordingBar({
                         type="button"
                         size="icon"
                         onClick={voice.send}
-                        aria-label="Send voice note"
+                        aria-label={t('Send voice note')}
                         className="shrink-0 rounded-xl bg-primary text-primary-foreground transition-[transform,background-color] duration-150 hover:bg-primary/90 active:scale-90"
                     >
                         <SendHorizontal />
                     </Button>
                 </TooltipTrigger>
-                <TooltipContent>Send (Enter)</TooltipContent>
+                <TooltipContent>{t('Send (Enter)')}</TooltipContent>
             </Tooltip>
         </div>
     );

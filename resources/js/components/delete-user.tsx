@@ -15,6 +15,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { t } from '@/lib/i18n';
 
 export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
@@ -23,14 +24,14 @@ export default function DeleteUser() {
         <div className="space-y-6">
             <Heading
                 variant="small"
-                title="Delete account"
-                description="Delete your account and all of its data"
+                title={t('Delete account')}
+                description={t('Delete your account and all of its data')}
             />
             <div className="space-y-4 rounded-xl border bg-card p-4">
                 <div className="relative space-y-0.5 text-destructive">
-                    <p className="font-medium">Warning</p>
+                    <p className="font-medium">{t('Warning')}</p>
                     <p className="text-sm">
-                        Be careful. This cannot be undone.
+                        {t('Be careful. This cannot be undone.')}
                     </p>
                 </div>
 
@@ -40,14 +41,15 @@ export default function DeleteUser() {
                             variant="destructive"
                             data-test="delete-user-button"
                         >
-                            Delete account
+                            {t('Delete account')}
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
-                        <DialogTitle>Delete your account?</DialogTitle>
+                        <DialogTitle>{t('Delete your account?')}</DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its data is
-                            deleted for good. Enter your password to confirm.
+                            {t(
+                                'Once your account is deleted, all of its data is deleted for good. Enter your password to confirm.',
+                            )}
                         </DialogDescription>
 
                         <Form
@@ -66,14 +68,14 @@ export default function DeleteUser() {
                                             htmlFor="password"
                                             className="sr-only"
                                         >
-                                            Password
+                                            {t('Password')}
                                         </Label>
 
                                         <PasswordInput
                                             id="password"
                                             name="password"
                                             ref={passwordInput}
-                                            placeholder="Password"
+                                            placeholder={t('Password')}
                                             autoComplete="current-password"
                                         />
 
@@ -88,7 +90,7 @@ export default function DeleteUser() {
                                                     resetAndClearErrors()
                                                 }
                                             >
-                                                Cancel
+                                                {t('Cancel')}
                                             </Button>
                                         </DialogClose>
 
@@ -101,7 +103,7 @@ export default function DeleteUser() {
                                                 type="submit"
                                                 data-test="confirm-delete-user-button"
                                             >
-                                                Delete account
+                                                {t('Delete account')}
                                             </button>
                                         </Button>
                                     </DialogFooter>

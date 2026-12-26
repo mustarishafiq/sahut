@@ -152,10 +152,10 @@ test('settings make an MCP key and a token, each shown once', function () {
     Setting::put(AuthenticateMcpClient::KEY_HASH, null);
     $user = User::factory()->create();
 
-    $this->actingAs($user)->get('/settings/ai-access')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('settings/ai-access')->where('mcp.has_key', false));
-    $this->actingAs($user)->get('/settings/tokens')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('settings/tokens'));
+    $this->actingAs($user)->get('/settings/connections')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('settings/connections')->where('mcp.has_key', false));
+    $this->actingAs($user)->get('/settings/connections')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('settings/connections'));
 
     $this->actingAs($user)->post('/settings/api/mcp-key')->assertRedirect();
     $hash = Setting::get(AuthenticateMcpClient::KEY_HASH);

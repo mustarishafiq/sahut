@@ -10,9 +10,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Watches the linked numbers (run every minute by lines:check) and tells IT when one goes off or comes back.
+ * Watches the linked numbers (run every minute by lines:check) and tells the team when one goes off or comes back.
  *
- * An alert goes to the IT WhatsApp number or group through any number that is still online. When none is
+ * An alert goes to the WhatsApp number or group set for alerts through any number that is still online. When none is
  * online, or that send fails, it goes to Telegram instead. A number must stay off for the grace period
  * first: the gateway reconnects on its own after short drops, and those should not page anyone.
  */
@@ -121,14 +121,14 @@ class LineMonitor
 
         if ($wentOff->isNotEmpty()) {
             $this->notify('offline', implode("\n", [
-                '⚠️ Sahut: '.($wentOff->count() > 1 ? "{$wentOff->count()} lines disconnected" : 'line disconnected'),
+                $wentOff->count() > 1 ? __('⚠️ Sahut: :count lines disconnected', ['count' => $wentOff->count()]) : __('⚠️ Sahut: line disconnected'),
                 ...$wentOff->map(fn (Device $d) => "• {$d->name} ({$this->label($d)}): {$d->last_error}"),
-                'New messages do not reach the Inbox. Check the connection: '.rtrim(config('app.url'), '/').'/lines',
+                __('New messages do not reach the Inbox. Check the connection:').' '.rtrim(config('app.url'), '/').'/settings/lines',
             ]));
             $report['offline'] = $wentOff->pluck('name')->all();
         }
         if ($cameBack->isNotEmpty()) {
-            $this->notify('online', implode("\n", ['✅ Sahut: line reconnected', ...$cameBack->map(fn (Device $d) => "• {$d->name} ({$this->label($d)})")]));
+            $this->notify('online', implode("\n", [__('✅ Sahut: line reconnected'), ...$cameBack->map(fn (Device $d) => "• {$d->name} ({$this->label($d)})")]));
             $report['online'] = $cameBack->pluck('name')->all();
         }
     }
@@ -156,9 +156,9 @@ class LineMonitor
                 $errors[] = "WhatsApp: {$e->getMessage()}";
             }
         } elseif (! $target) {
-            $errors[] = 'No IT WhatsApp number is set.';
+            $errors[] = __('No WhatsApp number is set for alerts.');
         } else {
-            $errors[] = 'No line is online to send the WhatsApp alert.';
+            $errors[] = __('No line is online to send the WhatsApp alert.');
         }
 
         $chat = Setting::get(self::TELEGRAM_CHAT);
@@ -171,7 +171,7 @@ class LineMonitor
                 $errors[] = "Telegram: {$e->getMessage()}";
             }
         } else {
-            $errors[] = 'Telegram is not set up.';
+            $errors[] = __('Telegram is not set up.');
         }
 
         report(new \RuntimeException("Line alert could not be sent: {$text}"));
@@ -205,8 +205,8 @@ class LineMonitor
         Setting::put(self::GATEWAY_ALERTED, '1');
         Device::where('channel', Device::WHATSAPP)->whereNotNull('phone')->where('status', 'open')->update(['status' => 'stopped']);
         $this->notify('gateway_down', implode("\n", [
-            '🚨 Sahut: WhatsApp Gateway unreachable since '.Carbon::parse($since)->timezone(config('services.alerts.timezone'))->format('H:i').'.',
-            'No line linked by QR code can send or receive messages.',
+            __('🚨 Sahut: WhatsApp Gateway unreachable since :time.', ['time' => Carbon::parse($since)->timezone(config('services.alerts.timezone'))->format('H:i')]),
+            __('No line linked by QR code can send or receive messages.'),
             $error,
         ]));
 
@@ -222,7 +222,7 @@ class LineMonitor
             return null;
         }
 
-        $this->notify('gateway_up', '✅ Sahut: WhatsApp Gateway is back up.');
+        $this->notify('gateway_up', __('✅ Sahut: WhatsApp Gateway is back up.'));
 
         return 'up';
     }
@@ -230,13 +230,13 @@ class LineMonitor
     /** @param  Collection<int, Device>  $devices */
     private function offlineText(Collection $devices): string
     {
-        $labels = ['not_linked' => 'unlinked', 'logged_out' => 'unlinked from the phone', 'qr' => 'needs a new QR scan', 'reconnecting' => 'could not reconnect', 'connecting' => 'could not connect', 'stopped' => 'stopped'];
-        $lines = $devices->map(fn (Device $d) => "• {$d->name} ({$this->phone($d->phone)}): ".($labels[$d->status] ?? $d->status).', since '.$d->offline_since->timezone(config('services.alerts.timezone'))->format('H:i'));
+        $labels = ['not_linked' => __('unlinked'), 'logged_out' => __('unlinked from the phone'), 'qr' => __('needs a new QR scan'), 'reconnecting' => __('could not reconnect'), 'connecting' => __('could not connect'), 'stopped' => __('stopped')];
+        $lines = $devices->map(fn (Device $d) => "• {$d->name} ({$this->phone($d->phone)}): ".($labels[$d->status] ?? $d->status).', '.__('since').' '.$d->offline_since->timezone(config('services.alerts.timezone'))->format('H:i'));
 
         return implode("\n", [
-            '⚠️ Sahut: '.($devices->count() > 1 ? "{$devices->count()} lines disconnected" : 'line disconnected'),
+            $devices->count() > 1 ? __('⚠️ Sahut: :count lines disconnected', ['count' => $devices->count()]) : __('⚠️ Sahut: line disconnected'),
             ...$lines,
-            'Messages to these numbers will not reach the Inbox. Scan the QR again: '.rtrim(config('app.url'), '/').'/lines',
+            __('Messages to these numbers will not reach the Inbox. Scan the QR again:').' '.rtrim(config('app.url'), '/').'/settings/lines',
         ]);
     }
 
@@ -244,7 +244,7 @@ class LineMonitor
     private function onlineText(Collection $devices): string
     {
         return implode("\n", [
-            '✅ Sahut: line reconnected',
+            __('✅ Sahut: line reconnected'),
             ...$devices->map(fn (Device $d) => "• {$d->name} ({$this->phone($d->phone)})"),
         ]);
     }

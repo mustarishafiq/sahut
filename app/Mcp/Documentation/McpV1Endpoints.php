@@ -49,7 +49,7 @@ class McpV1Endpoints
             self::entry('GET', '/lines/{line}/groups', 'Lists the WhatsApp groups this line is a member of, with each group\'s id (what /lines/{line}/messages takes as to), member count, whether only admins may post, and its chat here if it has one.',
                 params: [self::param('line', 'path', 'integer', 'Line id from /lines.', required: true)],
                 response: [['id' => '120363012345678901@g.us', 'name' => 'IT Support', 'members' => 14, 'only_admins_can_send' => false, 'conversation_id' => 57]],
-                errors: [['status' => 422, 'message' => 'This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again.'], $notFound]),
+                errors: [['status' => 422, 'message' => 'This line is not connected to WhatsApp. Scan the QR code in Settings › Lines, then try again.'], $notFound]),
 
             self::entry('POST', '/lines/{line}/messages', 'Sends one WhatsApp text message to a phone number or a group from this WhatsApp line (an official number, channel whatsapp_cloud, takes no groups and can only write to someone who wrote in the last 24 hours): into the existing chat, or a new chat when there is none. For one customer or group at a time, not for broadcasts: each line may do this only a limited number of times an hour. With the API key it is signed "AI assistant" and works only if an admin turned on "AI can reply"; it is never retried, so do not send it twice.',
                 params: [
@@ -127,7 +127,7 @@ class McpV1Endpoints
                     'text' => 'Yes, delivery to Shah Alam takes 2 working days.', 'status' => 'sent'],
                 errors: [
                     ['status' => 403, 'message' => 'The MCP key can only read. To send messages, turn on "AI can reply" in Settings › AI access.'],
-                    ['status' => 422, 'message' => 'This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again.'],
+                    ['status' => 422, 'message' => 'This line is not connected to WhatsApp. Scan the QR code in Settings › Lines, then try again.'],
                     $notFound,
                 ]),
         ];

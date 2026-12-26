@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { statusLabel, statusTone } from '@/lib/chat';
 import type { Device, DeviceStatus, LineColor } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 /** A small dot in a line's colour. */
 export function LineDot({
@@ -80,7 +81,7 @@ export function StatusPill({
                     dropped ? 'bg-destructive' : toneClass[tone],
                 )}
             />
-            {dropped ? 'Disconnected' : statusLabel[status]}
+            {dropped ? t('Disconnected') : statusLabel[status]}
         </span>
     );
 }

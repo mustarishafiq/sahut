@@ -1,1380 +1,675 @@
-import { Head, Link, router, useForm, usePoll } from '@inertiajs/react';
-import {
-    ArrowLeft,
-    Check,
-    ChevronDown,
-    ChevronLeft,
-    ChevronRight,
-    Clock,
-    Lock,
-    MessagesSquare,
-    Paperclip,
-    Reply as ReplyIcon,
-    RotateCcw,
-    X,
-    Search,
-    SendHorizontal,
-    TicketCheck,
-    UserRound,
-} from 'lucide-react';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-    ReplyBlocked,
-    ReplyRecipients,
-    useWindowClosed,
-} from '@/components/chat/channel';
-import { asEmails, EmailCard } from '@/components/chat/email';
-import type { EmailItem } from '@/components/chat/email';
-import { LineChip } from '@/components/chat/line';
-import { quoteMessage, quoteOf, useQuote } from '@/components/chat/outbox';
-import { Reactions } from '@/components/chat/reactions';
-import { RequesterDetails } from '@/components/chat/requester';
-import {
-    MicButton,
-    RecordingBar,
-    useVoiceRecorder,
-} from '@/components/chat/voice';
-import {
-    PRIORITY,
-    PriorityBadge,
-    PriorityMenu,
-    STATUS,
-    StatusMenu,
-    TicketNumber,
-} from '@/components/chat/ticket';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/react';
+import { ChevronDown, Ellipsis, ListFilter, UserRound, X } from 'lucide-react';
+import { motion } from 'motion/react';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Avatar } from '@/components/avatar';
+import { LineChip, LineDot } from '@/components/chat/line';
+import { PRIORITY, PriorityBadge, STATUS } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
+import { SearchBox } from '@/components/search-box';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    clockTime,
-    dayLabel,
-    duration,
-    hue,
-    initials,
-    listTime,
-} from '@/lib/chat';
-import { useStayAtBottom } from '@/hooks/use-stay-at-bottom';
+import { duration, listTime } from '@/lib/chat';
+import { t, tn } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type {
-    Bubble,
-    ConversationRow,
     Device,
-    Note,
     Person,
-    ReplyInfo,
-    RequesterInfo,
-    Ticket,
+    TicketChip,
     TicketPriority,
+    TicketStatus,
 } from '@/types/chat';
 
-type View = 'active' | 'open' | 'waiting' | 'resolved' | 'all';
-
-type Row = Ticket & {
-    updated_at: string;
+type Card = TicketChip & {
+    subject: string;
+    type: string | null;
+    auto: boolean;
+    opened_at: string;
+    resolved_at: string | null;
     conversation: {
         id: number;
         device_id: number;
         name: string;
+        /** The customer wrote last. */
+        unanswered: boolean;
         assignee: Person | null;
     };
 };
 
-type Selected = {
-    ticket: Ticket & { updated_at: string };
-    conversation: ConversationRow & ReplyInfo;
-    requester: RequesterInfo | null;
-    notes: Note[];
-    messages: Bubble[];
-};
-
 type Filters = {
-    view: View;
+    mine: boolean;
     priority: TicketPriority | null;
     type: string | null;
+    line: number | null;
     q: string;
 };
 
 type Props = {
-    tickets: {
-        data: Row[];
-        total: number;
-        from: number | null;
-        to: number | null;
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
-    counts: {
-        open: number;
-        waiting: number;
-        urgent: number;
-        resolved_today: number;
-    };
+    columns: Record<TicketStatus, Card[]>;
+    counts: Record<TicketStatus, number>;
+    mineCount: number;
+    resolvedDays: number;
     filters: Filters;
     types: TicketTypes;
-    devices: Device[];
-    users: Person[];
-    selected: Selected | null;
+    devices: Pick<Device, 'id' | 'name' | 'color'>[];
 };
 
-/** What the page reloads while it is open, so new messages and status changes show up. */
-const LIVE = ['tickets', 'counts', 'selected'];
+const LIVE = ['columns', 'counts', 'mineCount', 'unreadTotal', 'menuLines'];
+const ORDER: TicketStatus[] = ['open', 'waiting', 'resolved'];
+const PRIORITIES: TicketPriority[] = ['urgent', 'high', 'normal', 'low'];
 
-function query(f: Filters, ticket?: number | null): string {
-    const p = new URLSearchParams();
+/** What a column means, under its name. */
+const HINT: Record<TicketStatus, string> = {
+    open: t('We have something to do'),
+    waiting: t('The customer has to answer'),
+    resolved: t('Done, and the chat is closed'),
+};
 
-    if (f.view !== 'active') {
-        p.set('view', f.view);
-    }
-
-    if (f.priority) {
-        p.set('priority', f.priority);
-    }
-
-    if (f.type) {
-        p.set('type', f.type);
-    }
-
-    if (f.q) {
-        p.set('q', f.q);
-    }
-
-    if (ticket) {
-        p.set('ticket', String(ticket));
-    }
-
-    const s = p.toString();
-
-    return s ? `?${s}` : '';
-}
-
-/** Tickets: a list to pick from on the left, and the picked ticket worked on the right. */
+/** Tickets by where they stand. Drag a card, or use its menu, to move it along. */
 export default function Tickets(props: Props) {
-    const { tickets, filters, selected } = props;
-    const byId = useMemo(
-        () => new Map(props.devices.map((d) => [d.id, d])),
-        [props.devices],
-    );
-    const current = selected?.ticket.id ?? null;
+    const { counts, filters, types, resolvedDays } = props;
+    const devices = new Map(props.devices.map((d) => [d.id, d]));
+    const [column, setColumn] = useState<TicketStatus>('open');
+    const [dragged, setDragged] = useState<Card | null>(null);
+    const [over, setOver] = useState<TicketStatus | null>(null);
+    // Cards already shown where they were dropped, until the server has moved them.
+    const [moving, setMoving] = useState<Record<number, TicketStatus>>({});
+    usePoll(15000, { only: LIVE });
 
-    usePoll(5000, { only: LIVE });
+    const all = ORDER.flatMap((s) => props.columns[s]);
+    const cards = (status: TicketStatus) => [
+        ...all.filter((c) => moving[c.id] === status && c.status !== status),
+        ...props.columns[status].filter(
+            (c) => (moving[c.id] ?? c.status) === status,
+        ),
+    ];
 
-    const go = (next: Partial<Filters>) =>
+    const go = (next: Partial<Filters>) => {
+        const f = { ...filters, ...next };
+        const p = new URLSearchParams();
+
+        if (f.mine) {
+            p.set('mine', '1');
+        }
+
+        for (const key of ['type', 'priority', 'line', 'q'] as const) {
+            if (f[key]) {
+                p.set(key, String(f[key]));
+            }
+        }
+
         router.get(
-            `/tickets${query({ ...filters, ...next }, current)}`,
+            `/tickets${p.size ? `?${p}` : ''}`,
             {},
             { preserveState: true, preserveScroll: true, replace: true },
         );
-
-    // On a wide screen, open the first ticket so the right side is never empty.
-    useEffect(() => {
-        const first = tickets.data[0];
-
-        if (
-            !selected &&
-            first &&
-            window.matchMedia('(min-width: 48rem)').matches
-        ) {
-            router.get(
-                `/tickets${query(filters, first.id)}`,
-                {},
-                { preserveState: true, preserveScroll: true, replace: true },
-            );
-        }
-        // Only when the list or the pick changes.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selected?.ticket.id, tickets.data[0]?.id]);
-
-    return (
-        <>
-            <Head
-                title={
-                    selected
-                        ? `#${selected.ticket.id} ${selected.ticket.subject}`
-                        : 'Tickets'
-                }
-            />
-            <div className="pane flex min-h-0 flex-1">
-                <aside
-                    className={cn(
-                        'flex w-full min-w-0 flex-col md:w-[19rem] md:shrink-0 md:border-r lg:w-[23rem]',
-                        selected && 'hidden md:flex',
-                    )}
-                >
-                    <ListHeader {...props} go={go} />
-                    <TicketList {...props} byId={byId} current={current} />
-                </aside>
-
-                <section
-                    className={cn(
-                        'min-w-0 flex-1 flex-col overflow-hidden',
-                        selected ? 'flex' : 'hidden md:flex',
-                    )}
-                >
-                    {selected ? (
-                        <Detail
-                            key={selected.ticket.id}
-                            s={selected}
-                            line={byId.get(selected.conversation.device_id)}
-                            devices={byId}
-                            users={props.users}
-                            types={props.types}
-                            backHref={`/tickets${query(filters)}`}
-                        />
-                    ) : (
-                        <NothingPicked empty={tickets.data.length === 0} />
-                    )}
-                </section>
-            </div>
-        </>
-    );
-}
-
-function ListHeader({
-    counts,
-    filters,
-    types,
-    go,
-}: Props & { go: (next: Partial<Filters>) => void }) {
-    const [q, setQ] = useState(filters.q);
-    const first = useRef(true);
-
-    useEffect(() => {
-        if (first.current) {
-            first.current = false;
-
-            return;
-        }
-
-        const t = setTimeout(() => go({ q }), 300);
-
-        return () => clearTimeout(t);
-        // Only the typed text triggers a search.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [q]);
-
-    const inHand = counts.open + counts.waiting;
-    const views: { key: View; label: string; count?: number }[] = [
-        { key: 'active', label: 'In hand', count: inHand },
-        { key: 'open', label: 'Open', count: counts.open },
-        { key: 'waiting', label: 'Waiting', count: counts.waiting },
-        { key: 'resolved', label: 'Resolved' },
-        { key: 'all', label: 'All' },
-    ];
-
-    return (
-        <div className="px-4 pt-4 pb-1">
-            <div className="flex items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight">
-                    Tickets
-                </h1>
-                {counts.urgent > 0 && (
-                    <span className="hidden items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-destructive tabular-nums lg:inline-flex">
-                        {counts.urgent} high or urgent
-                    </span>
-                )}
-                <div className="-mr-2 ml-auto flex items-center">
-                    <Filter
-                        label="Priority"
-                        value={filters.priority ?? ''}
-                        options={(
-                            Object.keys(PRIORITY) as TicketPriority[]
-                        ).map((p) => [p, PRIORITY[p].label])}
-                        onChange={(v) =>
-                            go({
-                                priority: (v || null) as TicketPriority | null,
-                            })
-                        }
-                    />
-                    <Filter
-                        label="Type"
-                        value={filters.type ?? ''}
-                        options={Object.entries(types)}
-                        onChange={(v) => go({ type: v || null })}
-                    />
-                </div>
-            </div>
-
-            <label className="relative mt-3 block">
-                <span className="sr-only">
-                    Search by number, subject or name
-                </span>
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                    type="search"
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search tickets"
-                    className="h-10 w-full rounded-[0.625rem] border border-input bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none"
-                />
-            </label>
-
-            <Segmented
-                id="tickets-view"
-                label="Tickets to show"
-                className="mt-3"
-                value={filters.view}
-                options={views}
-                onChange={(view) => go({ view })}
-            />
-        </div>
-    );
-}
-
-function TicketList({
-    tickets,
-    filters,
-    byId,
-    current,
-}: Props & { byId: Map<number, Device>; current: number | null }) {
-    if (tickets.data.length === 0) {
-        return (
-            <div className="grid flex-1 place-items-center px-8 text-center">
-                <div>
-                    <TicketCheck className="mx-auto size-8 text-muted-foreground/60" />
-                    <p className="mt-3 font-medium">
-                        {filters.q || filters.priority || filters.type
-                            ? 'No tickets match.'
-                            : filters.view === 'active'
-                              ? 'Nothing in hand.'
-                              : 'No tickets here.'}
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        Open a ticket from a chat in the Inbox when a request
-                        needs following through.
-                    </p>
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <>
-            <ul className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-2">
-                {tickets.data.map((t) => {
-                    const line = byId.get(t.conversation.device_id);
-                    const on = t.id === current;
-                    const waiting = t.status === 'waiting';
-                    const resolved = t.status === 'resolved';
-                    const pressing =
-                        !resolved &&
-                        (t.priority === 'urgent' || t.priority === 'high');
-                    const late = t.status === 'open' && !t.first_response_at;
-
-                    return (
-                        <li key={t.id}>
-                            <Link
-                                href={`/tickets${query(filters, t.id)}`}
-                                preserveState
-                                preserveScroll
-                                aria-current={on ? 'page' : undefined}
-                                data-line={line?.color ?? 'cobalt'}
-                                className={cn(
-                                    'flex gap-3 rounded-[0.625rem] px-2.5 py-3 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                    on && 'bg-accent hover:bg-accent',
-                                )}
-                            >
-                                <Who
-                                    name={t.conversation.name}
-                                    className={cn(
-                                        'size-9 text-xs',
-                                        resolved && 'opacity-60',
-                                    )}
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-baseline gap-2">
-                                        <span
-                                            className={cn(
-                                                'truncate text-sm font-semibold',
-                                                (waiting || resolved) &&
-                                                    'font-medium text-muted-foreground',
-                                            )}
-                                        >
-                                            {t.subject}
-                                        </span>
-                                        <span
-                                            className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums"
-                                            title={`Opened ${new Date(t.opened_at).toLocaleString()}`}
-                                        >
-                                            {shortAge(
-                                                resolved && t.resolved_at
-                                                    ? t.resolved_at
-                                                    : t.opened_at,
-                                            )}
-                                        </span>
-                                    </div>
-                                    <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                                        {pressing && (
-                                            <PriorityBadge
-                                                priority={t.priority}
-                                                className="shrink-0"
-                                            />
-                                        )}
-                                        <TicketNumber
-                                            ticket={t}
-                                            className="shrink-0"
-                                        />
-                                        <span aria-hidden>·</span>
-                                        <span className="truncate">
-                                            {t.conversation.name}
-                                        </span>
-                                        {late && (
-                                            <span
-                                                className="ml-auto size-2 shrink-0 rounded-full bg-destructive"
-                                                title="No reply yet"
-                                            />
-                                        )}
-                                        {!late && t.conversation.assignee && (
-                                            <span
-                                                title={`Assigned to ${t.conversation.assignee.name}`}
-                                                className="ml-auto grid size-5 shrink-0 place-items-center rounded-full bg-foreground/[0.08] text-[0.5625rem] font-semibold"
-                                            >
-                                                {initials(
-                                                    t.conversation.assignee
-                                                        .name,
-                                                )}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
-
-            {(tickets.prev_page_url || tickets.next_page_url) && (
-                <div className="flex items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground">
-                    <span className="tabular-nums">
-                        {tickets.from}–{tickets.to} of {tickets.total}
-                    </span>
-                    <div className="flex gap-1">
-                        {tickets.prev_page_url && (
-                            <Button
-                                asChild
-                                variant="ghost"
-                                size="sm"
-                                className="h-7"
-                            >
-                                <Link
-                                    href={tickets.prev_page_url}
-                                    preserveScroll
-                                >
-                                    <ChevronLeft /> Newer
-                                </Link>
-                            </Button>
-                        )}
-                        {tickets.next_page_url && (
-                            <Button
-                                asChild
-                                variant="ghost"
-                                size="sm"
-                                className="h-7"
-                            >
-                                <Link
-                                    href={tickets.next_page_url}
-                                    preserveScroll
-                                >
-                                    Older <ChevronRight />
-                                </Link>
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            )}
-        </>
-    );
-}
-
-function NothingPicked({ empty }: { empty: boolean }) {
-    return (
-        <div className="grid flex-1 place-items-center px-8 text-center">
-            <div>
-                <span className="mx-auto grid size-14 place-items-center rounded-2xl border bg-card text-muted-foreground">
-                    <TicketCheck className="size-6" />
-                </span>
-                <p className="mt-4 font-medium">
-                    {empty ? 'All clear.' : 'Pick a ticket.'}
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    {empty
-                        ? 'No tickets in this view.'
-                        : 'Its chat, notes and requester show here.'}
-                </p>
-            </div>
-        </div>
-    );
-}
-
-/** The picked ticket: what it is, its chat and notes, and who asked. */
-function Detail({
-    s,
-    line,
-    devices,
-    users,
-    types,
-    backHref,
-}: {
-    s: Selected;
-    line: Device | undefined;
-    devices: Map<number, Device>;
-    users: Person[];
-    types: TicketTypes;
-    backHref: string;
-}) {
-    const { ticket: t, conversation: c } = s;
-    const resolved = t.status === 'resolved';
-    const options = { preserveScroll: true, preserveState: true, only: LIVE };
-    const patch = (
-        data: Partial<Pick<Ticket, 'status' | 'priority' | 'type'>>,
-    ) => router.patch(`/tickets/${t.id}`, data, options);
-    const assign = (id: number | null) =>
-        router.patch(
-            `/conversations/${c.id}`,
-            { assigned_user_id: id },
-            options,
-        );
-    const StatusIcon = STATUS[t.status].icon;
-
-    return (
-        <div
-            data-line={line?.color ?? 'cobalt'}
-            className="flex min-h-0 flex-1"
-        >
-            <div className="flex min-w-0 flex-1 flex-col">
-                <header className="border-b bg-card px-4 py-4 md:px-7">
-                    <div className="flex items-center gap-2">
-                        <Button
-                            asChild
-                            variant="ghost"
-                            size="icon"
-                            className="-ml-2 size-8 md:hidden"
-                        >
-                            <Link href={backHref} aria-label="Back to tickets">
-                                <ArrowLeft />
-                            </Link>
-                        </Button>
-                        <TicketNumber ticket={t} className="text-sm" />
-                        <PriorityMenu
-                            value={t.priority}
-                            onChange={(priority) => patch({ priority })}
-                        >
-                            <button
-                                type="button"
-                                className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                aria-label={`Priority: ${PRIORITY[t.priority].label}`}
-                            >
-                                <PriorityBadge priority={t.priority} />
-                            </button>
-                        </PriorityMenu>
-                        <div className="ml-auto flex shrink-0 items-center gap-2">
-                            <Button asChild variant="outline" size="sm">
-                                <Link href={`/inbox/${c.id}`}>
-                                    <MessagesSquare />
-                                    <span className="hidden sm:inline">
-                                        Open chat
-                                    </span>
-                                </Link>
-                            </Button>
-                            {resolved ? (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => patch({ status: 'open' })}
-                                >
-                                    <RotateCcw /> Reopen
-                                </Button>
-                            ) : (
-                                <Button
-                                    size="sm"
-                                    onClick={() =>
-                                        patch({ status: 'resolved' })
-                                    }
-                                >
-                                    <Check /> Resolve
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-
-                    <h2 className="mt-2 text-lg leading-snug font-semibold tracking-tight text-balance md:text-xl">
-                        {t.subject}
-                    </h2>
-
-                    <p
-                        className="mt-1 text-xs text-muted-foreground"
-                        title={
-                            t.auto
-                                ? `Opened automatically${t.rule_name ? ` by ${t.rule_name}` : ''}${t.matched_keyword ? ` (keyword: "${t.matched_keyword}")` : ''}`
-                                : undefined
-                        }
-                    >
-                        Opened {listTime(t.opened_at)}
-                        {t.opened_by
-                            ? ` by ${t.opened_by}`
-                            : t.auto
-                              ? ` · Auto${t.matched_keyword ? ` ("${t.matched_keyword}")` : ''}`
-                              : ''}
-                    </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <StatusMenu
-                            value={t.status}
-                            onChange={(status) => patch({ status })}
-                        >
-                            <Prop label="Status">
-                                <StatusIcon
-                                    className={cn(
-                                        'size-3.5',
-                                        t.status === 'waiting' && 'text-lamp',
-                                    )}
-                                />
-                                {STATUS[t.status].label}
-                            </Prop>
-                        </StatusMenu>
-
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Prop label="Type">
-                                    {t.type ? types[t.type] : 'Not set'}
-                                </Prop>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start">
-                                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                    Type
-                                </DropdownMenuLabel>
-                                <DropdownMenuRadioGroup
-                                    value={t.type ?? ''}
-                                    onValueChange={(v) =>
-                                        patch({ type: v || null })
-                                    }
-                                >
-                                    {Object.entries(types).map(
-                                        ([key, label]) => (
-                                            <DropdownMenuRadioItem
-                                                key={key}
-                                                value={key}
-                                            >
-                                                {label}
-                                            </DropdownMenuRadioItem>
-                                        ),
-                                    )}
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Prop label="Assigned">
-                                    {c.assignee ? (
-                                        <>
-                                            <Who
-                                                name={c.assignee.name}
-                                                className="size-4 text-[0.5rem]"
-                                            />
-                                            {c.assignee.name}
-                                        </>
-                                    ) : (
-                                        <>
-                                            <UserRound className="size-3.5" />
-                                            No one
-                                        </>
-                                    )}
-                                </Prop>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="start"
-                                className="min-w-52"
-                            >
-                                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                    Assign to
-                                </DropdownMenuLabel>
-                                <DropdownMenuRadioGroup
-                                    value={String(c.assignee?.id ?? '')}
-                                    onValueChange={(v) =>
-                                        assign(v ? Number(v) : null)
-                                    }
-                                >
-                                    {users.map((u) => (
-                                        <DropdownMenuRadioItem
-                                            key={u.id}
-                                            value={String(u.id)}
-                                        >
-                                            {u.name}
-                                        </DropdownMenuRadioItem>
-                                    ))}
-                                    <DropdownMenuRadioItem value="">
-                                        No one
-                                    </DropdownMenuRadioItem>
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        {line && (
-                            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-card px-2 text-xs">
-                                <span className="text-muted-foreground">
-                                    Line
-                                </span>
-                                <LineChip device={line} />
-                            </span>
-                        )}
-
-                        <ReplyState t={t} />
-                    </div>
-                </header>
-
-                <Thread s={s} line={line} />
-            </div>
-
-            {s.requester && (
-                <aside
-                    aria-label="Requester"
-                    className="hidden w-72 shrink-0 overflow-x-hidden overflow-y-auto border-l bg-card xl:block"
-                >
-                    <RequesterDetails
-                        key={`${c.id}-${s.requester.profile?.updated_at}`}
-                        conversationId={c.id}
-                        chatName={c.name}
-                        requester={s.requester}
-                        devices={devices}
-                        types={types}
-                        only={LIVE}
-                    />
-                </aside>
-            )}
-        </div>
-    );
-}
-
-/** A labelled control in the detail header: "Status  Open ⌄". */
-function Prop({
-    label,
-    children,
-    ...rest
-}: {
-    label: string;
-    children: React.ReactNode;
-} & React.ComponentProps<'button'>) {
-    return (
-        <button
-            type="button"
-            {...rest}
-            className="inline-flex h-7 items-center gap-1.5 rounded-lg border bg-card px-2 text-xs transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[state=open]:bg-foreground/[0.06]"
-        >
-            <span className="text-muted-foreground">{label}</span>
-            <span className="inline-flex items-center gap-1 font-medium">
-                {children}
-            </span>
-            <ChevronDown className="size-3 text-muted-foreground" />
-        </button>
-    );
-}
-
-/** Whether the requester has had an answer, and how fast. */
-function ReplyState({ t }: { t: Ticket }) {
-    if (t.status === 'resolved' && t.resolved_at) {
-        return (
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-ok/10 px-2 text-xs font-medium text-ok">
-                <Check className="size-3.5" />
-                Took {between(t.opened_at, t.resolved_at)}
-                {t.resolved_by && ` · ${t.resolved_by}`}
-            </span>
-        );
-    }
-
-    if (t.first_response_at) {
-        return (
-            <span className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-foreground/[0.05] px-2 text-xs text-muted-foreground">
-                First reply in {between(t.opened_at, t.first_response_at)}
-            </span>
-        );
-    }
-
-    return (
-        <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/[0.06] px-2 text-xs font-medium text-destructive">
-            <Clock className="size-3.5" />
-            No reply yet · {duration(t.opened_at)}
-        </span>
-    );
-}
-
-type Item =
-    | { kind: 'msg'; m: Bubble; at: string }
-    | { kind: 'email'; e: EmailItem; at: string }
-    | { kind: 'note'; n: Note; at: string };
-
-/** The chat and the team's notes, by time, with a box to answer or add a note. */
-function Thread({ s, line }: { s: Selected; line: Device | undefined }) {
-    const byEmail = line?.channel === 'email';
-    const items = useMemo<Item[]>(
-        () =>
-            [
-                ...(byEmail
-                    ? asEmails(s.messages).map((e) => ({
-                          kind: 'email' as const,
-                          e,
-                          at: e.m.at,
-                      }))
-                    : s.messages.map((m) => ({
-                          kind: 'msg' as const,
-                          m,
-                          at: m.at,
-                      }))),
-                ...s.notes.map((n) => ({
-                    kind: 'note' as const,
-                    n,
-                    at: n.at,
-                })),
-            ].sort(
-                (a, b) => new Date(a.at).getTime() - new Date(b.at).getTime(),
-            ),
-        [s.messages, s.notes, byEmail],
-    );
-    const last = `${items.at(-1)?.at}-${items.length}`;
-
-    const { scroller, onScroll } = useStayAtBottom(last);
-
-    return (
-        <>
-            <div
-                ref={scroller}
-                onScroll={onScroll}
-                className={cn(
-                    'min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-7',
-                    byEmail && 'bg-background',
-                )}
-            >
-                {items.length === 0 && (
-                    <p className="py-10 text-center text-sm text-muted-foreground">
-                        No messages in this chat yet.
-                    </p>
-                )}
-                <ol className="mx-auto flex max-w-3xl flex-col gap-1.5">
-                    {items.map((it, i) => {
-                        const d = dayLabel(it.at);
-                        const head = i === 0 || dayLabel(items[i - 1].at) !== d;
-
-                        return (
-                            <li
-                                key={`${it.kind}-${it.kind === 'msg' ? it.m.id : it.kind === 'email' ? it.e.m.id : it.n.id}`}
-                            >
-                                {head && (
-                                    <p className="my-3 text-center text-2xs font-medium text-muted-foreground">
-                                        {d}
-                                    </p>
-                                )}
-                                {it.kind === 'email' ? (
-                                    <EmailCard item={it.e} />
-                                ) : it.kind === 'msg' ? (
-                                    <Bubbled
-                                        m={it.m}
-                                        group={s.conversation.is_group}
-                                        onReply={() =>
-                                            quoteMessage(
-                                                s.conversation.id,
-                                                quoteOf(it.m),
-                                            )
-                                        }
-                                    />
-                                ) : (
-                                    <NoteRow n={it.n} />
-                                )}
-                            </li>
-                        );
-                    })}
-                </ol>
-            </div>
-            <Reply
-                info={s.conversation}
-                conversationId={s.conversation.id}
-                line={line}
-            />
-        </>
-    );
-}
-
-function Bubbled({
-    m,
-    group,
-    onReply,
-}: {
-    m: Bubble;
-    group: boolean;
-    onReply: () => void;
-}) {
-    const mine = m.from_me;
-    const mime = m.media?.mime ?? '';
-    const attachment = m.media
-        ? mime.startsWith('image/')
-            ? 'Photo'
-            : mime.startsWith('audio/')
-              ? 'Voice note'
-              : mime.startsWith('video/')
-                ? 'Video'
-                : (m.media.name ?? 'File')
-        : null;
-
-    return (
-        <div
-            className={cn(
-                'group/msg flex items-center gap-1.5',
-                mine ? 'justify-end' : 'justify-start',
-            )}
-        >
-            <div
-                className={cn(
-                    'relative max-w-[min(32rem,82%)] rounded-2xl px-3 py-2 text-sm leading-relaxed',
-                    m.reactions.length > 0 && 'mb-3',
-                    mine
-                        ? 'rounded-tr-md bg-bubble-out'
-                        : 'rounded-tl-md bg-bubble-in',
-                    m.status === 'failed' && 'ring-1 ring-destructive/50',
-                )}
-            >
-                {(group || mine) && m.sender && (
-                    <p
-                        className={cn(
-                            'mb-0.5 text-xs font-semibold',
-                            mine ? 'text-primary' : 'text-muted-foreground',
-                        )}
-                    >
-                        {m.sender}
-                    </p>
-                )}
-                {m.quoted && (
-                    <blockquote className="mb-1.5 line-clamp-3 rounded-lg bg-foreground/[0.04] px-2.5 py-1.5 text-muted-foreground">
-                        {m.quoted}
-                    </blockquote>
-                )}
-                {attachment &&
-                    (m.media?.url ? (
-                        <a
-                            href={m.media.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                        >
-                            <Paperclip className="size-3.5" />
-                            {attachment}
-                        </a>
-                    ) : (
-                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                            <Paperclip className="size-3.5" />
-                            {attachment}
-                        </span>
-                    ))}
-                <span className="flow-root break-words whitespace-pre-wrap">
-                    {m.body}
-                    <span className="float-right mt-1 ml-3 text-2xs text-muted-foreground tabular-nums">
-                        {m.status === 'failed'
-                            ? `Not sent${m.error ? `: ${m.error}` : ''} · `
-                            : ''}
-                        {clockTime(m.at)}
-                    </span>
-                </span>
-                {m.reactions.length > 0 && (
-                    <Reactions list={m.reactions} mine={mine} />
-                )}
-            </div>
-            {m.quotable && (
-                <button
-                    type="button"
-                    onClick={onReply}
-                    title="Reply"
-                    aria-label="Reply to this message"
-                    className={cn(
-                        'grid size-7 shrink-0 place-items-center rounded-full text-muted-foreground opacity-0 transition-opacity group-hover/msg:opacity-100 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                        mine && '-order-1',
-                    )}
-                >
-                    <ReplyIcon className="size-4" />
-                </button>
-            )}
-        </div>
-    );
-}
-
-function NoteRow({ n }: { n: Note }) {
-    return (
-        <div className="mx-auto my-1.5 w-full max-w-xl rounded-xl border border-lamp/35 bg-lamp/[0.08] px-3.5 py-2 text-sm">
-            <p className="flex items-center gap-1.5 text-2xs text-muted-foreground">
-                <Lock className="size-3 text-lamp" />
-                Note by {n.author?.name ?? 'someone'} · {clockTime(n.at)}
-            </p>
-            <p className="mt-0.5 leading-relaxed whitespace-pre-wrap">
-                {n.body}
-            </p>
-        </div>
-    );
-}
-
-/** Answer the requester, or leave a note for the team. Files and @mentions live in the chat. */
-function Reply({
-    info,
-    conversationId,
-    line,
-}: {
-    info: ReplyInfo;
-    conversationId: number;
-    line: Device | undefined;
-}) {
-    const [mode, setMode] = useState<'reply' | 'note'>('reply');
-    const reply = useForm<{ text: string; quote_id: number | null }>({
-        text: '',
-        quote_id: null,
-    });
-    const quote = useQuote(conversationId);
-    const note = useForm({ body: '' });
-    const noting = mode === 'note';
-    const email = line?.channel === 'email';
-    const closed = useWindowClosed(info);
-    const connected = line?.status === 'open' && !closed;
-    const value = noting ? note.data.body : reply.data.text;
-    const busy = noting ? note.processing : reply.processing;
-    const error = noting ? note.errors.body : reply.errors.text;
-    const box = useRef<HTMLTextAreaElement>(null);
-    const [voiceError, setVoiceError] = useState<string | null>(null);
-    // A finished recording goes out at once as a voice note, quoting what the reply box quotes.
-    const voice = useVoiceRecorder((file) => {
-        setVoiceError(null);
-        router.post(
-            `/conversations/${conversationId}/messages`,
-            { text: '', file, voice: 1, quote_id: quote?.id ?? null },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                preserveState: true,
-                only: LIVE,
-                onSuccess: () => quoteMessage(conversationId, null),
-                onError: (errors) =>
-                    setVoiceError(
-                        errors.text ??
-                            errors.file ??
-                            'The voice note was not sent.',
-                    ),
-            },
-        );
-    });
-    const stopRecording = voice.cancel;
-    const recording = !noting && voice.recording;
-    const canRecordHere = !noting && !email && connected && value.trim() === '';
-
-    // A recording belongs to the chat it was started in: opening another throws it away.
-    useEffect(() => stopRecording, [conversationId, stopRecording]);
-
-    // Choosing Reply on a message brings the cursor here.
-    useEffect(() => {
-        if (quote) {
-            setMode('reply');
-            requestAnimationFrame(() => box.current?.focus());
-        }
-    }, [quote]);
-
-    useLayoutEffect(() => {
-        const el = box.current;
-
-        if (el) {
-            el.style.height = 'auto';
-            el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-        }
-    }, [value]);
-
-    const send = () => {
-        if (busy || value.trim() === '') {
-            return;
-        }
-
-        const options = {
-            preserveScroll: true,
-            preserveState: true,
-            only: LIVE,
-        };
-
-        if (noting) {
-            note.post(`/conversations/${conversationId}/notes`, {
-                ...options,
-                onSuccess: () => note.reset(),
-            });
-        } else {
-            reply.transform((data) => ({
-                ...data,
-                quote_id: quote?.id ?? null,
-            }));
-            reply.post(`/conversations/${conversationId}/messages`, {
-                ...options,
-                onSuccess: () => {
-                    reply.reset();
-                    quoteMessage(conversationId, null);
-                },
-            });
-        }
     };
 
+    const move = (ticket: Card, status: TicketStatus, undo = false) => {
+        const from = ticket.status;
+
+        if (from === status && !undo) {
+            return;
+        }
+
+        setMoving((m) => ({ ...m, [ticket.id]: status }));
+        router.patch(
+            `/tickets/${ticket.id}`,
+            { status },
+            {
+                only: LIVE,
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    if (!undo) {
+                        toast.success(
+                            status === 'resolved'
+                                ? t('#:id resolved, and its chat closed.', {
+                                      id: ticket.id,
+                                  })
+                                : t('#:id moved to :column.', {
+                                      id: ticket.id,
+                                      column: STATUS[status].label,
+                                  }),
+                            {
+                                action: {
+                                    label: t('Undo'),
+                                    onClick: () => move(ticket, from, true),
+                                },
+                            },
+                        );
+                    }
+                },
+                onError: (errors) =>
+                    toast.error(
+                        errors.status ??
+                            t('Could not move the ticket. Try again.'),
+                    ),
+                onFinish: () =>
+                    setMoving(({ [ticket.id]: _done, ...rest }) => rest),
+            },
+        );
+    };
+
+    const narrowed = [filters.priority, filters.type, filters.line].filter(
+        Boolean,
+    ).length;
+    const none = ORDER.every((s) => counts[s] === 0);
+    const filtering = narrowed > 0 || filters.mine || filters.q !== '';
+
     return (
-        <div className="border-t bg-card px-4 pt-2 pb-3 md:px-7">
-            <div className="mx-auto max-w-3xl">
-                <div className="mb-2 flex items-center gap-1">
-                    {(
-                        [
-                            ['reply', 'Reply', SendHorizontal],
-                            ['note', 'Note', Lock],
-                        ] as const
-                    ).map(([key, label, Icon]) => (
-                        <button
-                            key={key}
-                            type="button"
-                            onClick={() => {
-                                voice.cancel();
-                                setMode(key);
-                                requestAnimationFrame(() =>
-                                    box.current?.focus(),
-                                );
-                            }}
-                            className={cn(
-                                'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                mode === key &&
-                                    (key === 'note'
-                                        ? 'bg-lamp/15 text-foreground'
-                                        : 'bg-foreground/[0.07] text-foreground'),
-                            )}
-                        >
-                            <Icon
-                                className={cn(
-                                    'size-3.5',
-                                    key === 'note' &&
-                                        mode === key &&
-                                        'text-lamp',
-                                )}
-                            />
-                            {label}
-                        </button>
-                    ))}
-                    <span className="ml-auto hidden truncate text-2xs text-muted-foreground md:block">
-                        {noting
-                            ? 'Only your team sees notes'
-                            : line && connected
-                              ? `From ${line.name} · ${email ? 'Ctrl or ⌘ + Enter' : 'Enter'} sends`
-                              : ''}
-                    </span>
-                </div>
+        <>
+            <Head title={t('Tickets')} />
 
-                {!noting && connected && quote && (
-                    <div className="mb-2 flex items-center gap-2 rounded-xl bg-foreground/[0.05] px-3 py-2 text-sm">
-                        <ReplyIcon className="size-4 shrink-0 text-muted-foreground" />
-                        <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-semibold text-primary">
-                                Replying to {quote.sender ?? 'message'}
-                            </span>
-                            <span className="block truncate text-muted-foreground">
-                                {quote.text}
-                            </span>
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => quoteMessage(conversationId, null)}
-                            className="rounded-md p-0.5 text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground"
-                            aria-label="Cancel reply"
-                        >
-                            <X className="size-4" />
-                        </button>
-                    </div>
-                )}
-
-                {!noting && connected && <ReplyRecipients info={info} />}
-
-                {!noting && !connected ? (
-                    <ReplyBlocked
-                        device={line}
-                        conversationId={conversationId}
-                        only={LIVE}
-                        onNote={() => setMode('note')}
+            <div className="flex min-h-full flex-1 flex-col px-4 pt-5 pb-6 md:px-6 md:pt-7 lg:min-h-0">
+                <header className="flex flex-wrap items-center gap-x-3 gap-y-3">
+                    <h1 className="mr-auto text-2xl font-semibold tracking-tight">
+                        {t('Tickets')}
+                    </h1>
+                    <Filter
+                        filters={filters}
+                        types={types}
+                        devices={props.devices}
+                        count={narrowed}
+                        go={go}
                     />
-                ) : recording ? (
-                    <RecordingBar voice={voice} />
+                    <Button
+                        variant={filters.mine ? 'secondary' : 'outline'}
+                        aria-pressed={filters.mine}
+                        className="gap-2"
+                        onClick={() => go({ mine: !filters.mine })}
+                    >
+                        <UserRound className="size-4" />
+                        {t('Mine')}
+                        {props.mineCount > 0 && (
+                            <span className="text-muted-foreground tabular-nums">
+                                {props.mineCount}
+                            </span>
+                        )}
+                    </Button>
+                    <SearchBox
+                        label={t('Search tickets')}
+                        placeholder={t('Subject, number or customer')}
+                        className="w-full md:w-64"
+                        key={filters.q === '' ? 'empty' : 'set'}
+                        value={filters.q}
+                        onChange={(q) => go({ q })}
+                    />
+                </header>
+
+                <Segmented
+                    id="ticket-column"
+                    label={t('Status')}
+                    className="mt-4 md:hidden"
+                    value={column}
+                    options={ORDER.map((s) => ({
+                        key: s,
+                        label: STATUS[s].label,
+                        count: counts[s],
+                    }))}
+                    onChange={setColumn}
+                />
+
+                {none && !filtering ? (
+                    <Empty />
                 ) : (
-                    <div
-                        className={cn(
-                            'flex items-end gap-1.5 rounded-2xl border p-1.5 transition-[box-shadow,border-color]',
-                            noting
-                                ? 'border-lamp/40 bg-lamp/[0.06] focus-within:ring-3 focus-within:ring-lamp/20'
-                                : 'border-input bg-card focus-within:border-primary/50 focus-within:ring-3 focus-within:ring-primary/10',
-                        )}
-                    >
-                        <textarea
-                            ref={box}
-                            rows={1}
-                            value={value}
-                            onChange={(e) =>
-                                noting
-                                    ? note.setData('body', e.target.value)
-                                    : reply.setData('text', e.target.value)
-                            }
-                            onKeyDown={(e) => {
-                                if (e.key === 'Escape' && quote) {
-                                    quoteMessage(conversationId, null);
+                    <div className="mt-4 grid min-h-0 flex-1 gap-3 md:mt-5 md:auto-rows-min md:grid-cols-3 lg:auto-rows-auto lg:gap-4">
+                        {ORDER.map((status) => {
+                            const list = cards(status);
+                            const s = STATUS[status];
 
-                                    return;
-                                }
+                            return (
+                                <section
+                                    key={status}
+                                    aria-label={s.label}
+                                    onDragOver={(e) => {
+                                        if (dragged) {
+                                            e.preventDefault();
+                                            setOver(status);
+                                        }
+                                    }}
+                                    onDragLeave={(e) => {
+                                        if (
+                                            !e.currentTarget.contains(
+                                                e.relatedTarget as Node,
+                                            )
+                                        ) {
+                                            setOver(null);
+                                        }
+                                    }}
+                                    onDrop={(e) => {
+                                        e.preventDefault();
+                                        setOver(null);
 
-                                if (
-                                    e.key === 'Enter' &&
-                                    (email && !noting
-                                        ? e.ctrlKey || e.metaKey
-                                        : !e.shiftKey) &&
-                                    !e.nativeEvent.isComposing
-                                ) {
-                                    e.preventDefault();
-                                    send();
-                                }
-                            }}
-                            placeholder={
-                                noting
-                                    ? 'Write a note for your team'
-                                    : `Reply from ${line?.name ?? 'this line'}`
-                            }
-                            aria-label={noting ? 'Note' : 'Message'}
-                            className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-sm leading-snug placeholder:text-muted-foreground focus-visible:outline-none"
-                        />
-                        {canRecordHere ? (
-                            <MicButton voice={voice} />
-                        ) : (
-                            <Button
-                                type="button"
-                                size="icon"
-                                onClick={send}
-                                disabled={busy || value.trim() === ''}
-                                aria-label={noting ? 'Add note' : 'Send'}
-                                className={cn(
-                                    'shrink-0 rounded-xl',
-                                    noting
-                                        ? 'bg-lamp text-[#2b1d00] hover:bg-lamp/90'
-                                        : 'bg-primary text-primary-foreground hover:bg-primary/90',
-                                )}
-                            >
-                                {noting ? <Check /> : <SendHorizontal />}
-                            </Button>
-                        )}
+                                        if (dragged) {
+                                            move(dragged, status);
+                                        }
+
+                                        setDragged(null);
+                                    }}
+                                    className={cn(
+                                        'min-h-0 flex-col rounded-2xl transition-colors md:flex md:bg-muted/70 md:p-2',
+                                        column === status ? 'flex' : 'hidden',
+                                        over === status &&
+                                            dragged?.status !== status &&
+                                            'md:bg-primary/12',
+                                    )}
+                                >
+                                    <div className="hidden px-2 pt-1.5 pb-3 md:block">
+                                        <h2 className="flex items-center gap-2 font-semibold">
+                                            <s.icon className="size-4" />
+                                            {s.label}
+                                            <span className="ml-auto text-sm font-normal text-muted-foreground tabular-nums">
+                                                {counts[status]}
+                                            </span>
+                                        </h2>
+                                        <p className="mt-0.5 text-xs text-muted-foreground">
+                                            {HINT[status]}
+                                        </p>
+                                    </div>
+                                    <ul className="flex min-h-24 flex-col gap-2 lg:overflow-y-auto lg:rounded-xl">
+                                        {list.map((ticket) => (
+                                            <motion.li
+                                                key={ticket.id}
+                                                layout="position"
+                                                transition={{ duration: 0.18 }}
+                                            >
+                                                <TicketCard
+                                                    ticket={ticket}
+                                                    types={types}
+                                                    device={devices.get(
+                                                        ticket.conversation
+                                                            .device_id,
+                                                    )}
+                                                    dragging={
+                                                        dragged?.id ===
+                                                        ticket.id
+                                                    }
+                                                    onDrag={setDragged}
+                                                    onMove={(to) =>
+                                                        move(ticket, to)
+                                                    }
+                                                />
+                                            </motion.li>
+                                        ))}
+                                        {list.length === 0 && (
+                                            <li className="grid min-h-24 place-items-center px-4 text-center text-sm text-muted-foreground">
+                                                {filtering
+                                                    ? t('Nothing found here')
+                                                    : t('Nothing here now')}
+                                            </li>
+                                        )}
+                                        {counts[status] > list.length &&
+                                            list.length >= 100 && (
+                                                <li className="py-2 text-center text-xs text-muted-foreground">
+                                                    {t(
+                                                        'The first 100 are shown. Search to find the rest.',
+                                                    )}
+                                                </li>
+                                            )}
+                                        {status === 'resolved' &&
+                                            filters.q === '' && (
+                                                <li className="py-2 text-center text-xs text-muted-foreground">
+                                                    {t(
+                                                        'From the last :count days. Search to find older ones.',
+                                                        { count: resolvedDays },
+                                                    )}
+                                                </li>
+                                            )}
+                                    </ul>
+                                </section>
+                            );
+                        })}
                     </div>
-                )}
-
-                {(error || (!noting && (voice.error ?? voiceError))) && (
-                    <p
-                        role="alert"
-                        className="px-2 pt-1.5 text-sm text-destructive"
-                    >
-                        {error || voice.error || voiceError}
-                    </p>
                 )}
             </div>
-        </div>
+        </>
     );
 }
 
-/** A person, in their own colour. */
-function Who({ name, className }: { name: string; className?: string }) {
+function TicketCard({
+    ticket,
+    types,
+    device,
+    dragging,
+    onDrag,
+    onMove,
+}: {
+    ticket: Card;
+    types: TicketTypes;
+    device?: Pick<Device, 'name' | 'color'>;
+    dragging: boolean;
+    onDrag: (ticket: Card | null) => void;
+    onMove: (status: TicketStatus) => void;
+}) {
+    const { conversation: chat } = ticket;
+    const done = ticket.status === 'resolved';
+
     return (
-        <span
-            aria-hidden
-            data-who
-            style={{ '--who': hue(name) } as React.CSSProperties}
+        <article
+            draggable
+            onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', `#${ticket.id}`);
+                onDrag(ticket);
+            }}
+            onDragEnd={() => onDrag(null)}
             className={cn(
-                'grid shrink-0 place-items-center rounded-full bg-(--who-soft) font-semibold text-(--who-ink)',
-                className,
+                'group relative rounded-xl border bg-card p-3.5 transition-[border-color,opacity] hover:border-foreground/20',
+                dragging && 'opacity-40',
             )}
         >
-            {initials(name)}
-        </span>
+            <div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 pr-7 text-xs text-muted-foreground">
+                <span className="tabular-nums">#{ticket.id}</span>
+                {ticket.type && <span>{types[ticket.type]}</span>}
+                {['urgent', 'high'].includes(ticket.priority) && !done && (
+                    <PriorityBadge priority={ticket.priority} />
+                )}
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            type="button"
+                            aria-label={t('Move ticket #:id', {
+                                id: ticket.id,
+                            })}
+                            className="absolute top-1.5 right-1.5 z-10 grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                            <Ellipsis className="size-4" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                            {t('Move to')}
+                        </DropdownMenuLabel>
+                        {ORDER.filter((s) => s !== ticket.status).map((s) => {
+                            const { icon: Icon, label } = STATUS[s];
+
+                            return (
+                                <DropdownMenuItem
+                                    key={s}
+                                    onSelect={() => onMove(s)}
+                                >
+                                    <Icon />
+                                    {label}
+                                </DropdownMenuItem>
+                            );
+                        })}
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+            <Link
+                href={`/inbox/${chat.id}`}
+                draggable={false}
+                className={cn(
+                    'mt-1 line-clamp-2 leading-snug font-medium outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring',
+                    done && 'text-muted-foreground',
+                )}
+            >
+                {ticket.subject}
+            </Link>
+            <div className="mt-3 flex items-center gap-2.5">
+                <Avatar name={chat.name} className="size-7 text-2xs" />
+                <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm leading-tight">
+                        {chat.name}
+                    </p>
+                    {device && <LineChip device={device} />}
+                </div>
+                <div className="shrink-0 text-right text-xs leading-tight text-muted-foreground tabular-nums">
+                    {done ? (
+                        listTime(ticket.resolved_at)
+                    ) : (
+                        <span title={listTime(ticket.opened_at)}>
+                            {duration(ticket.opened_at)}
+                        </span>
+                    )}
+                </div>
+            </div>
+            <p className="mt-2.5 flex flex-wrap justify-between gap-x-3 gap-y-0.5 border-t pt-2.5 text-xs text-muted-foreground">
+                <span>
+                    {chat.assignee?.name ??
+                        (done ? t('Resolved') : t('Not taken'))}
+                </span>
+                {!done && chat.unanswered && (
+                    <span className="font-medium text-primary">
+                        {t('Not answered')}
+                    </span>
+                )}
+            </p>
+        </article>
     );
 }
 
-/** "42m", "3h", "2d": how long ago, as short as a list row needs. */
-function shortAge(iso: string): string {
-    const minutes = Math.max(
-        0,
-        Math.round((Date.now() - new Date(iso).getTime()) / 60000),
-    );
-
-    if (minutes < 1) {
-        return 'now';
-    }
-
-    if (minutes < 60) {
-        return `${minutes}m`;
-    }
-
-    if (minutes < 60 * 24) {
-        return `${Math.round(minutes / 60)}h`;
-    }
-
-    return `${Math.round(minutes / 60 / 24)}d`;
-}
-
-/** How long it took from one moment to another, in words. */
-function between(from: string, to: string): string {
-    const minutes = Math.max(
-        1,
-        Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60000),
-    );
-
-    if (minutes < 60) {
-        return `${minutes} min`;
-    }
-
-    if (minutes < 60 * 24) {
-        return `${Math.round(minutes / 60)} hr`;
-    }
-
-    const days = Math.round(minutes / 60 / 24);
-
-    return `${days} ${days === 1 ? 'day' : 'days'}`;
-}
-
+/** Type, priority and line in one place: a menu on computers, a panel on phones and tablets. */
 function Filter({
-    label,
-    value,
-    options,
-    onChange,
+    filters,
+    types,
+    devices,
+    count,
+    go,
 }: {
-    label: string;
-    value: string;
-    options: [string, string][];
-    onChange: (value: string) => void;
+    filters: Filters;
+    types: TicketTypes;
+    devices: Props['devices'];
+    count: number;
+    go: (next: Partial<Filters>) => void;
 }) {
-    const chosen = options.find(([key]) => key === value);
+    const [open, setOpen] = useState(false);
+    const groups: {
+        key: 'type' | 'priority' | 'line';
+        title: string;
+        options: { value: string; label: React.ReactNode }[];
+    }[] = [
+        {
+            key: 'type',
+            title: t('About'),
+            options: Object.entries(types).map(([value, label]) => ({
+                value,
+                label,
+            })),
+        },
+        {
+            key: 'priority',
+            title: t('Priority'),
+            options: PRIORITIES.map((value) => ({
+                value,
+                label: PRIORITY[value].label,
+            })),
+        },
+        ...(devices.length > 1
+            ? [
+                  {
+                      key: 'line' as const,
+                      title: t('Line'),
+                      options: devices.map((d) => ({
+                          value: String(d.id),
+                          label: (
+                              <>
+                                  <LineDot color={d.color} />
+                                  {d.name}
+                              </>
+                          ),
+                      })),
+                  },
+              ]
+            : []),
+    ];
+    const set = (key: string, value: string) =>
+        go({
+            [key]: value ? (key === 'line' ? Number(value) : value) : null,
+        });
+    const clear = () => go({ type: null, priority: null, line: null });
+    const trigger = (
+        <>
+            <ListFilter className="size-4" />
+            {count > 0
+                ? tn(count, ':count filter', ':count filters')
+                : t('Filter')}
+        </>
+    );
 
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className={cn(
-                        'gap-1 text-muted-foreground',
-                        chosen && 'bg-foreground/[0.06] text-foreground',
-                    )}
-                >
-                    {chosen ? chosen[1] : label}
-                    <ChevronDown className="opacity-60" />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-                <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-                    <DropdownMenuRadioItem value="">
-                        Any {label.toLowerCase()}
-                    </DropdownMenuRadioItem>
-                    {options.map(([key, text]) => (
-                        <DropdownMenuRadioItem key={key} value={key}>
-                            {text}
-                        </DropdownMenuRadioItem>
+        <>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button
+                        variant={count > 0 ? 'secondary' : 'outline'}
+                        className="gap-2 max-lg:hidden"
+                    >
+                        {trigger}
+                        <ChevronDown className="size-4 opacity-60" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                    {groups.map((g, i) => (
+                        <div key={g.key}>
+                            {i > 0 && <DropdownMenuSeparator />}
+                            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                                {g.title}
+                            </DropdownMenuLabel>
+                            <DropdownMenuRadioGroup
+                                value={String(filters[g.key] ?? '')}
+                                onValueChange={(v) =>
+                                    set(
+                                        g.key,
+                                        v === String(filters[g.key]) ? '' : v,
+                                    )
+                                }
+                            >
+                                {g.options.map((o) => (
+                                    <DropdownMenuRadioItem
+                                        key={o.value}
+                                        value={o.value}
+                                    >
+                                        {o.label}
+                                    </DropdownMenuRadioItem>
+                                ))}
+                            </DropdownMenuRadioGroup>
+                        </div>
                     ))}
-                </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-        </DropdownMenu>
+                    {count > 0 && (
+                        <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={clear}>
+                                <X />
+                                {t('Clear filters')}
+                            </DropdownMenuItem>
+                        </>
+                    )}
+                </DropdownMenuContent>
+            </DropdownMenu>
+
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger asChild>
+                    <Button
+                        variant={count > 0 ? 'secondary' : 'outline'}
+                        className="gap-2 lg:hidden"
+                    >
+                        {trigger}
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="gap-5">
+                    <DialogTitle>{t('Filter')}</DialogTitle>
+                    <DialogDescription className="sr-only">
+                        {t('Choose which tickets to show.')}
+                    </DialogDescription>
+                    {groups.map((g) => (
+                        <div key={g.key}>
+                            <h3 className="text-sm text-muted-foreground">
+                                {g.title}
+                            </h3>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {g.options.map((o) => {
+                                    const on =
+                                        String(filters[g.key]) === o.value;
+
+                                    return (
+                                        <button
+                                            key={o.value}
+                                            type="button"
+                                            aria-pressed={on}
+                                            onClick={() =>
+                                                set(g.key, on ? '' : o.value)
+                                            }
+                                            className={cn(
+                                                'flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                                on &&
+                                                    'border-primary bg-primary text-primary-foreground',
+                                            )}
+                                        >
+                                            {o.label}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                    <div className="mt-1 flex gap-2">
+                        {count > 0 && (
+                            <Button
+                                variant="outline"
+                                className="flex-1"
+                                onClick={clear}
+                            >
+                                {t('Clear filters')}
+                            </Button>
+                        )}
+                        <Button
+                            className="flex-1"
+                            onClick={() => setOpen(false)}
+                        >
+                            {t('Show tickets')}
+                        </Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
+}
+
+function Empty() {
+    const { manager } = usePage().props.auth;
+
+    return (
+        <div className="grid flex-1 place-items-center py-16 text-center">
+            <div className="max-w-md">
+                <h2 className="text-lg font-semibold">{t('No tickets yet')}</h2>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                    {t(
+                        'A ticket is for a request that takes more than one reply, like an order to fix or a parcel to trace. Open one from a chat, or let Sahut open them when a customer uses certain words.',
+                    )}
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    <Button asChild>
+                        <Link href="/inbox">{t('Open the Inbox')}</Link>
+                    </Button>
+                    {manager && (
+                        <Button asChild variant="outline">
+                            <Link href="/settings/auto-tickets">
+                                {t('Set up auto-tickets')}
+                            </Link>
+                        </Button>
+                    )}
+                </div>
+            </div>
+        </div>
     );
 }

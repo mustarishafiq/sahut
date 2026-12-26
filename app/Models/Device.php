@@ -62,16 +62,19 @@ class Device extends Model
         return $this->channel === self::EMAIL;
     }
 
+    /** @return BelongsTo<TicketRule, $this> */
     public function ticketRule(): BelongsTo
     {
         return $this->belongsTo(TicketRule::class);
     }
 
+    /** @return HasMany<Conversation, $this> */
     public function conversations(): HasMany
     {
         return $this->hasMany(Conversation::class);
     }
 
+    /** @return HasManyThrough<Message, Conversation, $this> */
     public function messages(): HasManyThrough
     {
         return $this->hasManyThrough(Message::class, Conversation::class);

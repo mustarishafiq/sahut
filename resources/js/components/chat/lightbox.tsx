@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { clockTime, listTime } from '@/lib/chat';
 import { cn } from '@/lib/utils';
 import type { Bubble } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 // Which picture is open, kept outside React so any bubble can open it without threading props.
 let openId: number | null = null;
@@ -78,7 +79,7 @@ export function Lightbox({
     }
 
     const url = m.media.url;
-    const who = m.from_me ? (m.sender ?? 'You') : (m.sender ?? chatName);
+    const who = m.from_me ? (m.sender ?? t('You')) : (m.sender ?? chatName);
     const day = listTime(m.at);
 
     return (
@@ -114,21 +115,21 @@ export function Lightbox({
                                     ? day
                                     : `${day}, ${clockTime(m.at)}`}
                                 {pictures.length > 1 &&
-                                    ` · ${index + 1} of ${pictures.length}`}
+                                    `, ${index + 1}/${pictures.length}`}
                             </p>
                         </div>
-                        <Tool label="Download" asChild>
+                        <Tool label={t('Download')} asChild>
                             <a href={url} download={m.media.name ?? true}>
                                 <Download />
                             </a>
                         </Tool>
-                        <Tool label="Open in new tab" asChild>
+                        <Tool label={t('Open in new tab')} asChild>
                             <a href={url} target="_blank" rel="noreferrer">
                                 <ExternalLink />
                             </a>
                         </Tool>
                         <DialogPrimitive.Close asChild>
-                            <Tool label="Close">
+                            <Tool label={t('Close')}>
                                 <X />
                             </Tool>
                         </DialogPrimitive.Close>
@@ -153,7 +154,7 @@ export function Lightbox({
                             <motion.img
                                 key={url}
                                 src={url}
-                                alt={m.body ?? m.media.name ?? 'Picture'}
+                                alt={m.body ?? m.media.name ?? t('Picture')}
                                 onLoad={() => setLoaded(url)}
                                 onClick={() => setZoom(!zoom)}
                                 initial={{ opacity: 0, scale: 0.97 }}
@@ -175,7 +176,7 @@ export function Lightbox({
 
                         {index > 0 && (
                             <Side
-                                label="Previous picture"
+                                label={t('Previous picture')}
                                 side="left"
                                 onClick={() => go(-1)}
                             >
@@ -184,7 +185,7 @@ export function Lightbox({
                         )}
                         {index < pictures.length - 1 && (
                             <Side
-                                label="Next picture"
+                                label={t('Next picture')}
                                 side="right"
                                 onClick={() => go(1)}
                             >

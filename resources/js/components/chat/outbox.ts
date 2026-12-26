@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Bubble } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 /**
  * Replies on their way out. Enter puts a reply here and clears the box at once; the reply shows in the
@@ -198,17 +199,19 @@ async function post(r: OutgoingReply): Promise<string | null> {
         };
 
         if (res.status === 419) {
-            return 'Your session expired. Reload the page, then send again.';
+            return t('Your session expired. Reload the page, then send again.');
         }
 
         return (
             data.errors?.text?.[0] ??
             data.errors?.file?.[0] ??
             data.message ??
-            `Sahut answered ${res.status}.`
+            t('Sahut answered :status.', { status: res.status })
         );
     } catch {
-        return 'Could not reach Sahut. Check the chat before sending again: it may have gone through.';
+        return t(
+            'Could not reach Sahut. Check the chat before sending again: it may have gone through.',
+        );
     }
 }
 
@@ -258,19 +261,19 @@ export function useQuote(conversationId: number): Quote | null {
 /** A message as a quote: its text, or what it is when it has none. */
 export function quoteOf(m: Bubble): Quote {
     const labels: Record<string, string> = {
-        image: 'Photo',
-        video: 'Video',
+        image: t('Photo'),
+        video: t('Video'),
         gif: 'GIF',
-        audio: 'Voice note',
-        document: m.media?.name ?? 'Document',
-        sticker: 'Sticker',
-        location: 'Location',
-        contact: 'Contact',
+        audio: t('Voice note'),
+        document: m.media?.name ?? t('Document'),
+        sticker: t('Sticker'),
+        location: t('Location'),
+        contact: t('Contact'),
     };
 
     return {
         id: m.id,
-        sender: m.from_me ? 'You' : m.sender,
-        text: m.body ?? labels[m.type] ?? 'Message',
+        sender: m.from_me ? t('You') : m.sender,
+        text: m.body ?? labels[m.type] ?? t('Message'),
     };
 }

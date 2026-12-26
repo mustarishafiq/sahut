@@ -7,6 +7,7 @@ import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
 import { disable, enable } from '@/routes/two-factor';
+import { t } from '@/lib/i18n';
 
 export type Props = {
     canManageTwoFactor?: boolean;
@@ -48,14 +49,17 @@ export default function ManageTwoFactor(props: Props) {
         <div className="space-y-6">
             <Heading
                 variant="small"
-                title="Two-factor authentication (2FA)"
-                description="Manage two-factor authentication for your account"
+                title={t('Two-factor authentication (2FA)')}
+                description={t(
+                    'Manage two-factor authentication for your account',
+                )}
             />
             {twoFactorEnabled ? (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
-                        When you log in, you will be asked for a random code
-                        from the authenticator (TOTP) app on your phone.
+                        {t(
+                            'When you log in, you will be asked for a random code from the authenticator (TOTP) app on your phone.',
+                        )}
                     </p>
 
                     <div className="relative inline">
@@ -66,7 +70,7 @@ export default function ManageTwoFactor(props: Props) {
                                     type="submit"
                                     disabled={processing}
                                 >
-                                    Turn off 2FA
+                                    {t('Turn off 2FA')}
                                 </Button>
                             )}
                         </Form>
@@ -81,16 +85,16 @@ export default function ManageTwoFactor(props: Props) {
             ) : (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
-                        Once 2FA is on, you will be asked for a security code
-                        when you log in. You get the code from the authenticator
-                        (TOTP) app on your phone.
+                        {t(
+                            'Once 2FA is on, you will be asked for a security code when you log in. You get the code from the authenticator (TOTP) app on your phone.',
+                        )}
                     </p>
 
                     <div>
                         {hasSetupData ? (
                             <Button onClick={() => setShowSetupModal(true)}>
                                 <ShieldCheck />
-                                Continue setup
+                                {t('Continue setup')}
                             </Button>
                         ) : (
                             <Form
@@ -99,7 +103,7 @@ export default function ManageTwoFactor(props: Props) {
                             >
                                 {({ processing }) => (
                                     <Button type="submit" disabled={processing}>
-                                        Turn on 2FA
+                                        {t('Turn on 2FA')}
                                     </Button>
                                 )}
                             </Form>

@@ -41,6 +41,7 @@ import type {
     TicketPriority,
     TicketStatus,
 } from '@/types/chat';
+import { t } from '@/lib/i18n';
 
 export type TicketTypes = Record<string, string>;
 
@@ -48,14 +49,14 @@ export const STATUS: Record<
     TicketStatus,
     { label: string; icon: LucideIcon; className: string }
 > = {
-    open: { label: 'Open', icon: CircleDot, className: 'text-foreground' },
+    open: { label: t('Open'), icon: CircleDot, className: 'text-foreground' },
     waiting: {
-        label: 'Waiting',
+        label: t('Waiting'),
         icon: Clock,
         className: 'text-muted-foreground',
     },
     resolved: {
-        label: 'Resolved',
+        label: t('Resolved'),
         icon: CircleCheck,
         className: 'text-muted-foreground',
     },
@@ -63,9 +64,9 @@ export const STATUS: Record<
 
 /** What each status means, for menus. */
 const STATUS_HINT: Record<TicketStatus, string> = {
-    open: 'The team is on it',
-    waiting: 'Waiting on the requester. Back to Open when they reply.',
-    resolved: 'Done. The chat is marked done too.',
+    open: t('The team is on it'),
+    waiting: t('Waiting on the customer. Back to Open when they reply.'),
+    resolved: t('Done. The chat is marked done too.'),
 };
 
 export const PRIORITY: Record<
@@ -73,22 +74,22 @@ export const PRIORITY: Record<
     { label: string; icon: LucideIcon; className: string }
 > = {
     urgent: {
-        label: 'Urgent',
+        label: t('Urgent'),
         icon: ChevronsUp,
         className: 'bg-destructive text-white',
     },
     high: {
-        label: 'High',
+        label: t('High'),
         icon: ChevronUp,
         className: 'bg-destructive/12 text-destructive',
     },
     normal: {
-        label: 'Normal',
+        label: t('Normal'),
         icon: Equal,
         className: 'bg-foreground/[0.06] text-muted-foreground',
     },
     low: {
-        label: 'Low',
+        label: t('Low'),
         icon: ArrowDown,
         className: 'bg-foreground/[0.04] text-muted-foreground',
     },
@@ -171,7 +172,7 @@ export function PriorityMenu({
             <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                    Priority
+                    {t('Priority')}
                 </DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                     value={value}
@@ -253,8 +254,9 @@ export function TicketBar({
                 <TicketNumber ticket={ticket} />
                 <span className="min-w-0 truncate">{ticket.subject}</span>
                 <span className="hidden shrink-0 sm:inline">
-                    · resolved
-                    {ticket.resolved_by ? ` by ${ticket.resolved_by}` : ''}{' '}
+                    {ticket.resolved_by
+                        ? t('resolved by :name', { name: ticket.resolved_by })
+                        : t('resolved')}{' '}
                     {ticket.resolved_at && listTime(ticket.resolved_at)}
                 </span>
                 <Button
@@ -263,7 +265,8 @@ export function TicketBar({
                     className="ml-auto h-7 shrink-0 gap-1 text-xs"
                     onClick={() => patch({ status: 'open' })}
                 >
-                    <RotateCcw className="size-3.5" /> Reopen ticket
+                    <RotateCcw className="size-3.5" />
+                    {t('Reopen ticket')}
                 </Button>
             </div>
         );
@@ -292,7 +295,9 @@ export function TicketBar({
                     <button
                         type="button"
                         className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                        aria-label={`Priority: ${PRIORITY[ticket.priority].label}`}
+                        aria-label={t('Priority: :label', {
+                            label: PRIORITY[ticket.priority].label,
+                        })}
                     >
                         <PriorityBadge priority={ticket.priority} />
                     </button>
@@ -305,13 +310,13 @@ export function TicketBar({
                             size="sm"
                             className="hidden h-7 gap-1 px-2 text-xs text-muted-foreground sm:inline-flex"
                         >
-                            {ticket.type ? types[ticket.type] : 'Set type'}
+                            {ticket.type ? types[ticket.type] : t('Set type')}
                             <ChevronDown className="size-3 opacity-60" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                            Type
+                            {t('Type')}
                         </DropdownMenuLabel>
                         <DropdownMenuRadioGroup
                             value={ticket.type ?? ''}
@@ -369,8 +374,8 @@ export function OpenTicket({
                 variant="ghost"
                 size="sm"
                 className="gap-1.5 text-muted-foreground"
-                aria-label="Open ticket"
-                title="Open ticket"
+                aria-label={t('Open ticket')}
+                title={t('Open ticket')}
                 onClick={() => {
                     form.setData('subject', suggestion.slice(0, 160));
                     form.clearErrors();
@@ -378,7 +383,7 @@ export function OpenTicket({
                 }}
             >
                 <TicketIcon />
-                <span className="hidden 2xl:inline">Open ticket</span>
+                <span className="hidden 2xl:inline">{t('Open ticket')}</span>
             </Button>
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="lg:max-w-lg">
@@ -400,16 +405,18 @@ export function OpenTicket({
                         className="grid gap-5"
                     >
                         <DialogHeader>
-                            <DialogTitle>Open a ticket</DialogTitle>
+                            <DialogTitle>{t('Open a ticket')}</DialogTitle>
                             <DialogDescription>
-                                Track this request until it is resolved. The
-                                requester is not told; nothing is sent to
-                                WhatsApp.
+                                {t(
+                                    'Track this request until it is resolved. The customer is not told; nothing is sent to them.',
+                                )}
                             </DialogDescription>
                         </DialogHeader>
 
                         <label className="grid gap-1.5">
-                            <span className="text-sm font-medium">Subject</span>
+                            <span className="text-sm font-medium">
+                                {t('Subject')}
+                            </span>
                             <Input
                                 autoFocus
                                 value={form.data.subject}
@@ -417,14 +424,14 @@ export function OpenTicket({
                                     form.setData('subject', e.target.value)
                                 }
                                 maxLength={160}
-                                placeholder="Laptop will not turn on"
+                                placeholder={t('Parcel has not arrived')}
                             />
                             <InputError message={form.errors.subject} />
                         </label>
 
                         <fieldset className="grid gap-1.5">
                             <legend className="mb-1.5 text-sm font-medium">
-                                Type
+                                {t('Type')}
                             </legend>
                             <div className="flex flex-wrap gap-1.5">
                                 {Object.entries(types).map(([key, label]) => (
@@ -454,7 +461,7 @@ export function OpenTicket({
 
                         <fieldset className="grid gap-1.5">
                             <legend className="mb-1.5 text-sm font-medium">
-                                Priority
+                                {t('Priority')}
                             </legend>
                             <div
                                 role="radiogroup"
@@ -487,7 +494,7 @@ export function OpenTicket({
                                 variant="ghost"
                                 onClick={() => setOpen(false)}
                             >
-                                Cancel
+                                {t('Cancel')}
                             </Button>
                             <Button
                                 type="submit"
@@ -495,7 +502,7 @@ export function OpenTicket({
                                     form.processing || !form.data.subject.trim()
                                 }
                             >
-                                Open ticket
+                                {t('Open ticket')}
                             </Button>
                         </DialogFooter>
                     </form>

@@ -71,7 +71,7 @@ class InboxController extends Controller
             ],
             'filters' => ['view' => $view, 'line' => $line, 'label' => $label, 'q' => $q],
             'labels' => Label::orderBy('name')->get()->map->toChip(),
-            'ticketTypes' => Ticket::TYPES,
+            'ticketTypes' => Ticket::types(),
             'users' => User::orderBy('name')->get(['id', 'name']),
             'active' => $conversation ? [
                 ...$conversation->load(['assignee:id,name', 'labels', 'openTicket'])->toRow(),

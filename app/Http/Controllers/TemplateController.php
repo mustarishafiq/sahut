@@ -32,12 +32,12 @@ class TemplateController extends Controller
             'template_id' => ['required', 'string'],
             'values' => ['present', 'array', 'max:20'],
             'values.*' => ['required', 'string', 'max:1000'],
-        ], ['values.*.required' => 'Fill in every field.']);
+        ], ['values.*.required' => __('Fill in every field.')]);
 
         try {
             $template = collect($this->cloud->templates($conversation->device))->firstWhere('id', $data['template_id']);
             if (! $template || count($template['fields']) !== count($data['values'])) {
-                throw ValidationException::withMessages(['template_id' => 'This template has changed. Choose it again.']);
+                throw ValidationException::withMessages(['template_id' => __('This template has changed. Choose it again.')]);
             }
             // WhatsApp refuses line breaks inside a template field.
             $values = array_map(fn ($v) => trim((string) preg_replace('/\s+/', ' ', $v)), array_values($data['values']));

@@ -38,9 +38,9 @@ function incoming(array $extra = []): array
     ];
 }
 
-test('guests go to the login page and signed-in staff to the inbox', function () {
+test('guests go to the login page and signed-in staff to their work', function () {
     $this->get('/inbox')->assertRedirect(route('login'));
-    $this->get('/')->assertRedirect('/inbox');
+    $this->get('/')->assertRedirect(route('login'));
 
     $this->actingAs(User::factory()->create())
         ->get('/inbox')
@@ -128,7 +128,7 @@ test('a background reply that fails says why in JSON', function () {
 
     $this->postJson("/conversations/{$c->id}/messages", ['text' => 'Again'])
         ->assertStatus(422)
-        ->assertJsonPath('errors.text.0', 'This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again.');
+        ->assertJsonPath('errors.text.0', 'This line is not connected to WhatsApp. Scan the QR code in Settings › Lines, then try again.');
 });
 
 test('the menu lists every line with its open conversations', function () {

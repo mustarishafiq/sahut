@@ -14,7 +14,7 @@ class NoteController extends Controller
     public function store(Request $request, Conversation $conversation): RedirectResponse
     {
         $data = $request->validate(['body' => ['required', 'string', 'max:4096']], [
-            'body.required' => 'Write a note first.',
+            'body.required' => __('Write a note first.'),
         ]);
 
         DB::transaction(function () use ($request, $conversation, $data) {
@@ -27,7 +27,7 @@ class NoteController extends Controller
 
     public function destroy(Request $request, Note $note): RedirectResponse
     {
-        abort_unless($note->user_id === $request->user()->id, 403, 'Only the person who wrote a note can delete it.');
+        abort_unless($note->user_id === $request->user()->id, 403, __('Only the person who wrote a note can delete it.'));
         $note->delete();
 
         return back();

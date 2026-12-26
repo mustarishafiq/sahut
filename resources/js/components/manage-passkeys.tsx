@@ -5,6 +5,7 @@ import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
+import { t } from '@/lib/i18n';
 
 export type Props = {
     canManagePasskeys?: boolean;
@@ -17,9 +18,9 @@ const EmptyState = () => {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
                 <KeyRound className="h-7 w-7 text-muted-foreground" />
             </div>
-            <p className="font-medium">No passkeys yet</p>
+            <p className="font-medium">{t('No passkeys yet')}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-                Add a passkey to log in without a password
+                {t('Add a passkey to log in without a password')}
             </p>
         </div>
     );
@@ -47,8 +48,10 @@ export default function ManagePasskeys(props: Props) {
         <div className="space-y-6">
             <Heading
                 variant="small"
-                title="Passkeys"
-                description="Manage passkeys for logging in without a password"
+                title={t('Passkeys')}
+                description={t(
+                    'Manage passkeys for logging in without a password',
+                )}
             />
 
             <div className="overflow-hidden rounded-lg border border-border">

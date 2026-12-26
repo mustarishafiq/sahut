@@ -63,7 +63,7 @@ test('Reports compares a period with the one before it and can show one line', f
     said(chatOn($one, '60121@s.whatsapp.net'), '2026-12-08 10:00', false);
     said(chatOn($one, '60122@s.whatsapp.net'), '2026-12-09 10:00', false);
     said(chatOn($two, '60123@s.whatsapp.net'), '2026-12-09 11:00', false);
-    $ticket = chatOn($one, '60124@s.whatsapp.net')->tickets()->create(['subject' => 'Wifi', 'priority' => 'high', 'type' => 'network']);
+    $ticket = chatOn($one, '60124@s.whatsapp.net')->tickets()->create(['subject' => 'Late parcel', 'priority' => 'high', 'type' => 'delivery']);
     $ticket->resolve($me->id);
 
     $this->actingAs($me)->get('/reports?period=today')
@@ -71,7 +71,7 @@ test('Reports compares a period with the one before it and can show one line', f
             ->where('summary.received', 2)
             ->where('before.received', 1)
             ->where('summary.tickets_resolved', 1)
-            ->where('tickets.by_type.0.type', 'network')
+            ->where('tickets.by_type.0.type', 'delivery')
             ->where('tickets.by_priority.high', 1)
             ->where('team.0.resolved', 1)
             ->has('lines', 2));

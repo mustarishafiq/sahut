@@ -1,17 +1,16 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { router, useForm } from '@inertiajs/react';
 import { KeyRound, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import ApiController from '@/actions/App/Http/Controllers/Settings/ApiController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { SecretDialog, useFlashSecret } from '@/components/secret';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { listTime } from '@/lib/chat';
-import { tokens as tokensPage } from '@/routes/api-settings';
+import { t } from '@/lib/i18n';
 
-type Token = {
+export type Token = {
     id: number;
     name: string;
     last_used_at: string | null;
@@ -20,46 +19,39 @@ type Token = {
 
 const keep = { preserveScroll: true } as const;
 
-export default function Tokens({
+export function Tokens({
     tokens,
     rate_limit,
 }: {
     tokens: Token[];
     rate_limit: number;
 }) {
-    const [secret, clearSecret] = useFlashSecret();
-
     return (
         <>
-            <Head title="API tokens" />
-            <h1 className="sr-only">API tokens</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Personal API tokens"
-                    description="For other systems, such as n8n, that act as you. Replies sent with these tokens show your name."
+                    title={t('Personal API tokens')}
+                    description={t(
+                        'For other systems, such as n8n, that act as you. Replies sent with these tokens show your name.',
+                    )}
                 />
                 <TokenForm />
                 <TokenList tokens={tokens} />
                 <div className="rounded-xl border bg-foreground/[0.03] px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
-                    Send the token in the{' '}
+                    {t(
+                        'Send the token in this header, to addresses under /api/mcp/v1:',
+                    )}{' '}
                     <code className="rounded bg-muted px-1 py-0.5 text-foreground">
-                        Authorization: Bearer &lt;token&gt;
-                    </code>{' '}
-                    header to{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 text-foreground">
-                        /api/mcp/v1
+                        {'Authorization: Bearer <token>'}
                     </code>
-                    . The list of endpoints is at{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 text-foreground">
-                        /api/mcp/v1/catalog
-                    </code>
-                    . Limit of {rate_limit} requests a minute per token.
+                    .{' '}
+                    {t(
+                        'Every address is listed at /api/mcp/v1/catalog. Limit of :count requests a minute per token.',
+                        { count: rate_limit },
+                    )}
                 </div>
             </div>
-
-            <SecretDialog secret={secret} onClose={clearSecret} />
         </>
     );
 }
@@ -80,11 +72,11 @@ function TokenForm() {
         >
             <div className="flex-1">
                 <Label htmlFor="token-name" className="sr-only">
-                    Token name
+                    {t('Token name')}
                 </Label>
                 <Input
                     id="token-name"
-                    placeholder="For example: n8n, report script"
+                    placeholder={t('For example: n8n, report script')}
                     value={form.data.name}
                     onChange={(e) => form.setData('name', e.target.value)}
                     maxLength={60}
@@ -92,7 +84,7 @@ function TokenForm() {
                 <InputError className="mt-2" message={form.errors.name} />
             </div>
             <Button type="submit" disabled={form.processing || !form.data.name}>
-                Create token
+                {t('Create token')}
             </Button>
         </form>
     );
@@ -102,7 +94,9 @@ function TokenList({ tokens }: { tokens: Token[] }) {
     if (tokens.length === 0) {
         return (
             <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                No tokens yet. Name each one after the system that will use it.
+                {t(
+                    'No tokens yet. Name each one after the system that will use it.',
+                )}
             </p>
         );
     }
@@ -110,9 +104,9 @@ function TokenList({ tokens }: { tokens: Token[] }) {
     return (
         <ul className="divide-y overflow-hidden rounded-xl border bg-card">
             <AnimatePresence initial={false}>
-                {tokens.map((t) => (
+                {tokens.map((token) => (
                     <motion.li
-                        key={t.id}
+                        key={token.id}
                         layout
                         initial={{ opacity: 0, y: -6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -122,23 +116,30 @@ function TokenList({ tokens }: { tokens: Token[] }) {
                         <KeyRound className="size-4 shrink-0 text-muted-foreground" />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium">
-                                {t.name}
+                                {token.name}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                                Created {listTime(t.created_at)} ·{' '}
-                                {t.last_used_at
-                                    ? `last used ${listTime(t.last_used_at)}`
-                                    : 'never used'}
+                                {t('Created :time', {
+                                    time: listTime(token.created_at),
+                                })}
+                                {', '}
+                                {token.last_used_at
+                                    ? t('last used :time', {
+                                          time: listTime(token.last_used_at),
+                                      })
+                                    : t('never used')}
                             </p>
                         </div>
                         <Button
                             variant="ghost"
                             size="icon"
                             className="size-8"
-                            aria-label={`Revoke token ${t.name}`}
+                            aria-label={t('Revoke token :name', {
+                                name: token.name,
+                            })}
                             onClick={() =>
                                 router.delete(
-                                    ApiController.revokeToken.url(t.id),
+                                    ApiController.revokeToken.url(token.id),
                                     keep,
                                 )
                             }
@@ -151,7 +152,3 @@ function TokenList({ tokens }: { tokens: Token[] }) {
         </ul>
     );
 }
-
-Tokens.layout = {
-    breadcrumbs: [{ title: 'API tokens', href: tokensPage() }],
-};

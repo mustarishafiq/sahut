@@ -17,6 +17,7 @@ void createInertiaApp({
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
+            // The layout leaves the list of settings itself bare.
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:

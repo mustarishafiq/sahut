@@ -29,7 +29,7 @@ class WhatsAppCloud
         try {
             $res = $request($this->http($device, $timeout));
         } catch (ConnectionException) {
-            throw new GatewayException('Could not reach WhatsApp (Meta). Check the chat before sending again: it may have gone through.');
+            throw new GatewayException(__('Could not reach WhatsApp (Meta). Check the chat before sending again: it may have gone through.'));
         }
         if ($res->failed()) {
             $code = (int) $res->json('error.code');
@@ -43,12 +43,12 @@ class WhatsAppCloud
     public static function explain(int $code, ?string $message): string
     {
         return match ($code) {
-            190 => 'Meta refused the access token of this line. Enter a new one on the Lines page.',
-            131047 => 'More than 24 hours have passed since the customer last wrote. Send a template instead.',
-            131026 => 'WhatsApp could not deliver this message. The number may not be on WhatsApp.',
-            130429, 131056, 80007 => 'WhatsApp is limiting how fast this line can send. Wait a little, then try again.',
-            131042 => 'Meta has a payment problem with this WhatsApp account. Check billing in Meta Business settings.',
-            default => 'WhatsApp (Meta) said: '.($message ?: "error {$code}"),
+            190 => __('Meta refused the access token of this line. Enter a new one in Settings › Lines.'),
+            131047 => __('More than 24 hours have passed since the customer last wrote. Send a template instead.'),
+            131026 => __('WhatsApp could not deliver this message. The number may not be on WhatsApp.'),
+            130429, 131056, 80007 => __('WhatsApp is limiting how fast this line can send. Wait a little, then try again.'),
+            131042 => __('Meta has a payment problem with this WhatsApp account. Check billing in Meta Business settings.'),
+            default => __('WhatsApp (Meta) said: :message', ['message' => $message ?: "error {$code}"]),
         };
     }
 
@@ -141,15 +141,15 @@ class WhatsAppCloud
         $host = (string) parse_url($url, PHP_URL_HOST);
         // The access token goes along with this request, so only ever to Meta.
         if (! str_starts_with($url, 'https://') || ! preg_match('/(^|\.)(fbsbx\.com|facebook\.com|fbcdn\.net|whatsapp\.net)$/', $host)) {
-            throw new GatewayException('Meta gave no usable address for this file.');
+            throw new GatewayException(__('Meta gave no usable address for this file.'));
         }
         try {
             $res = Http::withToken((string) $device->config['token'])->timeout(30)->get($url);
         } catch (ConnectionException) {
-            throw new GatewayException('Could not download the file from Meta.');
+            throw new GatewayException(__('Could not download the file from Meta.'));
         }
         if ($res->failed()) {
-            throw new GatewayException("Meta answered {$res->status()} for this file.");
+            throw new GatewayException(__('Meta answered :status for this file.', ['status' => $res->status()]));
         }
 
         return $res->body();

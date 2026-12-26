@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Conversation;
 use App\Models\Device;
 use App\Models\Label;
+use App\Models\Requester;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -21,6 +22,8 @@ class DemoSeeder extends Seeder
         // Accounts nobody can sign in to: they only fill the team.
         [$aina, $faris, $mei] = collect(['Aina Zulkifli' => 'aina', 'Faris Hakim' => 'faris', 'Mei Kwan' => 'mei'])
             ->map(fn (string $key, string $name) => User::firstOrCreate(['email' => $key.'@demo.invalid'], ['name' => $name, 'password' => Str::random(40)]))->values();
+
+        $owner = User::where('role', 'owner')->oldest('id')->first() ?? $aina;
 
         [$sales, $workshop, $wholesale, $mail] = collect([
             ['Jualan', 'cobalt', '60123456701', 'open', Device::WHATSAPP],
@@ -52,7 +55,7 @@ class DemoSeeder extends Seeder
             [false, 'Boleh bayar guna QR?', 12],
             [false, 'Lagi satu, brek belakang bunyi sikit. Boleh tengok sekali?', 4],
         ], unread: 2, assignee: $aina, labels: [$regular], notes: [[$faris, 'Rantai dah tukar. Brek belakang belum tengok lagi, pad mungkin dah nipis', 30]],
-            ticket: ['Brek belakang berbunyi', 'open', 'high', 3]);
+            ticket: ['Brek belakang berbunyi', 'open', 'high', 3, 'complaint', $aina]);
 
         $this->chat($sales, 'Aisyah Rahman', '60198765401', [
             [false, 'Hi, helmet Arai saiz M ada stok?', 75],
@@ -68,7 +71,7 @@ class DemoSeeder extends Seeder
         $this->chat($mail, 'Kumar Velu', null, [
             [false, "Selamat pagi,\n\nKami nak tempah servis untuk 6 buah motor penghantaran, setiap 3 bulan. Boleh beri sebut harga?\n\nTerima kasih,\nKumar Velu", 240],
         ], unread: 1, labels: [$quote], subject: 'Sebut harga servis 6 buah motor',
-            ticket: ['Sebut harga servis 6 buah motor', 'waiting', 'normal', 200]);
+            ticket: ['Sebut harga servis 6 buah motor', 'open', 'normal', 200, 'order']);
 
         $this->chat($workshop, 'Group Bengkel Cawangan Shah Alam', null, [
             [false, 'Tayar 90/80-17 tinggal 2 biji je', 330],
@@ -85,17 +88,36 @@ class DemoSeeder extends Seeder
             [false, 'Bateri motor lemah, start pagi susah', 60 * 50],
             [true, 'Boleh bawa datang, kami check percuma. Buka sampai 7 malam', 60 * 49, $faris],
             [false, 'Dah tukar, sekarang ok. Terima kasih!', 60 * 30],
-        ], assignee: $faris, labels: [$parts], status: 'closed', ticket: ['Bateri lemah', 'resolved', 'normal', 60 * 49]);
+        ], assignee: $faris, labels: [$parts], status: 'closed', ticket: ['Bateri lemah', 'resolved', 'normal', 60 * 49, 'other', $faris]);
+
+        $this->chat($sales, 'Puan Rohani', '60193344556', [
+            [false, 'Salam, tayar yang saya order minggu lepas belum sampai lagi', 130],
+            [true, 'Waalaikumsalam puan. Saya semak dengan kurier sekarang', 121, $mei],
+            [false, 'Baik, saya tunggu. Perlu pakai hujung minggu ni', 52],
+        ], unread: 1, assignee: $mei, labels: [$regular], ticket: ['Tayar belum sampai', 'open', 'urgent', 120, 'delivery', $mei]);
+
+        $this->chat($sales, 'Jason Wong', '60167788990', [
+            [false, 'Saya dah bank in RM 1,240 untuk 2 rim', 60 * 5],
+            [true, 'Terima kasih Jason. Boleh hantar resit?', 60 * 5 - 9, $aina],
+        ], assignee: $aina, notes: [[$mei, "@{$owner->name} boleh semak akaun bank? Belum nampak RM 1,240 masuk", 25]],
+            ticket: ['Resit bayaran 2 rim', 'waiting', 'normal', 60 * 5 - 9, 'payment', $aina]);
+
+        // What the team knows about a few of them.
+        Requester::updateOrCreate(['phone' => '60172233445'], ['name' => 'Hafiz Rosli', 'address' => 'Seksyen 7, Shah Alam', 'note' => 'Hantar motor hari Selasa. Suka bayar guna QR.', 'updated_by' => $aina->id]);
+        Requester::updateOrCreate(['phone' => '60193344556'], ['name' => 'Puan Rohani', 'company' => 'Rohani Katering', 'address' => '12 Jalan Kristal, Shah Alam', 'updated_by' => $mei->id]);
+        Requester::updateOrCreate(['email' => 'kumar.velu@example.invalid'], ['name' => 'Kumar Velu', 'company' => 'Velu Express', 'updated_by' => $aina->id]);
 
         // Two weeks of quieter chats, so the reports have a shape.
         foreach (range(1, 13) as $day) {
             foreach (range(0, 2 + ($day * 5) % 4) as $i) {
-                $asked = now()->subDays($day)->setTime(9 + ($i * 2 + $day) % 9, ($day * 13 + $i * 7) % 60);
+                $asked = now('Asia/Kuala_Lumpur')->subDays($day)->setTime(9 + ($i * 2 + $day) % 9, ($day * 13 + $i * 7) % 60);
                 $minutes = (int) $asked->diffInMinutes(now(), true);
                 $this->chat([$sales, $workshop][($day + $i) % 2], ['Azlan', 'Priya', 'Wei Jie', 'Nadia', 'Sofea', 'Ravi'][($day + $i) % 6].' '.['Omar', 'Nair', 'Lim', 'Hassan'][$i % 4], '6011'.str_pad((string) ($day * 100 + $i), 8, '0', STR_PAD_LEFT), [
                     [false, ['Buka hari Ahad tak?', 'Servis berapa ya?', 'Rantai Ex5 ada stok?'][$i % 3], $minutes],
                     [true, ['Ahad tutup. Isnin sampai Sabtu, 9 pagi hingga 7 malam', 'Servis biasa dari RM 60, siap dalam sejam', 'Ada, RM 45 sekali pasang'][$i % 3], max(1, $minutes - 4 - ($day * $i * 3) % 22), [$aina, $faris, $mei][$i % 3]],
-                ], status: 'closed');
+                ], status: 'closed', ticket: ($day + $i) % 4 ? null : [
+                    ['Tukar tarikh servis', 'Rantai salah saiz', 'Resit servis'][$i % 3], 'resolved', 'normal', max(1, $minutes - 5), ['order', 'complaint', 'payment', 'delivery'][$day % 4], [$aina, $faris, $mei][$i % 3],
+                ]);
             }
         }
     }
@@ -104,7 +126,7 @@ class DemoSeeder extends Seeder
      * @param  non-empty-list<array{0: bool, 1: string, 2: int, 3?: User}>  $messages
      * @param  list<Label>  $labels
      * @param  list<array{0: User, 1: string, 2: int}>  $notes
-     * @param  array{0: string, 1: string, 2: string, 3: int}|null  $ticket
+     * @param  array{0: string, 1: string, 2: string, 3: int, 4: string, 5?: User}|null  $ticket
      */
     private function chat(Device $line, string $name, ?string $phone, array $messages, int $unread = 0, ?User $assignee = null, array $labels = [], array $notes = [], ?array $ticket = null, string $status = 'open', bool $group = false, ?string $subject = null): void
     {
@@ -118,7 +140,8 @@ class DemoSeeder extends Seeder
         $c->labels()->sync(array_map(fn (Label $l) => $l->id, $labels));
 
         if ($ticket) {
-            $t = new Ticket(['conversation_id' => $c->id, 'subject' => $ticket[0], 'status' => $ticket[1], 'priority' => $ticket[2], 'resolved_at' => $ticket[1] === 'resolved' ? now()->subMinutes(min(array_column($messages, 2))) : null]);
+            $t = new Ticket(['conversation_id' => $c->id, 'subject' => $ticket[0], 'status' => $ticket[1], 'priority' => $ticket[2], 'type' => $ticket[4], 'opened_by' => ($ticket[5] ?? null)?->id,
+                'resolved_at' => $ticket[1] === 'resolved' ? now()->subMinutes(min(array_column($messages, 2))) : null, 'resolved_by' => $ticket[1] === 'resolved' ? ($ticket[5] ?? null)?->id : null]);
             $t->forceFill(['created_at' => now()->subMinutes($ticket[3])])->save();
         }
 
@@ -134,7 +157,9 @@ class DemoSeeder extends Seeder
         $c->update(['last_message_at' => $newest->sent_at, 'last_message_preview' => $newest->preview(), 'last_message_from_me' => (bool) $newest->from_me]);
 
         foreach ($notes as [$author, $body, $ago]) {
-            $c->notes()->make(['user_id' => $author->id, 'body' => $body])->forceFill(['created_at' => now()->subMinutes($ago)])->save();
+            $note = $c->notes()->make(['user_id' => $author->id, 'body' => $body]);
+            $note->forceFill(['created_at' => now()->subMinutes($ago)])->save();
+            $note->mentioned()->attach(User::all()->filter(fn (User $u) => str_contains($body, '@'.$u->name))->modelKeys());
         }
     }
 }

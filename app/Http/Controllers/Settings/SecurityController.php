@@ -59,7 +59,7 @@ class SecurityController extends Controller
             'password' => $request->password,
         ]);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Kata laluan ditukar.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Password changed.')]);
 
         return back();
     }

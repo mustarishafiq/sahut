@@ -33,7 +33,7 @@ class ConnectedLineController extends Controller
         $device = new Device([...$line, 'webhook_secret' => Str::random(40), 'linked_at' => now()]);
         $this->connect($request, $device);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$device->name} connected."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name connected.', ['name' => $device->name])]);
         if ($device->isCloud()) {
             Inertia::flash('webhook', $device->id); // the page then shows what to paste at Meta
         }
@@ -45,7 +45,7 @@ class ConnectedLineController extends Controller
     {
         abort_if($device->isGateway(), 404);
         $this->connect($request, $device);
-        Inertia::flash('toast', ['type' => 'success', 'message' => "{$device->name} connected."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name connected.', ['name' => $device->name])]);
 
         return back();
     }
@@ -65,7 +65,7 @@ class ConnectedLineController extends Controller
                 'waba_id' => ['required', 'regex:/^\d{5,30}$/'],
                 'token' => [$keep('token'), 'string', 'max:2000'],
                 'app_secret' => [$keep('app_secret'), 'string', 'max:200'],
-            ], ['external_id.unique' => 'This number is already a line.', 'external_id.regex' => 'This is the long ID made of digits, not the phone number.', 'waba_id.regex' => 'This is the long ID made of digits.']);
+            ], ['external_id.unique' => __('This number is already a line.'), 'external_id.regex' => __('This is the long ID made of digits, not the phone number.'), 'waba_id.regex' => __('This is the long ID made of digits.')]);
         } else {
             $request->merge(['external_id' => strtolower(trim((string) $request->input('external_id')))]);
             $server = ['required', 'string', 'max:190', 'regex:/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i'];
@@ -82,11 +82,11 @@ class ConnectedLineController extends Controller
                     'imap_host' => $server, 'imap_port' => ['required', 'in:993,143'],
                     'smtp_host' => $server, 'smtp_port' => ['required', 'in:465,587,25,2525'],
                 ] : []),
-            ], ['external_id.unique' => 'This mailbox is already a line.']);
+            ], ['external_id.unique' => __('This mailbox is already a line.')]);
             // A saved password must not go to a server someone typed in later.
             if ($provider === 'imap' && blank($data['password'] ?? null)
                 && ([$saved['imap_host'] ?? null, $saved['smtp_host'] ?? null] !== [$data['imap_host'], $data['smtp_host']])) {
-                throw ValidationException::withMessages(['password' => 'Enter the password again, as the server changed.']);
+                throw ValidationException::withMessages(['password' => __('Enter the password again, as the server changed.')]);
             }
             $data['provider'] = $provider;
             $data['username'] = ($data['username'] ?? null) ?: $data['external_id'];

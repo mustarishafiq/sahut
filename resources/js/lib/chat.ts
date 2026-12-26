@@ -1,6 +1,7 @@
+import { dateLocale, t, tn } from '@/lib/i18n';
 import type { DeviceStatus } from '@/types/chat';
 
-const locale = 'en-MY';
+const locale = dateLocale;
 
 export function formatPhone(phone: string | null | undefined): string {
     if (!phone) {
@@ -38,7 +39,7 @@ export function listTime(iso: string | null): string {
     yesterday.setDate(now.getDate() - 1);
 
     if (sameDay(d, yesterday)) {
-        return 'Yesterday';
+        return t('Yesterday');
     }
 
     if (now.getTime() - d.getTime() < 6 * 864e5) {
@@ -48,28 +49,39 @@ export function listTime(iso: string | null): string {
     return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
-/** How long ago, in words: "3 min", "2 hr", "1 day". */
-export function duration(iso: string): string {
-    const minutes = Math.max(
-        0,
-        Math.round((Date.now() - new Date(iso).getTime()) / 60000),
-    );
+/** A length of time in words: "3 min", "2 hr 10 min", "4 days"; null is a dash. */
+export function minutesText(minutes: number | null, short = false): string {
+    if (minutes === null) {
+        return '–';
+    }
 
     if (minutes < 1) {
-        return 'under a minute';
+        return t('under a minute');
     }
 
     if (minutes < 60) {
-        return `${minutes} min`;
+        return t(':count min', { count: Math.round(minutes) });
     }
 
     if (minutes < 60 * 24) {
-        return `${Math.floor(minutes / 60)} hr`;
+        const hours = Math.floor(minutes / 60);
+        const rest = Math.round(minutes - hours * 60) % 60;
+
+        return rest > 0 && !short
+            ? t(':hours hr :minutes min', { hours, minutes: rest })
+            : t(':count hr', { count: hours });
     }
 
-    const days = Math.floor(minutes / 60 / 24);
+    return tn(Math.floor(minutes / 60 / 24), ':count day', ':count days');
+}
 
-    return `${days} ${days === 1 ? 'day' : 'days'}`;
+export function minutesSince(iso: string): number {
+    return Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
+}
+
+/** How long ago, in words: "3 min", "2 hr", "1 day". */
+export function duration(iso: string): string {
+    return minutesText(minutesSince(iso), true);
 }
 
 export type DayActivity = { day: Date; received: number; sent: number };
@@ -119,11 +131,11 @@ export function dayLabel(iso: string): string {
     yesterday.setDate(now.getDate() - 1);
 
     if (sameDay(d, now)) {
-        return 'Today';
+        return t('Today');
     }
 
     if (sameDay(d, yesterday)) {
-        return 'Yesterday';
+        return t('Yesterday');
     }
 
     return d.toLocaleDateString(locale, {
@@ -172,14 +184,14 @@ export function initials(name: string): string {
 }
 
 export const statusLabel: Record<DeviceStatus, string> = {
-    open: 'Connected',
-    connecting: 'Connecting…',
-    reconnecting: 'Reconnecting…',
-    qr: 'Waiting for scan',
-    stopped: 'Stopped',
-    not_linked: 'Not linked',
-    logged_out: 'Unlinked from phone',
-    error: 'Disconnected',
+    open: t('Connected'),
+    connecting: t('Connecting…'),
+    reconnecting: t('Reconnecting…'),
+    qr: t('Waiting for scan'),
+    stopped: t('Stopped'),
+    not_linked: t('Not linked'),
+    logged_out: t('Unlinked from phone'),
+    error: t('Disconnected'),
 };
 
 export type StatusTone = 'ok' | 'wait' | 'off';
@@ -226,7 +238,7 @@ export async function api<T>(
     if (!res.ok) {
         throw new Error(
             (data as { message?: string }).message ??
-                `Request failed (${res.status}).`,
+                t('Request failed (:status).', { status: res.status }),
         );
     }
 

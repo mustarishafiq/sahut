@@ -166,15 +166,14 @@ export type ActiveConversation = Omit<ConversationRow, 'ticket'> &
 
 export type RequesterProfile = {
     name: string | null;
-    department: string | null;
-    role: string | null;
-    location: string | null;
+    company: string | null;
+    address: string | null;
     note: string | null;
     updated_at: string | null;
     updated_by: string | null;
 };
 
-/** A requester as the panel beside a chat shows them, matched by phone number or email address. */
+/** A customer as the panel beside a chat shows them, matched by phone number or email address. */
 export type RequesterInfo = {
     phone: string | null;
     email: string | null;

@@ -14,20 +14,20 @@ test('requester details are kept by phone number and follow the person to every 
     $sales = line(['name' => 'Sales', 'color' => 'cobalt']);
     $a = Conversation::create(['device_id' => $helpdesk->id, 'chat_jid' => '60112223344@s.whatsapp.net', 'title' => 'Farah', 'phone' => '60112223344', 'status' => 'open']);
     $b = Conversation::create(['device_id' => $sales->id, 'chat_jid' => '60112223344@s.whatsapp.net', 'title' => 'Farah A.', 'phone' => '60112223344', 'status' => 'done', 'last_message_at' => now()]);
-    $b->tickets()->create(['subject' => 'Printer offline', 'priority' => 'normal', 'type' => 'printer']);
+    $b->tickets()->create(['subject' => 'Printer offline', 'priority' => 'normal', 'type' => 'delivery']);
 
     $this->actingAs($me)->put("/conversations/{$a->id}/requester", [
-        'name' => ' Farah Aziz ', 'department' => 'Finance', 'role' => '', 'location' => 'HQ', 'note' => 'Uses a Mac.',
+        'name' => ' Farah Aziz ', 'company' => 'Kedai Maju', 'address' => '', 'note' => 'Uses a Mac.',
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $saved = Requester::sole();
     expect($saved->phone)->toBe('60112223344')
         ->and($saved->name)->toBe('Farah Aziz')
-        ->and($saved->role)->toBeNull();
+        ->and($saved->address)->toBeNull();
 
     $this->actingAs($me)->get("/inbox/{$a->id}")
         ->assertInertia(fn (Assert $page) => $page
-            ->where('active.requester.profile.department', 'Finance')
+            ->where('active.requester.profile.company', 'Kedai Maju')
             ->where('active.requester.profile.updated_by', 'Aziz')
             ->where('active.requester.ticket_count', 1)
             ->where('active.requester.tickets.0.subject', 'Printer offline')
@@ -36,8 +36,8 @@ test('requester details are kept by phone number and follow the person to every 
             ->where('active.requester.chats.0.id', $b->id));
 
     // The same person on the other line sees the same details, and saving again updates them.
-    $this->actingAs($me)->put("/conversations/{$b->id}/requester", ['name' => 'Farah Aziz', 'department' => 'Finance', 'role' => 'Executive']);
-    expect(Requester::count())->toBe(1)->and(Requester::first()->role)->toBe('Executive');
+    $this->actingAs($me)->put("/conversations/{$b->id}/requester", ['name' => 'Farah Aziz', 'company' => 'Kedai Maju', 'address' => 'Shah Alam']);
+    expect(Requester::count())->toBe(1)->and(Requester::first()->company)->toBe('Kedai Maju');
 });
 
 test('group chats have no requester', function () {

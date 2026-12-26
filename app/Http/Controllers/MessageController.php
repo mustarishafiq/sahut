@@ -29,7 +29,7 @@ class MessageController extends Controller
         /** @var UploadedFile|null $file */
         $file = $request->file('file');
         if ($text === '' && ! $file) {
-            throw ValidationException::withMessages(['text' => 'Write a message or choose a file.']);
+            throw ValidationException::withMessages(['text' => __('Write a message or choose a file.')]);
         }
 
         try {

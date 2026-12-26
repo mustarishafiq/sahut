@@ -22,7 +22,7 @@ npm run build          # or: npm run dev
 
 Run the scheduler too (every minute it checks the lines for alerts and fetches new email): `php artisan schedule:work`. In production, add the usual cron entry for `php artisan schedule:run`.
 
-Herd serves it at http://sahut.test. Make the first account with `php artisan sahut:owner you@example.com`, sign in, open **Lines** (`/lines`), add a number and scan the QR code from the phone (WhatsApp › Settings › Linked devices › Link a device).
+Herd serves it at http://sahut.test. Make the first account with `php artisan sahut:owner you@example.com`, sign in, open **Settings › Lines** (`/settings/lines`), add a number and scan the QR code from the phone (WhatsApp › Settings › Linked devices › Link a device).
 
 Sample chats for looking at the interface: `php artisan db:seed --class=DemoSeeder` (their numbers are not linked, so replies to them fail).
 
@@ -31,7 +31,7 @@ Sample chats for looking at the interface: `php artisan db:seed --class=DemoSeed
 The number must be registered on Meta's WhatsApp Business Platform. A number in use in the WhatsApp app usually has to leave it first, so try with a test number.
 
 1. In the Meta app, note the phone number ID, the WhatsApp Business account ID and the app secret, and make a permanent token for a system user with `whatsapp_business_messaging` and `whatsapp_business_management`.
-2. In **Lines › Add line › Official WhatsApp**, fill them in. Sahut checks them with Meta before saving.
+2. In **Settings › Lines › Add line › Official WhatsApp**, fill them in. Sahut checks them with Meta before saving.
 3. Copy the callback URL and verify token it shows into the Meta app (WhatsApp › Configuration › Webhook) and subscribe to the fields `messages` and `standby`. `APP_URL` must be a public https address.
 
 If another system (a bot, another inbox) answers on the same number, Meta sends its replies to Sahut only through `standby`, and only once the business allows it in Meta Business Suite › Conversation Routing:
@@ -47,7 +47,7 @@ Staff can write freely for 24 hours after the customer's last message. After tha
 
 ## Email
 
-**Lines › Add line › Email**. New mail in the mailbox's inbox arrives as chats, one per thread; replies go out from the mailbox in the same thread, with the others kept in copy. Mail is never marked read, moved or deleted, and mail from before connecting is left out.
+**Settings › Lines › Add line › Email**. New mail in the mailbox's inbox arrives as chats, one per thread; replies go out from the mailbox in the same thread, with the others kept in copy. Mail is never marked read, moved or deleted, and mail from before connecting is left out.
 
 | Mailbox       | What it needs                                                                                                                                                               |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 | `TELEGRAM_BOT_TOKEN`           |                         | Bot for line alerts when no WhatsApp number is online                                    |
 | `ALERT_GRACE_MINUTES`          | `2`                     | How long a number must stay off before IT is told                                        |
 | `ALERT_TIMEZONE`               | `Asia/Kuala_Lumpur`     | Time zone of the times written in alerts                                                 |
-| `MCP_API_KEY`                  |                         | Optional fixed key for the AI gateway, besides the one made in Settings › AI access      |
+| `MCP_API_KEY`                  |                         | Optional fixed key for the AI gateway, besides the one made in Settings › Connections    |
 | `MCP_API_KEYS`                 |                         | More accepted keys, comma-separated, for rotation                                        |
 | `MCP_RATE_LIMIT`               | `60`                    | API requests per minute per key or token                                                 |
 | `CHAT_SEND_TO_NUMBER_PER_HOUR` | `30`                    | Messages each line may send to a phone number through the API per hour (no bulk sending) |
@@ -78,37 +78,41 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 
 ## How it fits together
 
-- **Lines** (`DeviceController`, `/lines`): each QR-linked number is a gateway session `cc-<id>` with its own webhook secret. Adding or reconnecting a number registers the webhook and starts the session; the pairing dialog asks for the status every two seconds until the phone scans.
+- **Lines** (`DeviceController`, `/settings/lines`): each QR-linked number is a gateway session `cc-<id>` with its own webhook secret. Adding or reconnecting a number registers the webhook and starts the session; the pairing dialog asks for the status every two seconds until the phone scans.
 - **Incoming** (`GatewayWebhookController`): checks the `X-Sahut-Signature` HMAC (or `X-Nexus-Signature`, which older gateways send), files the message under its number and chat, stores media in `storage/app/private/media`, and ignores repeats.
 - **Incoming, official WhatsApp** (`CloudWebhookController`, `WhatsAppCloud`): checks `X-Hub-Signature-256` with the line's app secret; also takes delivered, read and failed news.
 - **Incoming, email** (`App\Services\Email\EmailFetcher`, `php artisan email:fetch` every minute): IMAP or Microsoft Graph, threaded by `Message-ID`, `In-Reply-To` and `References`.
 - **Inbox** (`InboxController`): conversations by number, filter by Open / Mine / Done / All and by number; the page refreshes every 4 seconds. Opening a chat clears its unread count and marks it read on the phone.
-- **Line alerts** (`LineMonitor`, `php artisan lines:check` every minute): a linked number that stays off past the grace period is reported once to the IT WhatsApp number or group, sent through any number still online; when none is online, or the gateway itself is down, to Telegram. Coming back is reported too. IT's number and the Telegram chat are set in **Settings › Alerts** (`/settings/alerts`), with a test button and the latest alerts; the Lines page shows how many lines are up and where alerts go.
+- **Line alerts** (`LineMonitor`, `php artisan lines:check` every minute): a linked number that stays off past the grace period is reported once to a WhatsApp number or group, sent through any number still online; when none is online, or the gateway itself is down, to Telegram. Coming back is reported too. That number and the Telegram chat are set in **Settings › System** (`/settings/system`), with a test button and the latest alerts; the Lines page shows how many lines are up and where alerts go.
 - **Replies** (`ReplySender`, used by `MessageController` and the API): text or one file (up to 16 MB) through the gateway, Meta or the mailbox. A failed send is shown in the reply box and not saved. Each reply records where it was written (`via`: app, api or ai).
 
 ## People and roles
 
 There is no public sign-up. The first owner is made on the server with `php artisan sahut:owner you@example.com`; everyone else joins through an invite link from **Settings › Team**, which works once and for 7 days.
 
-| Role  | Can do                                                                                    |
-| ----- | ----------------------------------------------------------------------------------------- |
-| Owner | Everything, and change anyone's role. There is always at least one.                       |
-| Admin | Lines, labels, auto-tickets, alerts, AI access and System check; invite and remove agents |
-| Agent | Read and reply to chats, tickets, reports, and their own account                          |
+| Role  | Can do                                                                              |
+| ----- | ----------------------------------------------------------------------------------- |
+| Owner | Everything, and change anyone's role. There is always at least one.                 |
+| Admin | Lines, labels, auto-tickets, alerts and the AI connection; invite and remove agents |
+| Agent | Read and reply to chats, tickets, reports, and their own account                    |
 
 When an existing database is upgraded, the oldest account becomes the owner and the others become agents.
 
 ## Settings
 
-Grouped by who a setting affects. **My account** (only you): Profile, Security, Appearance, API tokens (`/settings/tokens`, your personal API tokens). **System** (owners and admins): Alerts (`/settings/alerts`), the AI gateway (`/settings/ai-access`: the MCP key and the "AI can reply" switch).
+One page (`/settings`) lists everything with how it stands now. Account (details, language, appearance, password) and personal API tokens are your own; Lines, Team, Labels and tickets, the AI gateway and System are for owners and admins.
 
-Old Malay addresses (`/talian`, `/settings/amaran`, `/settings/token`) redirect to the new ones.
+Older addresses (`/lines`, `/settings/alerts`, `/settings/tokens`, …) redirect to the new ones.
+
+## Languages
+
+Bahasa Melayu and English, picked per person in Settings or on the sign-in page; before that the browser decides. English text is the key and `lang/ms.json` holds the Malay, for both the server (`__()`) and the pages (`t()` in `resources/js/lib/i18n.ts`). Messages to customers are never translated.
 
 ## API and AI access (MCP)
 
 Sahut has a versioned REST API at `/api/mcp/v1` that an AI gateway or automation tool can discover through its catalog. This app calls no AI itself.
 
-1. In **Settings › AI access**, generate the MCP key (shown once; only its hash is kept).
+1. In **Settings › Connections**, generate the MCP key (shown once; only its hash is kept).
 2. In your AI gateway, enter Base URL = `APP_URL`, the key as API Key, and Catalog URL = `APP_URL/api/mcp/v1/catalog`.
 3. Check: `curl -s -H "X-API-Key: <key>" http://sahut.test/api/mcp/v1/catalog`
 
@@ -128,7 +132,7 @@ Sahut has a versioned REST API at `/api/mcp/v1` that an AI gateway or automation
 | `POST /api/mcp/v1/conversations/{id}/messages` | Send a text reply (`text`)                                                                                                    |
 | `POST /api/mcp/v1/lines/{id}/messages`         | Send one text to a phone number from a line (`to`, `text`), in its existing chat or a new one; limited per line per hour      |
 
-- **Who is calling.** `X-API-Key` is the AI gateway: it reads everything, can mark done and assign, and may reply only when **AI can reply** is on (off by default); its replies show as "AI assistant". `Authorization: Bearer <token>` is a staff member's personal token (made in **Settings › API tokens**): it acts as that person and replies in their name.
+- **Who is calling.** `X-API-Key` is the AI gateway: it reads everything, can mark done and assign, and may reply only when **AI can reply** is on (off by default); its replies show as "AI assistant". `Authorization: Bearer <token>` is a staff member's personal token (made in **Settings › Connections**): it acts as that person and replies in their name.
 - **Answers** use `{success, message, data, meta}`, errors `{success: false, message, errors}`, lists carry `current_page`, `last_page`, `per_page`, `total`. Rows name the staff member (`handled_by`) rather than carrying user-id fields, which the AI gateway drops. E-mail addresses are never returned.
 - Every call is logged to `storage/logs/api-*.log` (request id, client, status, time; never the body), and limited per key or token (`MCP_RATE_LIMIT`). `GET /api/health` is the public up-check.
 - **Automation tools** such as n8n can use the REST API with a staff token, or poll `/messages` for new messages.

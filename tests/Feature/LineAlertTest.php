@@ -45,7 +45,7 @@ beforeEach(function () {
     Setting::put(LineMonitor::TELEGRAM_CHAT, '-100123');
 });
 
-test('a number off past the grace period is reported to IT through a number still online', function () {
+test('a number off past the grace period is reported through a number still online', function () {
     $sales = linked('Jualan', '60111111111');
     $care = linked('Khidmat', '60122222222');
     gatewayWith(["cc-{$sales->id}" => 'logged_out']);
@@ -124,12 +124,12 @@ test('alert settings live in Settings › Alerts, and Lines shows only where ale
     $user = User::factory()->create();
     Setting::put(LineMonitor::IT_WHATSAPP, '60123456789');
 
-    $this->actingAs($user)->get('/settings/alerts')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('settings/alerts')->where('alerts.it_whatsapp', '60123456789'));
+    $this->actingAs($user)->get('/settings/system')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('settings/system')->where('alerts.it_whatsapp', '60123456789'));
 
     Http::fake(['*' => Http::response(['status' => 'open'])]);
-    $this->actingAs($user)->get('/lines')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('devices/index')
+    $this->actingAs($user)->get('/settings/lines')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('settings/lines')
             ->where('alerts.it_whatsapp', '60123456789')
             ->missing('alerts.recent'));
 
@@ -151,8 +151,8 @@ test('Lines shows each line\'s messages per hour over the last two weeks, and it
     $at('2026-11-01 08:00:00', false); // older than two weeks
 
     Http::fake(['*' => Http::response(['status' => 'open'])]);
-    $this->actingAs(User::factory()->create())->get('/lines')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('devices/index')
+    $this->actingAs(User::factory()->create())->get('/settings/lines')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('settings/lines')
             ->where('devices.0.activity', [['2026-12-08 22', 1, 0], ['2026-12-09 09', 2, 1]])
             ->where('devices.0.last_message_at', '2026-12-09T09:50:00+00:00'));
 });
@@ -170,7 +170,7 @@ test('the Telegram bot token can be set in Settings › Alerts, is kept encrypte
         ->and(Telegram::token())->toBe($token);
 
     // The page is told only that a token is saved, never the token.
-    $this->actingAs($user)->get('/settings/alerts')
+    $this->actingAs($user)->get('/settings/system')
         ->assertInertia(fn (Assert $page) => $page->where('alerts.telegram_token', 'settings'))
         ->assertDontSee($token);
 

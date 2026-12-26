@@ -10,6 +10,9 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            locale: import('@/lib/i18n').Locale;
+            /** Each language's key and its own name. */
+            locales: Record<string, string>;
             auth: Auth;
             sidebarOpen: boolean;
             unreadTotal: number;

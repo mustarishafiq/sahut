@@ -131,7 +131,7 @@ test('an official line is saved only when Meta accepts it, and its secrets stay 
     $this->post('/lines/connected', $form)->assertSessionHasNoErrors();
     expect(Device::sole()->phone)->toBe('60311112222');
     expect(DB::table('devices')->value('config'))->not->toContain('SECRET');
-    foreach (['/lines', '/inbox', '/tickets'] as $page) {
+    foreach (['/settings/lines', '/inbox', '/tickets', '/customers', '/'] as $page) {
         $this->get($page)->assertOk()->assertDontSee('SECRET-TOKEN')->assertDontSee('SECRET-APP');
     }
 });

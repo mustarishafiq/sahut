@@ -19,12 +19,6 @@ parameters:
 			path: app/Http/Controllers/AlertController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/CloudWebhookController.php
-
-		-
 			message: '#^Cannot assign offset string to array\|string\.$#'
 			identifier: offsetAssign.dimType
 			count: 1
@@ -193,12 +187,6 @@ parameters:
 			path: app/Http/Controllers/ConnectedLineController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:resolve\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/ConversationController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Device\:\:\$messages_max_sent_at\.$#'
 			identifier: property.notFound
 			count: 1
@@ -253,49 +241,7 @@ parameters:
 			path: app/Http/Controllers/GatewayWebhookController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$session_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$wa_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$wa_key\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toItem\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:toBubble\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\Note\)\: array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/InboxController.php
-
-		-
-			message: '#^Parameter \#1 \$device of method App\\Services\\WhatsAppCloud\:\:markRead\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			message: '#^Parameter \#2 \$key of method App\\Services\\WhatsAppGateway\:\:markRead\(\) expects array, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/InboxController.php
@@ -325,104 +271,8 @@ parameters:
 			path: app/Http/Controllers/Mcp/V1/OverviewController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isEmail\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Parameter \$quote of method App\\Services\\ReplySender\:\:send\(\) expects App\\Models\\Message\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/MessageController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$body\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/NoteController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:mentioned\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/NoteController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/TemplateController.php
-
-		-
-			message: '#^Parameter \#1 \$device of method App\\Services\\WhatsAppCloud\:\:templates\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Http/Controllers/TemplateController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assignee\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$device_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notes\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:openTicket\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:replyInfo\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toRow\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\TicketController\:\:detail\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Http/Controllers/TicketController.php
-
-		-
-			message: '#^Parameter \#1 \$conversation of static method App\\Models\\Requester\:\:infoFor\(\) expects App\\Models\\Conversation, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: app/Http/Controllers/TicketController.php
 
@@ -511,24 +361,6 @@ parameters:
 			path: app/Http/Resources/Mcp/V1/AlertResource.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$channel\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Mcp/V1/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Mcp/V1/ConversationResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Resources/Mcp/V1/ConversationResource.php
-
-		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -601,86 +433,14 @@ parameters:
 			path: app/Mcp/Documentation/McpV1Endpoints.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isEmail\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toChip\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:toChip\(\)\.$#'
-			identifier: method.notFound
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: app/Models/Conversation.php
 
 		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Method App\\Models\\Conversation\:\:assignee\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Method App\\Models\\Conversation\:\:device\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Method App\\Models\\Conversation\:\:labels\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Method App\\Models\\Conversation\:\:messages\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Method App\\Models\\Conversation\:\:notes\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
-			message: '#^Method App\\Models\\Conversation\:\:openTicket\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
 			count: 1
 			path: app/Models/Conversation.php
 
@@ -691,22 +451,10 @@ parameters:
 			path: app/Models/Conversation.php
 
 		-
-			message: '#^Method App\\Models\\Conversation\:\:tickets\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Conversation.php
-
-		-
 			message: '#^Method App\\Models\\Conversation\:\:toRow\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Models/Conversation.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Device.php
 
 		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
@@ -715,25 +463,7 @@ parameters:
 			path: app/Models/Device.php
 
 		-
-			message: '#^Method App\\Models\\Device\:\:conversations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Device.php
-
-		-
-			message: '#^Method App\\Models\\Device\:\:messages\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough does not specify its types\: TRelatedModel, TIntermediateModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Device.php
-
-		-
 			message: '#^Method App\\Models\\Device\:\:scopeLinked\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Device.php
-
-		-
-			message: '#^Method App\\Models\\Device\:\:ticketRule\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/Device.php
@@ -775,32 +505,14 @@ parameters:
 			path: app/Models/LineAlert.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Message.php
-
-		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
 			path: app/Models/Message.php
 
 		-
-			message: '#^Method App\\Models\\Message\:\:conversation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Message.php
-
-		-
 			message: '#^Method App\\Models\\Message\:\:toBubble\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Message.php
-
-		-
-			message: '#^Method App\\Models\\Message\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
 			count: 1
 			path: app/Models/Message.php
 
@@ -859,38 +571,8 @@ parameters:
 			path: app/Models/Message.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Note.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Note.php
-
-		-
-			message: '#^Method App\\Models\\Note\:\:conversation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Note.php
-
-		-
-			message: '#^Method App\\Models\\Note\:\:mentioned\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Note.php
-
-		-
 			message: '#^Method App\\Models\\Note\:\:toItem\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Note.php
-
-		-
-			message: '#^Method App\\Models\\Note\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
 			count: 1
 			path: app/Models/Note.php
 
@@ -943,39 +625,9 @@ parameters:
 			path: app/Models/Setting.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Ticket.php
-
-		-
 			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 2
-			path: app/Models/Ticket.php
-
-		-
-			message: '#^Method App\\Models\\Ticket\:\:conversation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Ticket.php
-
-		-
-			message: '#^Method App\\Models\\Ticket\:\:opener\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Ticket.php
-
-		-
-			message: '#^Method App\\Models\\Ticket\:\:resolver\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Ticket.php
-
-		-
-			message: '#^Method App\\Models\\Ticket\:\:rule\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
 			path: app/Models/Ticket.php
 
 		-
@@ -1027,18 +679,6 @@ parameters:
 			path: app/Models/TicketRule.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/AutoTicketService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/AutoTicketService.php
-
-		-
 			message: '#^Argument of an invalid type array\|string supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 2
@@ -1057,12 +697,6 @@ parameters:
 			path: app/Services/AutoTicketService.php
 
 		-
-			message: '#^Method App\\Services\\AutoTicketService\:\:evaluate\(\) should return App\\Models\\Ticket\|null but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/AutoTicketService.php
-
-		-
 			message: '#^Method App\\Services\\AutoTicketService\:\:isMentioned\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -1075,32 +709,14 @@ parameters:
 			path: app/Services/AutoTicketService.php
 
 		-
-			message: '#^Parameter \#1 \$rule of method App\\Services\\AutoTicketService\:\:match\(\) expects App\\Models\\TicketRule, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/AutoTicketService.php
-
-		-
 			message: '#^Parameter \#2 \$keywords of method App\\Services\\AutoTicketService\:\:findKeyword\(\) expects list\<string\>, array\{\}\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/AutoTicketService.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Email/EmailFetcher.php
-
-		-
 			message: '#^Offset ''provider'' on string\|null on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Email/EmailFetcher.php
-
-		-
-			message: '#^Parameter \#2 \$conversation of method App\\Services\\InboundRecorder\:\:record\(\) expects App\\Models\\Conversation, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Services/Email/EmailFetcher.php
 
@@ -1141,32 +757,8 @@ parameters:
 			path: app/Services/Email/EmailParser.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Services/Email/EmailSender.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/Email/EmailSender.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Email/EmailSender.php
-
-		-
 			message: '#^Cannot call method copy\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: app/Services/Email/EmailSender.php
-
-		-
-			message: '#^Method App\\Services\\Email\\EmailSender\:\:lastIncoming\(\) should return App\\Models\\Message\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Services/Email/EmailSender.php
 
@@ -1189,7 +781,25 @@ parameters:
 			path: app/Services/Email/EmailSender.php
 
 		-
+			message: '#^Offset ''id'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 3
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Offset ''references'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
 			message: '#^Offset ''reply_to'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Offset ''sender_name'' on string\|null on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Email/EmailSender.php
@@ -1201,21 +811,9 @@ parameters:
 			path: app/Services/Email/EmailSender.php
 
 		-
-			message: '#^Parameter \#1 \$device of method App\\Services\\Email\\EmailMailbox\:\:send\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Email/EmailSender.php
-
-		-
-			message: '#^Parameter \#1 \$device of static method App\\Services\\Email\\EmailFetcher\:\:mailbox\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Email/EmailSender.php
-
-		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
-			count: 1
+			count: 2
 			path: app/Services/Email/EmailSender.php
 
 		-
@@ -1351,32 +949,8 @@ parameters:
 			path: app/Services/Email/ImapMailbox.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$from_me\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/InboundRecorder.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/InboundRecorder.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/InboundRecorder.php
-
-		-
-			message: '#^Method App\\Services\\InboundRecorder\:\:record\(\) should return App\\Models\\Message but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/InboundRecorder.php
-
-		-
-			message: '#^Parameter \#3 \$message of method App\\Services\\AutoTicketService\:\:evaluate\(\) expects App\\Models\\Message, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
+			message: '#^Cannot call method gte\(\) on string\.$#'
+			identifier: method.nonObject
 			count: 1
 			path: app/Services/InboundRecorder.php
 
@@ -1447,50 +1021,8 @@ parameters:
 			path: app/Services/Mcp/ChatService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ReplySender.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/ReplySender.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$session_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/ReplySender.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Services/ReplySender.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isEmail\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Services/ReplySender.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/ReplySender.php
-
-		-
 			message: '#^Method App\\Services\\ReplySender\:\:save\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Services/ReplySender.php
-
-		-
-			message: '#^Method App\\Services\\ReplySender\:\:save\(\) should return App\\Models\\Message but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Services/ReplySender.php
 
@@ -1645,7 +1177,7 @@ parameters:
 			path: app/Services/SystemCheck.php
 
 		-
-			message: '#^Method App\\Services\\SystemCheck\:\:run\(\) should return list\<array\{title\: string, items\: list\<array\{label\: string, status\: string, detail\: string, fix\: string\|null\}\>\}\> but returns array\{array\{title\: ''PHP on this server'', items\: array\}, array\{title\: ''Files and folders'', items\: array\}, array\{title\: ''App settings'', items\: array\}, array\{title\: ''WhatsApp and email'', items\: non\-empty\-array\}, array\{title\: ''Alerts and AI access'', items\: array\}\}\.$#'
+			message: '#^Method App\\Services\\SystemCheck\:\:run\(\) should return list\<array\{title\: string, items\: list\<array\{label\: string, status\: string, detail\: string, fix\: string\|null\}\>\}\> but returns array\{array\{title\: \(array\|string\), items\: array\}, array\{title\: \(array\|string\), items\: array\}, array\{title\: \(array\|string\), items\: array\}, array\{title\: \(array\|string\), items\: non\-empty\-array\}, array\{title\: \(array\|string\), items\: array\}\}\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Services/SystemCheck.php
@@ -1661,12 +1193,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Services/SystemCheck.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/WhatsAppCloud.php
 
 		-
 			message: '#^Method App\\Services\\WhatsAppCloud\:\:call\(\) return type has no value type specified in iterable type array\.$#'
@@ -1725,12 +1251,6 @@ parameters:
 		-
 			message: '#^Offset ''waba_id'' does not exist on string\.$#'
 			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Services/WhatsAppCloud.php
-
-		-
-			message: '#^Parameter \#1 \$device of method App\\Services\\WhatsAppCloud\:\:call\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
 			count: 2
 			path: app/Services/WhatsAppCloud.php
 
@@ -1847,24 +1367,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: config/sanctum.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$from_me\.$#'
-			identifier: property.notFound
-			count: 1
-			path: database/seeders/DemoSeeder.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: database/seeders/DemoSeeder.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: database/seeders/DemoSeeder.php
 
 		-
 			message: '#^Parameter \#1 \$string of method Illuminate\\Console\\Command\:\:info\(\) expects string, string\|false given\.$#'
