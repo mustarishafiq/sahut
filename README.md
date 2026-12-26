@@ -67,7 +67,7 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 | `TELEGRAM_BOT_TOKEN`           |                         | Bot for line alerts when no WhatsApp number is online                                    |
 | `ALERT_GRACE_MINUTES`          | `2`                     | How long a number must stay off before IT is told                                        |
 | `ALERT_TIMEZONE`               | `Asia/Kuala_Lumpur`     | Time zone of the times written in alerts                                                 |
-| `MCP_API_KEY`                  |                         | Optional fixed key for the AI gateway, besides the one made in Settings › AI access       |
+| `MCP_API_KEY`                  |                         | Optional fixed key for the AI gateway, besides the one made in Settings › AI access      |
 | `MCP_API_KEYS`                 |                         | More accepted keys, comma-separated, for rotation                                        |
 | `MCP_RATE_LIMIT`               | `60`                    | API requests per minute per key or token                                                 |
 | `CHAT_SEND_TO_NUMBER_PER_HOUR` | `30`                    | Messages each line may send to a phone number through the API per hour (no bulk sending) |
@@ -90,11 +90,11 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 
 There is no public sign-up. The first owner is made on the server with `php artisan sahut:owner you@example.com`; everyone else joins through an invite link from **Settings › Team**, which works once and for 7 days.
 
-| Role  | Can do                                                                                           |
-| ----- | ------------------------------------------------------------------------------------------------ |
-| Owner | Everything, and change anyone's role. There is always at least one.                              |
-| Admin | Lines, labels, auto-tickets, alerts, AI access and System check; invite and remove agents        |
-| Agent | Read and reply to chats, tickets, reports, and their own account                                 |
+| Role  | Can do                                                                                    |
+| ----- | ----------------------------------------------------------------------------------------- |
+| Owner | Everything, and change anyone's role. There is always at least one.                       |
+| Admin | Lines, labels, auto-tickets, alerts, AI access and System check; invite and remove agents |
+| Agent | Read and reply to chats, tickets, reports, and their own account                          |
 
 When an existing database is upgraded, the oldest account becomes the owner and the others become agents.
 
