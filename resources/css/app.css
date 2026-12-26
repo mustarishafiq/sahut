@@ -1,0 +1,360 @@
+@import 'tailwindcss';
+
+@import 'tw-animate-css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Sahut design system ("Sentral").
+ *
+ * The idea: a switchboard. Many WhatsApp numbers come into one room, so every number ("talian")
+ * owns a colour, and everything that came through it carries that colour as a thin tab:
+ * conversation rows, the thread header, the reply box. Everything else stays quiet ink on cool paper.
+ *
+ * Surfaces in three depths:
+ *   paper  (--background)  the room itself
+ *   sheet  (--card)        panes you work in: list, thread, cards
+ *   glass  (.glass*)       anything that floats over the work: menus, popovers, selects,
+ *                          tooltips, dialogs, toasts. Translucent, blurred, with a lit top edge,
+ *                          so you keep seeing the conversation under it.
+ */
+
+@theme {
+    --font-sans:
+        'Onest', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+
+    --text-2xs: 0.6875rem;
+    --text-2xs--line-height: 1rem;
+
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-lamp: var(--lamp);
+    --color-ok: var(--ok);
+    --color-bubble-out: var(--bubble-out);
+    --color-bubble-in: var(--bubble-in);
+
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+
+    --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root {
+    --background: #edf0f3;
+    --foreground: #16202c;
+    --card: #ffffff;
+    --card-foreground: #16202c;
+    --popover: #ffffff;
+    --popover-foreground: #16202c;
+    --primary: #2b48c6;
+    --primary-foreground: #ffffff;
+    --secondary: #e5e9ef;
+    --secondary-foreground: #16202c;
+    --muted: #e9edf2;
+    --muted-foreground: #5a6576;
+    --accent: #eaeef5;
+    --accent-foreground: #16202c;
+    --destructive: #c8352b;
+    --destructive-foreground: #c8352b;
+    --border: #d9dee5;
+    --input: #cdd3dc;
+    --ring: #2b48c6;
+    --lamp: #e39a0b;
+    --ok: #1f9d55;
+    --bubble-in: #ffffff;
+    --bubble-out: #e3e9fb;
+    --radius: 0.75rem;
+
+    /* Number colours. --line is set per element from data-line. */
+    --line-cobalt: #3557d6;
+    --line-teal: #0e8f84;
+    --line-plum: #8e3aae;
+    --line-ember: #d3541b;
+    --line-moss: #4f8a1e;
+    --line-rose: #c8336a;
+    --line-lagoon: #0c8baa;
+    --line-saffron: #c98a00;
+
+    /* Glass */
+    --glass-tint: rgb(255 255 255 / 0.68);
+    --glass-tint-strong: rgb(255 255 255 / 0.82);
+    --glass-edge: rgb(22 32 44 / 0.1);
+    --glass-highlight: rgb(255 255 255 / 0.75);
+    --glass-shadow:
+        0 1px 2px rgb(16 24 36 / 0.06), 0 8px 16px -6px rgb(16 24 36 / 0.12),
+        0 24px 48px -16px rgb(16 24 36 / 0.22);
+    --tip-tint: rgb(22 32 44 / 0.8);
+    --tip-text: #f3f6f9;
+    --scrim: rgb(16 24 36 / 0.22);
+
+    --chart-1: var(--line-cobalt);
+    --chart-2: var(--line-teal);
+    --chart-3: var(--line-saffron);
+    --chart-4: var(--line-plum);
+    --chart-5: var(--line-ember);
+
+    --sidebar: #f6f8fa;
+    --sidebar-foreground: #16202c;
+    --sidebar-primary: #2b48c6;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e5e9ef;
+    --sidebar-accent-foreground: #16202c;
+    --sidebar-border: #d9dee5;
+    --sidebar-ring: #2b48c6;
+}
+
+.dark {
+    --background: #121821;
+    --foreground: #e5eaf0;
+    --card: #19202a;
+    --card-foreground: #e5eaf0;
+    --popover: #1e2631;
+    --popover-foreground: #e5eaf0;
+    --primary: #7891ff;
+    --primary-foreground: #0f1630;
+    --secondary: #232c38;
+    --secondary-foreground: #e5eaf0;
+    --muted: #212934;
+    --muted-foreground: #8f9aaa;
+    --accent: #252f3c;
+    --accent-foreground: #e5eaf0;
+    --destructive: #f0645a;
+    --destructive-foreground: #f0645a;
+    --border: #29323f;
+    --input: #343e4c;
+    --ring: #7891ff;
+    --lamp: #f2b33d;
+    --ok: #44c07a;
+    --bubble-in: #212a36;
+    --bubble-out: #263559;
+
+    --line-cobalt: #7088f0;
+    --line-teal: #3cbcae;
+    --line-plum: #c07ad9;
+    --line-ember: #f08a57;
+    --line-moss: #8cc152;
+    --line-rose: #ec6f9a;
+    --line-lagoon: #4cc0da;
+    --line-saffron: #e8b43a;
+
+    --glass-tint: rgb(32 40 52 / 0.62);
+    --glass-tint-strong: rgb(32 40 52 / 0.8);
+    --glass-edge: rgb(255 255 255 / 0.08);
+    --glass-highlight: rgb(255 255 255 / 0.08);
+    --glass-shadow:
+        0 1px 2px rgb(0 0 0 / 0.3), 0 10px 20px -8px rgb(0 0 0 / 0.45),
+        0 28px 56px -18px rgb(0 0 0 / 0.6);
+    --tip-tint: rgb(229 234 240 / 0.86);
+    --tip-text: #16202c;
+    --scrim: rgb(5 8 12 / 0.45);
+
+    --sidebar: #161d26;
+    --sidebar-foreground: #e5eaf0;
+    --sidebar-primary: #7891ff;
+    --sidebar-primary-foreground: #0f1630;
+    --sidebar-accent: #232c38;
+    --sidebar-accent-foreground: #e5eaf0;
+    --sidebar-border: #29323f;
+    --sidebar-ring: #7891ff;
+}
+
+/*
+ * A person's colour, from style="--who: <hue>" (hue() in lib/chat.ts): avatars and sender names,
+ * so people in a group chat are told apart. Softer than number colours, which keep their meaning.
+ */
+[data-who] {
+    --who-ink: oklch(0.5 0.13 var(--who));
+    --who-soft: oklch(0.5 0.13 var(--who) / 0.13);
+}
+.dark [data-who] {
+    --who-ink: oklch(0.8 0.1 var(--who));
+    --who-soft: oklch(0.8 0.1 var(--who) / 0.14);
+}
+
+/* A number's colour, from data-line="cobalt" etc. Use var(--line) and var(--line-soft). */
+[data-line] {
+    --line: var(--line-cobalt);
+    --line-soft: color-mix(in oklab, var(--line) 14%, transparent);
+}
+[data-line='teal'] {
+    --line: var(--line-teal);
+}
+[data-line='plum'] {
+    --line: var(--line-plum);
+}
+[data-line='ember'] {
+    --line: var(--line-ember);
+}
+[data-line='moss'] {
+    --line: var(--line-moss);
+}
+[data-line='rose'] {
+    --line: var(--line-rose);
+}
+[data-line='lagoon'] {
+    --line: var(--line-lagoon);
+}
+[data-line='saffron'] {
+    --line: var(--line-saffron);
+}
+
+/*
+ * Glass. Menus, popovers, selects and dialogs use glass; tooltips use glass-tip;
+ * the dim layer behind a dialog uses glass-scrim; bars over scrolling content use glass-bar.
+ */
+@utility glass {
+    background-color: var(--glass-tint);
+    color: var(--popover-foreground);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    backdrop-filter: blur(22px) saturate(1.8);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+        inset 0 1px 0 0 var(--glass-highlight),
+        var(--glass-shadow);
+}
+
+@utility glass-strong {
+    background-color: var(--glass-tint-strong);
+    color: var(--popover-foreground);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    backdrop-filter: blur(28px) saturate(1.8);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+        inset 0 1px 0 0 var(--glass-highlight),
+        var(--glass-shadow);
+}
+
+@utility glass-tip {
+    background-color: var(--tip-tint);
+    color: var(--tip-text);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.08),
+        0 6px 16px -6px rgb(16 24 36 / 0.35);
+}
+
+@utility glass-scrim {
+    background-color: var(--scrim);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+@utility glass-bar {
+    background-color: color-mix(in oklab, var(--card) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/* Without backdrop blur, translucent panels are hard to read: fall back to solid. */
+@supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+    .glass,
+    .glass-strong {
+        background-color: var(--popover);
+    }
+    .glass-tip {
+        background-color: var(--foreground);
+        color: var(--background);
+    }
+    .glass-bar {
+        background-color: var(--card);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .glass-strong {
+        background-color: var(--popover);
+    }
+    .glass-bar {
+        background-color: var(--card);
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+        /* No scrollbars anywhere; wheel, touch and keyboard still scroll. */
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+    }
+
+    html {
+        font-feature-settings: 'cv11';
+    }
+
+    body {
+        @apply bg-background text-foreground;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+    }
+}
+
+@layer components {
+    /* Behind messages: a subtle WhatsApp-style doodle wallpaper, so the glass bars over it read as glass. */
+    .thread-wall {
+        background-color: var(--background);
+        background-image: url('/images/chat-doodle-light.svg');
+        background-repeat: repeat;
+        background-size: 320px 320px;
+    }
+
+    .dark .thread-wall {
+        background-image: url('/images/chat-doodle-dark.svg');
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+    }
+}
