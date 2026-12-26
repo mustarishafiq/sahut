@@ -28,7 +28,6 @@ import {
     Tag,
     Trash2,
     TriangleAlert,
-    UserRound,
     Users,
     X,
 } from 'lucide-react';
@@ -42,6 +41,7 @@ import {
 } from '@/components/chat/channel';
 import { asEmails, EmailCard, Linkified } from '@/components/chat/email';
 import type { EmailItem } from '@/components/chat/email';
+import { AssignButton } from '@/components/chat/assign';
 import { LabelChip } from '@/components/chat/labels';
 import { Lightbox, openPicture } from '@/components/chat/lightbox';
 import {
@@ -64,6 +64,7 @@ import {
 import { RequesterDetails } from '@/components/chat/requester';
 import { OpenTicket, TicketBar, TicketMark } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
+import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import {
@@ -78,7 +79,6 @@ import {
     DropdownMenuLabel,
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
-    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -95,6 +95,7 @@ import {
     initials,
     listTime,
 } from '@/lib/chat';
+import { useStayAtBottom } from '@/hooks/use-stay-at-bottom';
 import { cn } from '@/lib/utils';
 import type {
     ActiveConversation,
@@ -131,6 +132,7 @@ const LIVE = [
     'unreadTotal',
     'devices',
     'linesDown',
+    'menuLines',
     'labels',
 ];
 
@@ -197,10 +199,10 @@ export default function Inbox(props: Props) {
     return (
         <>
             <Head title={active ? active.name : 'Inbox'} />
-            <div className="flex h-full min-h-0 flex-1">
+            <div className="pane flex min-h-0 flex-1">
                 <aside
                     className={cn(
-                        'flex w-full min-w-0 flex-col border-r bg-card md:w-[21rem] md:shrink-0 lg:w-[23rem]',
+                        'flex w-full min-w-0 flex-col md:w-[19rem] md:shrink-0 md:border-r lg:w-[21.5rem]',
                         active && 'hidden md:flex',
                     )}
                 >
@@ -306,9 +308,9 @@ function ListHeader({
     const label = labels.find((l) => l.id === filters.label);
 
     return (
-        <div className="border-b px-4 pt-5">
+        <div className="px-4 pt-4 pb-2.5">
             <div className="flex items-center justify-between gap-2">
-                <h1 className="text-lg font-semibold tracking-tight">Inbox</h1>
+                <h1 className="text-xl font-semibold tracking-tight">Inbox</h1>
                 <div className="-mr-2 flex min-w-0 items-center">
                     {labels.length > 0 && (
                         <DropdownMenu>
@@ -420,51 +422,18 @@ function ListHeader({
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder="Search name, number or email"
-                    className="h-9 w-full rounded-lg bg-muted pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                    className="h-10 w-full rounded-[0.625rem] border border-input bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none"
                 />
             </label>
 
-            <div role="tablist" aria-label="View" className="-mx-2 mt-2 flex">
-                {views.map((v) => {
-                    const on = filters.view === v.key;
-
-                    return (
-                        <button
-                            key={v.key}
-                            role="tab"
-                            aria-selected={on}
-                            onClick={() => onChange({ view: v.key })}
-                            className={cn(
-                                'relative flex items-center gap-1.5 rounded-md px-1.5 pt-2 pb-3 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                on && 'text-foreground',
-                            )}
-                        >
-                            {v.label}
-                            {v.count !== undefined && v.count > 0 && (
-                                <span
-                                    className={cn(
-                                        'rounded-full px-1.5 text-2xs leading-4 tabular-nums',
-                                        v.alert
-                                            ? 'bg-lamp font-semibold text-[#2b1d00]'
-                                            : on
-                                              ? 'bg-foreground text-background'
-                                              : 'bg-foreground/[0.08]',
-                                    )}
-                                >
-                                    {v.count}
-                                </span>
-                            )}
-                            {on && (
-                                <motion.span
-                                    layoutId="inbox-view-line"
-                                    transition={spring}
-                                    className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-foreground"
-                                />
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
+            <Segmented
+                id="inbox-view"
+                label="View"
+                className="mt-3"
+                value={filters.view}
+                options={views}
+                onChange={(view) => onChange({ view })}
+            />
         </div>
     );
 }
@@ -538,7 +507,7 @@ function ConversationList({
                         return (
                             <li
                                 key={`h-${item.heading}`}
-                                className="sticky top-0 z-[1] bg-card/95 px-2.5 pt-3 pb-1 text-2xs font-medium text-muted-foreground backdrop-blur-sm"
+                                className="sticky top-0 z-[1] bg-card px-2.5 pt-2.5 pb-1 text-xs text-muted-foreground"
                             >
                                 {item.heading}
                             </li>
@@ -567,7 +536,6 @@ function ConversationList({
                                 href={`/inbox/${c.id}${query(filters)}`}
                                 preserveState
                                 preserveScroll
-                                data-line={device?.color ?? 'cobalt'}
                                 aria-current={selected ? 'page' : undefined}
                                 title={
                                     device
@@ -575,21 +543,16 @@ function ConversationList({
                                         : c.name
                                 }
                                 className={cn(
-                                    'group relative flex items-center gap-3 rounded-xl py-2.5 pr-2.5 pl-3 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                    selected &&
-                                        'bg-(--line-soft) hover:bg-(--line-soft)',
+                                    'flex items-start gap-3 rounded-[0.625rem] px-2.5 py-2.5 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                    selected && 'bg-accent hover:bg-accent',
                                 )}
                             >
-                                <span
-                                    aria-hidden
-                                    className="absolute top-3 bottom-3 left-0 w-[3px] rounded-full bg-(--line)"
-                                />
                                 <Avatar name={c.name} group={c.is_group} />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-baseline gap-2">
                                         <span
                                             className={cn(
-                                                'truncate text-sm',
+                                                'truncate text-[0.9375rem]',
                                                 unread
                                                     ? 'font-semibold'
                                                     : 'font-medium',
@@ -599,9 +562,9 @@ function ConversationList({
                                         </span>
                                         <span
                                             className={cn(
-                                                'ml-auto shrink-0 text-2xs tabular-nums',
+                                                'ml-auto shrink-0 text-xs tabular-nums',
                                                 unread
-                                                    ? 'font-semibold text-foreground'
+                                                    ? 'text-primary'
                                                     : 'text-muted-foreground',
                                             )}
                                         >
@@ -615,9 +578,9 @@ function ConversationList({
                                     <div className="mt-0.5 flex items-center gap-2">
                                         <p
                                             className={cn(
-                                                'line-clamp-1 flex-1 text-[0.8125rem]',
+                                                'line-clamp-1 flex-1 text-sm',
                                                 unread
-                                                    ? 'text-foreground/85'
+                                                    ? 'text-foreground'
                                                     : 'text-muted-foreground',
                                             )}
                                         >
@@ -663,30 +626,31 @@ function ConversationList({
                                                     stiffness: 700,
                                                     damping: 22,
                                                 }}
-                                                className="min-w-5 shrink-0 rounded-full bg-lamp px-1.5 text-center text-2xs leading-5 font-semibold text-[#2b1d00] tabular-nums"
+                                                className="min-w-5 shrink-0 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-semibold text-primary-foreground tabular-nums"
                                             >
                                                 {c.unread}
                                             </motion.span>
                                         )}
                                     </div>
-                                    {(c.ticket || c.labels.length > 0) && (
-                                        <div className="mt-1 flex min-w-0 items-center gap-1">
-                                            {c.ticket && (
-                                                <TicketMark ticket={c.ticket} />
-                                            )}
-                                            {c.labels.slice(0, 3).map((l) => (
-                                                <LabelChip
-                                                    key={l.id}
-                                                    label={l}
-                                                />
-                                            ))}
-                                            {c.labels.length > 3 && (
-                                                <span className="text-2xs text-muted-foreground">
-                                                    +{c.labels.length - 3}
-                                                </span>
-                                            )}
-                                        </div>
-                                    )}
+                                    <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden">
+                                        {device && (
+                                            <LineChip
+                                                device={device}
+                                                className="max-w-[50%] shrink-0"
+                                            />
+                                        )}
+                                        {c.ticket && (
+                                            <TicketMark ticket={c.ticket} />
+                                        )}
+                                        {c.labels.slice(0, 1).map((l) => (
+                                            <LabelChip key={l.id} label={l} />
+                                        ))}
+                                        {c.labels.length > 1 && (
+                                            <span className="text-2xs text-muted-foreground">
+                                                +{c.labels.length - 1}
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
                             </Link>
                         </motion.li>
@@ -735,7 +699,7 @@ function NothingOpen({
     unread: number;
 }) {
     return (
-        <div className="thread-wall grid flex-1 place-items-center px-8 text-center">
+        <div className="grid flex-1 place-items-center px-8 text-center">
             <div className="max-w-sm">
                 {hasDevices ? (
                     <>
@@ -813,22 +777,28 @@ function Thread({
                 devices={devices}
                 types={ticketTypes}
                 only={LIVE}
+                labels={
+                    <>
+                        {conversation.labels.map((l) => (
+                            <LabelChip key={l.id} label={l} />
+                        ))}
+                        <LabelPicker
+                            conversation={conversation}
+                            labels={labels}
+                        />
+                    </>
+                }
             />
         );
-    const scroller = useRef<HTMLDivElement>(null);
-    const nearBottom = useRef(true);
     // Replies on their way out show at once, with a clock, until the server has them.
     const outbox = useOutbox(conversation.id);
     const lastId = `${conversation.messages.at(-1)?.id}-${conversation.notes.length}-${outbox.length}`;
 
-    // Open at the newest message; follow new ones only while the reader is at the bottom.
-    useLayoutEffect(() => {
-        const el = scroller.current;
-
-        if (el && nearBottom.current) {
-            el.scrollTop = el.scrollHeight;
-        }
-    }, [lastId]);
+    const {
+        scroller,
+        atBottom: nearBottom,
+        onScroll,
+    } = useStayAtBottom(lastId);
 
     const update = (data: {
         status?: string;
@@ -885,272 +855,217 @@ function Thread({
                 chatName={conversation.name}
             />
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="flex items-center gap-3 border-b bg-card px-3 py-3 md:px-6">
-                    <Button
-                        asChild
-                        variant="ghost"
-                        size="icon"
-                        className="-ml-1 md:hidden"
-                    >
-                        <Link href={backHref} aria-label="Back to list">
-                            <ArrowLeft />
-                        </Link>
-                    </Button>
-                    <Avatar
-                        name={conversation.name}
-                        group={conversation.is_group}
-                        className="hidden sm:grid"
-                    />
-                    <div className="min-w-20 flex-1">
-                        <h2 className="truncate leading-tight font-semibold">
-                            {conversation.name}
-                        </h2>
-                        <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden text-xs text-muted-foreground">
-                            <LineChip device={device} />
-                            <span
-                                className={cn(
-                                    'truncate tabular-nums',
-                                    // The open panel shows the phone already.
-                                    panel &&
-                                        conversation.requester &&
-                                        'xl:hidden',
-                                )}
-                            >
-                                {conversation.is_group
-                                    ? 'Group'
-                                    : conversation.phone &&
-                                        conversation.name !==
-                                            `+${conversation.phone}`
-                                      ? formatPhone(conversation.phone)
-                                      : (conversation.subject ??
-                                        conversation.email)}
-                            </span>
-                            <span className="hidden min-w-0 gap-1 overflow-hidden sm:flex">
-                                {conversation.labels.map((l) => (
-                                    <LabelChip key={l.id} label={l} />
-                                ))}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1">
-                        {conversation.ticket?.status !== 'open' &&
-                            conversation.ticket?.status !== 'waiting' && (
-                                <OpenTicket
-                                    conversationId={conversation.id}
-                                    suggestion={
-                                        conversation.messages
-                                            .findLast(
-                                                (m) => !m.from_me && m.body,
-                                            )
-                                            ?.body?.split('\n')[0] ?? ''
-                                    }
-                                    types={ticketTypes}
-                                    only={LIVE}
+                <header className="@container shrink-0 border-b px-3 py-2.5 lg:px-5">
+                    <div className="flex min-h-12 items-center gap-2.5">
+                        <Button
+                            asChild
+                            variant="ghost"
+                            size="icon"
+                            className="-ml-1 md:hidden"
+                        >
+                            <Link href={backHref} aria-label="Back to list">
+                                <ArrowLeft />
+                            </Link>
+                        </Button>
+                        <Avatar
+                            name={conversation.name}
+                            group={conversation.is_group}
+                            className="hidden @md:grid"
+                        />
+                        <div className="relative min-w-0 flex-1">
+                            {/* Where there is no room for the button, the name opens the details. */}
+                            {conversation.requester && (
+                                <button
+                                    type="button"
+                                    onClick={togglePanel}
+                                    aria-label={`Details of ${conversation.name}`}
+                                    className="absolute -inset-1.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @lg:hidden"
                                 />
                             )}
-                        <LabelPicker
-                            conversation={conversation}
-                            labels={labels}
-                        />
-                        {conversation.requester && (
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className={cn(
-                                            'size-8 text-muted-foreground',
-                                            panel &&
-                                                'xl:bg-foreground/[0.07] xl:text-foreground',
-                                        )}
-                                        onClick={togglePanel}
-                                        aria-label="Requester details"
-                                        aria-pressed={panel}
-                                    >
-                                        <PanelRight />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Requester details
-                                </TooltipContent>
-                            </Tooltip>
-                        )}
-                        <DropdownMenu>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <DropdownMenuTrigger asChild>
+                            <h2 className="truncate leading-tight font-semibold">
+                                {conversation.name}
+                            </h2>
+                            <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden text-xs text-muted-foreground">
+                                <LineChip device={device} />
+                                <span
+                                    className={cn(
+                                        'hidden truncate tabular-nums @xs:inline',
+                                        // The open panel shows the phone already.
+                                        panel &&
+                                            conversation.requester &&
+                                            'xl:hidden',
+                                    )}
+                                >
+                                    {conversation.is_group
+                                        ? 'Group'
+                                        : conversation.phone &&
+                                            conversation.name !==
+                                                `+${conversation.phone}`
+                                          ? formatPhone(conversation.phone)
+                                          : (conversation.subject ??
+                                            conversation.email)}
+                                </span>
+                                <span className="hidden min-w-0 gap-1 overflow-hidden @2xl:flex">
+                                    {conversation.labels.map((l) => (
+                                        <LabelChip key={l.id} label={l} />
+                                    ))}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-0.5">
+                            {conversation.ticket?.status !== 'open' &&
+                                conversation.ticket?.status !== 'waiting' && (
+                                    <OpenTicket
+                                        conversationId={conversation.id}
+                                        suggestion={
+                                            conversation.messages
+                                                .findLast(
+                                                    (m) => !m.from_me && m.body,
+                                                )
+                                                ?.body?.split('\n')[0] ?? ''
+                                        }
+                                        types={ticketTypes}
+                                        only={LIVE}
+                                    />
+                                )}
+                            <span
+                                className={
+                                    conversation.requester
+                                        ? 'hidden @lg:inline'
+                                        : undefined
+                                }
+                            >
+                                <LabelPicker
+                                    conversation={conversation}
+                                    labels={labels}
+                                />
+                            </span>
+                            {conversation.requester && (
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="size-8 text-muted-foreground"
-                                            aria-label="More"
-                                        >
-                                            <Ellipsis />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                </TooltipTrigger>
-                                <TooltipContent>More</TooltipContent>
-                            </Tooltip>
-                            <DropdownMenuContent
-                                align="end"
-                                className="min-w-60"
-                            >
-                                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                    IDs for automations
-                                </DropdownMenuLabel>
-                                {(
-                                    [
-                                        ['Conversation ID', conversation.id],
-                                        ['Line ID', device.id],
-                                        ...(conversation.group_id
-                                            ? [
-                                                  [
-                                                      'Group ID',
-                                                      conversation.group_id,
-                                                  ] as const,
-                                              ]
-                                            : []),
-                                    ] as const
-                                ).map(([label, id]) => (
-                                    <DropdownMenuItem
-                                        key={label}
-                                        onSelect={() =>
-                                            void navigator.clipboard
-                                                .writeText(String(id))
-                                                .then(() =>
-                                                    toast.success(
-                                                        `${label} copied`,
-                                                    ),
-                                                )
-                                        }
-                                    >
-                                        <Hash />
-                                        <span className="flex-1">
-                                            Copy{' '}
-                                            {label
-                                                .toLowerCase()
-                                                .replace(' id', ' ID')}
-                                        </span>
-                                        <span className="max-w-24 truncate font-mono text-2xs text-muted-foreground tabular-nums">
-                                            {id}
-                                        </span>
-                                    </DropdownMenuItem>
-                                ))}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        <DropdownMenu>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="gap-1.5 px-2 text-muted-foreground"
-                                        >
-                                            {conversation.assignee ? (
-                                                <span className="grid size-5 place-items-center rounded-full bg-foreground/[0.1] text-[0.5625rem] font-semibold text-foreground">
-                                                    {initials(
-                                                        conversation.assignee
-                                                            .name,
-                                                    )}
-                                                </span>
-                                            ) : (
-                                                <UserRound />
+                                            className={cn(
+                                                'hidden size-9 text-muted-foreground @lg:inline-flex',
+                                                panel &&
+                                                    'xl:bg-foreground/[0.07] xl:text-foreground',
                                             )}
-                                            <span className="hidden max-w-28 truncate sm:inline">
-                                                {conversation.assignee
-                                                    ? conversation.assignee
-                                                          .id === me.id
-                                                        ? 'You'
-                                                        : conversation.assignee
-                                                              .name
-                                                    : 'Assign'}
-                                            </span>
-                                            <ChevronDown className="hidden opacity-60 sm:block" />
+                                            onClick={togglePanel}
+                                            aria-label="Requester details"
+                                            aria-pressed={panel}
+                                        >
+                                            <PanelRight />
                                         </Button>
-                                    </DropdownMenuTrigger>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    Who is handling this conversation
-                                </TooltipContent>
-                            </Tooltip>
-                            <DropdownMenuContent
-                                align="end"
-                                className="min-w-56"
-                            >
-                                {conversation.assignee?.id !== me.id && (
-                                    <>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        Requester details
+                                    </TooltipContent>
+                                </Tooltip>
+                            )}
+                            <DropdownMenu>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="size-9 text-muted-foreground"
+                                                aria-label="More"
+                                            >
+                                                <Ellipsis />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                    </TooltipTrigger>
+                                    <TooltipContent>More</TooltipContent>
+                                </Tooltip>
+                                <DropdownMenuContent
+                                    align="end"
+                                    className="min-w-60"
+                                >
+                                    <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                                        IDs for automations
+                                    </DropdownMenuLabel>
+                                    {(
+                                        [
+                                            [
+                                                'Conversation ID',
+                                                conversation.id,
+                                            ],
+                                            ['Line ID', device.id],
+                                            ...(conversation.group_id
+                                                ? [
+                                                      [
+                                                          'Group ID',
+                                                          conversation.group_id,
+                                                      ] as const,
+                                                  ]
+                                                : []),
+                                        ] as const
+                                    ).map(([label, id]) => (
                                         <DropdownMenuItem
+                                            key={label}
                                             onSelect={() =>
-                                                update({
-                                                    assigned_user_id: me.id,
-                                                })
+                                                void navigator.clipboard
+                                                    .writeText(String(id))
+                                                    .then(() =>
+                                                        toast.success(
+                                                            `${label} copied`,
+                                                        ),
+                                                    )
                                             }
                                         >
-                                            <UserRound /> Assign to me
+                                            <Hash />
+                                            <span className="flex-1">
+                                                Copy{' '}
+                                                {label
+                                                    .toLowerCase()
+                                                    .replace(' id', ' ID')}
+                                            </span>
+                                            <span className="max-w-24 truncate font-mono text-2xs text-muted-foreground tabular-nums">
+                                                {id}
+                                            </span>
                                         </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
-                                    </>
-                                )}
-                                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                    Assign to
-                                </DropdownMenuLabel>
-                                <DropdownMenuRadioGroup
-                                    value={String(
-                                        conversation.assignee?.id ?? '',
-                                    )}
-                                    onValueChange={(v) =>
-                                        update({
-                                            assigned_user_id: v
-                                                ? Number(v)
-                                                : null,
-                                        })
-                                    }
-                                >
-                                    {users.map((u) => (
-                                        <DropdownMenuRadioItem
-                                            key={u.id}
-                                            value={String(u.id)}
-                                        >
-                                            {u.name}
-                                            {u.id === me.id && (
-                                                <span className="text-muted-foreground">
-                                                    (you)
-                                                </span>
-                                            )}
-                                        </DropdownMenuRadioItem>
                                     ))}
-                                    <DropdownMenuRadioItem value="">
-                                        No one
-                                    </DropdownMenuRadioItem>
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
 
-                        {conversation.status === 'open' ? (
-                            <Button
-                                size="sm"
-                                className="ml-1"
-                                onClick={() => update({ status: 'done' })}
-                            >
-                                <Check />{' '}
-                                <span className="hidden sm:inline">
-                                    Mark done
-                                </span>
-                            </Button>
-                        ) : (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="ml-1"
-                                onClick={() => update({ status: 'open' })}
-                            >
-                                <RotateCcw />{' '}
-                                <span className="hidden sm:inline">Reopen</span>
-                            </Button>
-                        )}
+                        <div className="flex shrink-0 items-center gap-2">
+                            <AssignButton
+                                assignee={conversation.assignee}
+                                users={users}
+                                meId={me.id}
+                                onAssign={(id) =>
+                                    update({ assigned_user_id: id })
+                                }
+                            />
+                            {conversation.status === 'open' ? (
+                                <Button
+                                    size="sm"
+                                    className="max-lg:h-10"
+                                    onClick={() => update({ status: 'done' })}
+                                >
+                                    <Check />
+                                    <span className="sr-only @xs:not-sr-only">
+                                        Done
+                                    </span>
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="max-lg:h-10"
+                                    onClick={() => update({ status: 'open' })}
+                                >
+                                    <RotateCcw />
+                                    <span className="sr-only @xs:not-sr-only">
+                                        Reopen
+                                    </span>
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 </header>
 
@@ -1165,18 +1080,13 @@ function Thread({
 
                 <div
                     ref={scroller}
-                    onScroll={(e) => {
-                        const el = e.currentTarget;
-                        nearBottom.current =
-                            el.scrollHeight - el.scrollTop - el.clientHeight <
-                            120;
-                    }}
+                    onScroll={onScroll}
                     className={cn(
-                        'min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-6 md:px-8',
-                        byEmail ? 'bg-background' : 'thread-wall',
+                        'min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-4 lg:px-6',
+                        byEmail && 'bg-background',
                     )}
                 >
-                    <div className="mx-auto max-w-4xl">
+                    <div className="mx-auto max-w-3xl">
                         {conversation.messages.length === 0 &&
                             conversation.notes.length === 0 && (
                                 <p className="py-16 text-center text-sm text-muted-foreground">
@@ -1188,10 +1098,8 @@ function Thread({
                                 key={day}
                                 aria-label={dayLabel(items[0].at)}
                             >
-                                <div className="my-5 flex items-center gap-3 text-2xs font-medium text-muted-foreground">
-                                    <span className="h-px flex-1 bg-border" />
+                                <div className="my-4 text-center text-xs text-muted-foreground">
                                     {dayLabel(items[0].at)}
-                                    <span className="h-px flex-1 bg-border" />
                                 </div>
                                 <ol className="space-y-0.5">
                                     <AnimatePresence initial={false}>
@@ -1269,7 +1177,7 @@ function Thread({
             {conversation.requester && panel && (
                 <aside
                     aria-label="Requester"
-                    className="hidden w-80 shrink-0 overflow-x-hidden overflow-y-auto border-l bg-card xl:block"
+                    className="hidden w-72 shrink-0 overflow-x-hidden overflow-y-auto border-l bg-card xl:block"
                 >
                     {details(togglePanel)}
                 </aside>
@@ -1531,6 +1439,44 @@ function MessageBubble({
     const image = m.media?.url && m.media.mime?.startsWith('image/');
     // In groups, each person gets an avatar and their own colour, so a run reads as theirs.
     const person = group && !mine;
+    const stamp = (
+        <span
+            className={cn(
+                'flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums',
+                // Beside the last words when there is room, under them when not.
+                m.body ? 'float-right mt-1.5 ml-3' : 'mt-0.5',
+                image &&
+                    !m.body &&
+                    'absolute right-3 bottom-2.5 rounded-full bg-black/45 px-1.5 py-0.5 text-white',
+            )}
+        >
+            {clockTime(m.at)}
+            {mine && ['sent', 'delivered', 'read'].includes(m.status) && (
+                <CheckCheck
+                    className={cn(
+                        'size-3.5',
+                        m.status === 'read' && 'text-primary',
+                    )}
+                    aria-label={
+                        m.status === 'read'
+                            ? 'Read'
+                            : m.status === 'delivered'
+                              ? 'Delivered'
+                              : 'Sent'
+                    }
+                />
+            )}
+            {m.status === 'pending' && (
+                <Clock3 className="size-3" aria-label="Sending" />
+            )}
+            {m.status === 'failed' && (
+                <span className="text-destructive">
+                    Not sent
+                    {m.id > 0 && m.error && `: ${m.error}`}
+                </span>
+            )}
+        </span>
+    );
 
     return (
         <motion.li
@@ -1557,7 +1503,7 @@ function MessageBubble({
                 ))}
             <div
                 className={cn(
-                    'relative max-w-[min(36rem,80%)] rounded-2xl px-3 py-2 text-[0.9375rem] leading-relaxed shadow-[0_1px_1px_rgb(16_24_36/0.06)]',
+                    'relative max-w-[min(36rem,80%)] rounded-2xl px-3 py-2 text-[0.9375rem] leading-relaxed',
                     mine
                         ? 'bg-bubble-out text-foreground'
                         : 'bg-bubble-in text-foreground',
@@ -1579,7 +1525,7 @@ function MessageBubble({
                         }
                         className={cn(
                             'mb-0.5 text-xs font-semibold',
-                            mine ? 'text-(--line)' : 'text-(--who-ink)',
+                            mine ? 'text-primary' : 'text-(--who-ink)',
                             image && 'px-1.5 pt-0.5',
                         )}
                     >
@@ -1587,57 +1533,24 @@ function MessageBubble({
                     </p>
                 )}
                 {m.quoted && (
-                    <blockquote className="mb-1.5 line-clamp-3 rounded-lg border-l-[3px] border-(--line) bg-foreground/[0.04] px-2.5 py-1.5 text-sm text-muted-foreground">
+                    <blockquote className="mb-1.5 line-clamp-3 rounded-lg bg-foreground/[0.04] px-2.5 py-1.5 text-sm text-muted-foreground">
                         {m.quoted}
                     </blockquote>
                 )}
                 {m.media && <Media id={m.id} media={m.media} type={m.type} />}
-                {m.body && (
+                {m.body ? (
                     <p
                         className={cn(
-                            'break-words whitespace-pre-wrap',
+                            'flow-root break-words whitespace-pre-wrap',
                             image && 'px-1.5 pt-1',
                         )}
                     >
                         <Linkified text={m.body} />
+                        {stamp}
                     </p>
+                ) : (
+                    stamp
                 )}
-                <p
-                    className={cn(
-                        'mt-0.5 flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums',
-                        image &&
-                            !m.body &&
-                            'absolute right-3 bottom-2.5 rounded-full bg-black/45 px-1.5 py-0.5 text-white',
-                        image && m.body && 'px-1.5',
-                    )}
-                >
-                    {clockTime(m.at)}
-                    {mine &&
-                        ['sent', 'delivered', 'read'].includes(m.status) && (
-                            <CheckCheck
-                                className={cn(
-                                    'size-3.5',
-                                    m.status === 'read' && 'text-primary',
-                                )}
-                                aria-label={
-                                    m.status === 'read'
-                                        ? 'Read'
-                                        : m.status === 'delivered'
-                                          ? 'Delivered'
-                                          : 'Sent'
-                                }
-                            />
-                        )}
-                    {m.status === 'pending' && (
-                        <Clock3 className="size-3" aria-label="Sending" />
-                    )}
-                    {m.status === 'failed' && (
-                        <span className="text-destructive">
-                            Not sent
-                            {m.id > 0 && m.error && `: ${m.error}`}
-                        </span>
-                    )}
-                </p>
                 {m.reactions.length > 0 && (
                     <Reactions list={m.reactions} mine={mine} />
                 )}
@@ -1972,8 +1885,8 @@ function Composer({
     const error = noting ? note.errors.body : form.errors.text;
 
     return (
-        <div className="border-t bg-card px-3 pt-2 pb-3 md:px-8">
-            <div className="mx-auto max-w-4xl">
+        <div className="px-3 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-5 lg:pb-4">
+            <div className="mx-auto max-w-3xl">
                 <div
                     role="tablist"
                     aria-label="Write a"
@@ -2010,7 +1923,7 @@ function Composer({
                             {label}
                         </button>
                     ))}
-                    <p className="ml-auto hidden min-w-0 items-center gap-1.5 truncate text-2xs text-muted-foreground md:flex">
+                    <p className="ml-auto hidden min-w-0 items-center gap-1.5 truncate text-2xs text-muted-foreground lg:flex">
                         {noting ? (
                             <>
                                 <Lock className="size-3 shrink-0 text-lamp" />
@@ -2048,11 +1961,11 @@ function Composer({
                                 duration: 0.18,
                                 ease: [0.2, 0.8, 0.2, 1],
                             }}
-                            className="flex items-center gap-2 overflow-hidden rounded-xl border-l-[3px] border-(--line) bg-foreground/[0.05] px-3 py-2 text-sm"
+                            className="flex items-center gap-2 overflow-hidden rounded-xl bg-foreground/[0.05] px-3 py-2 text-sm"
                         >
                             <Reply className="size-4 shrink-0 text-muted-foreground" />
                             <span className="min-w-0 flex-1">
-                                <span className="block text-xs font-semibold text-(--line)">
+                                <span className="block text-xs font-semibold text-primary">
                                     Replying to {quote.sender ?? 'message'}
                                 </span>
                                 <span className="block truncate text-muted-foreground">
@@ -2133,7 +2046,7 @@ function Composer({
                             'relative flex items-end gap-1.5 rounded-2xl border p-1.5 transition-[box-shadow,background-color,border-color]',
                             noting
                                 ? 'border-lamp/40 bg-lamp/[0.06] focus-within:ring-3 focus-within:ring-lamp/20'
-                                : 'bg-background focus-within:border-(--line)/50 focus-within:ring-3 focus-within:ring-(--line)/15',
+                                : 'border-input bg-card focus-within:border-primary/50 focus-within:ring-3 focus-within:ring-primary/10',
                         )}
                     >
                         {matches.length > 0 && (
@@ -2301,7 +2214,7 @@ function Composer({
                                             'shrink-0 rounded-xl transition-[transform,background-color] duration-150 active:scale-90',
                                             noting
                                                 ? 'bg-lamp text-[#2b1d00] hover:bg-lamp/90'
-                                                : 'bg-(--line) text-white hover:bg-(--line)/90',
+                                                : 'bg-primary text-primary-foreground hover:bg-primary/90',
                                         )}
                                         aria-label={
                                             noting ? 'Add note' : 'Send'

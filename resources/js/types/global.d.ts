@@ -14,6 +14,10 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             unreadTotal: number;
             linesDown: import('@/types/chat').Device[];
+            menuLines: (Pick<
+                import('@/types/chat').Device,
+                'id' | 'name' | 'color'
+            > & { open_count: number })[];
             [key: string]: unknown;
         };
     }

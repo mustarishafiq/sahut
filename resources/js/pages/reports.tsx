@@ -6,7 +6,6 @@ import {
     ChevronDown,
     Minus,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { LineChip, LineDot } from '@/components/chat/line';
 import type { TicketTypes } from '@/components/chat/ticket';
 import {
@@ -16,6 +15,7 @@ import {
     Spark,
     StackBar,
 } from '@/components/reports/charts';
+import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -122,8 +122,6 @@ const PRIORITY: Record<TicketPriority, { label: string; className: string }> = {
     low: { label: 'Low', className: 'bg-muted-foreground/40' },
 };
 
-const spring = { type: 'spring', stiffness: 520, damping: 38 } as const;
-
 /** How the helpdesk is doing over a period: replies, tickets, people, lines. */
 export default function Reports(props: Props) {
     const { filters, periods, summary, before, target, tickets } = props;
@@ -201,14 +199,14 @@ export default function Reports(props: Props) {
             <div className="mx-auto w-full max-w-[96rem] px-4 py-6 md:px-6 md:py-8">
                 <header className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
+                        <h1 className="text-2xl font-semibold tracking-tight">
                             Reports
                         </h1>
                         <p className="mt-0.5 text-sm text-muted-foreground tabular-nums">
                             {range} · {line ? line.name : 'All lines'}
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 max-sm:w-full">
                         {props.devices.length > 1 && (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -248,36 +246,16 @@ export default function Reports(props: Props) {
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         )}
-                        <div
-                            role="radiogroup"
-                            aria-label="Period"
-                            className="flex rounded-lg bg-muted p-0.5"
-                        >
-                            {(Object.keys(periods) as Period[]).map((key) => (
-                                <button
-                                    key={key}
-                                    role="radio"
-                                    aria-checked={filters.period === key}
-                                    onClick={() => go({ period: key })}
-                                    className={cn(
-                                        'relative rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                        filters.period === key &&
-                                            'text-foreground',
-                                    )}
-                                >
-                                    {filters.period === key && (
-                                        <motion.span
-                                            layoutId="reports-period-pill"
-                                            transition={spring}
-                                            className="absolute inset-0 rounded-md bg-card shadow-[0_1px_2px_rgb(16_24_36/0.08)]"
-                                        />
-                                    )}
-                                    <span className="relative">
-                                        {periods[key]}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
+                        <Segmented
+                            id="reports-period"
+                            label="Period"
+                            className="max-sm:order-first max-sm:flex-1"
+                            value={filters.period}
+                            options={(Object.keys(periods) as Period[]).map(
+                                (key) => ({ key, label: periods[key] }),
+                            )}
+                            onChange={(period) => go({ period })}
+                        />
                     </div>
                 </header>
 

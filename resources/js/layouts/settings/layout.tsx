@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
     BellRing,
     Bot,
+    ChevronDown,
     KeyRound,
     ListChecks,
     Palette,
@@ -12,9 +13,15 @@ import {
     UserRound,
     UsersRound,
 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import type { PropsWithChildren } from 'react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 
@@ -71,29 +78,49 @@ const groups: { title: string; hint: string; items: Item[] }[] = [
 ];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    const { isCurrentOrParentUrl, currentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
     const { manager } = usePage().props.auth;
     const shown = manager ? groups : groups.slice(0, 1);
-    const navRef = useRef<HTMLElement>(null);
+    const [open, setOpen] = useState(false);
+    const here = shown
+        .flatMap((g) => g.items)
+        .find((i) => isCurrentOrParentUrl(i.href));
 
-    // On a phone the menu scrolls sideways: keep the open page in view.
-    useEffect(() => {
-        const nav = navRef.current;
-        const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    const menu = shown.map((group) => (
+        <div key={group.title}>
+            <p className="px-3 text-xs text-muted-foreground">
+                {group.title}, {group.hint.toLowerCase()}
+            </p>
+            <ul className="mt-1.5 flex flex-col gap-0.5">
+                {group.items.map((item) => {
+                    const active = isCurrentOrParentUrl(item.href);
 
-        if (nav && link && nav.scrollWidth > nav.clientWidth) {
-            nav.scrollTo({
-                left:
-                    link.offsetLeft -
-                    nav.clientWidth / 2 +
-                    link.offsetWidth / 2,
-                behavior: 'smooth',
-            });
-        }
-    }, [currentUrl]);
+                    return (
+                        <li key={item.href}>
+                            <Link
+                                href={item.href}
+                                prefetch
+                                onClick={() => setOpen(false)}
+                                aria-current={active ? 'page' : undefined}
+                                className={cn(
+                                    'flex h-11 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:h-9 md:text-sm',
+                                    active
+                                        ? 'bg-sidebar-accent font-medium text-foreground'
+                                        : 'text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground',
+                                )}
+                            >
+                                <item.icon className="size-4 shrink-0" />
+                                {item.title}
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </div>
+    ));
 
     return (
-        <div className="mx-auto w-full max-w-5xl px-5 py-8 md:px-10 md:py-12">
+        <div className="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 md:py-8">
             <header className="max-w-xl">
                 <h1 className="text-2xl font-semibold tracking-tight">
                     Settings
@@ -104,61 +131,27 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 </p>
             </header>
 
-            <div className="mt-8 flex flex-col gap-8 md:flex-row md:gap-12">
+            <div className="mt-6 flex flex-col gap-8 md:flex-row md:gap-8 lg:gap-14">
+                {/* Phones: the open page's name, and the rest in a panel. */}
+                <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger className="flex h-12 w-full items-center gap-3 rounded-xl border border-input bg-card px-4 text-[0.9375rem] font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden">
+                        {here && <here.icon className="size-4 shrink-0" />}
+                        {here?.title ?? 'Choose a setting'}
+                        <ChevronDown className="ml-auto size-4 text-muted-foreground" />
+                    </DialogTrigger>
+                    <DialogContent className="gap-5 p-4 pt-5">
+                        <DialogTitle className="px-3">Settings</DialogTitle>
+                        <DialogDescription className="sr-only">
+                            Choose what to change.
+                        </DialogDescription>
+                        {menu}
+                    </DialogContent>
+                </Dialog>
                 <nav
-                    ref={navRef}
                     aria-label="Settings"
-                    className="relative -mx-5 flex gap-6 overflow-x-auto px-5 pb-1 md:mx-0 md:w-52 md:shrink-0 md:flex-col md:gap-7 md:overflow-visible md:px-0"
+                    className="hidden w-48 shrink-0 flex-col gap-6 md:flex"
                 >
-                    {shown.map((group) => (
-                        <div key={group.title} className="shrink-0">
-                            <p className="px-3 text-xs font-medium text-muted-foreground">
-                                {group.title}
-                                <span className="ml-1.5 hidden font-normal text-muted-foreground/70 md:inline">
-                                    · {group.hint}
-                                </span>
-                            </p>
-                            <ul className="mt-2 flex gap-1 md:flex-col">
-                                {group.items.map((item) => {
-                                    const active = isCurrentOrParentUrl(
-                                        item.href,
-                                    );
-
-                                    return (
-                                        <li key={item.href}>
-                                            <Link
-                                                href={item.href}
-                                                prefetch
-                                                aria-current={
-                                                    active ? 'page' : undefined
-                                                }
-                                                className={cn(
-                                                    'relative isolate flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                                    active
-                                                        ? 'font-medium text-foreground'
-                                                        : 'text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground',
-                                                )}
-                                            >
-                                                {active && (
-                                                    <motion.span
-                                                        layoutId="settings-active"
-                                                        className="absolute inset-0 -z-10 rounded-lg border bg-card shadow-xs"
-                                                        transition={{
-                                                            type: 'spring',
-                                                            stiffness: 520,
-                                                            damping: 38,
-                                                        }}
-                                                    />
-                                                )}
-                                                <item.icon className="size-4 shrink-0" />
-                                                {item.title}
-                                            </Link>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
-                    ))}
+                    {menu}
                 </nav>
 
                 <section className="min-w-0 flex-1 space-y-12 md:max-w-2xl">

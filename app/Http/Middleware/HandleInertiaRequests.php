@@ -50,6 +50,14 @@ class HandleInertiaRequests extends Middleware
             'linesDown' => fn () => $request->user()
                 ? Device::linked()->where('status', '!=', 'open')->orderBy('id')->get(['id', 'name', 'color', 'channel', 'status', 'offline_since'])
                 : [],
+            // Every line with its open conversations, for the menu on wide screens.
+            'menuLines' => fn () => $request->user()
+                ? Device::query()
+                    ->select(['id', 'name', 'color'])
+                    ->withCount(['conversations as open_count' => fn ($q) => $q->where('status', 'open')])
+                    ->orderBy('id')
+                    ->get()
+                : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

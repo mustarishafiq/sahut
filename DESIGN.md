@@ -1,28 +1,30 @@
-# Design system ("Sentral")
+# Design system
 
-A switchboard: many numbers come into one room. Every number (a "line") owns a colour, and everything that came through it carries that colour. Everything else stays quiet ink on cool paper. Tokens live in `resources/css/app.css`.
+Calm and plain: a pale grey ground, one white pane to work in, one typeface, and one green for whatever wants attention. A line is told apart by a small dot in its colour and nothing bigger. When in doubt, take something out. Tokens live in `resources/css/app.css`.
 
 ## Colour
 
-| Token                | Light     | Dark      | Use                                                |
-| -------------------- | --------- | --------- | -------------------------------------------------- |
-| `--background`       | `#edf0f3` | `#121821` | The room (paper)                                   |
-| `--card`             | `#ffffff` | `#19202a` | Panes you work in                                  |
-| `--foreground`       | `#16202c` | `#e5eaf0` | Ink                                                |
-| `--muted-foreground` | `#5a6576` | `#8f9aaa` | Secondary text                                     |
-| `--primary`          | `#2b48c6` | `#7891ff` | Main actions                                       |
-| `--lamp`             | `#e39a0b` | `#f2b33d` | Unread counts, unseen mentions, and internal notes |
-| `--ok`               | `#1f9d55` | `#44c07a` | Connected                                          |
+| Token                | Light     | Dark      | Use                                                        |
+| -------------------- | --------- | --------- | ---------------------------------------------------------- |
+| `--background`       | `#f5f6f6` | `#121415` | The ground, the menu included                              |
+| `--card`             | `#ffffff` | `#1a1d1e` | Panes you work in                                          |
+| `--foreground`       | `#1b1f1e` | `#eceeee` | Ink                                                        |
+| `--muted-foreground` | `#5c6563` | `#9fa8a5` | Secondary text                                             |
+| `--primary`          | `#0f6b52` | `#6fcfa9` | Main actions, unread counts, sender names on own messages  |
+| `--bubble-out`       | `#e4f1ec` | `#21443a` | The team's own messages                                    |
+| `--accent`           | `#edf0ef` | `#262b2c` | The picked row in a list                                   |
+| `--lamp`             | `#d9a514` | `#d9b23f` | Internal notes and things that wait, never unread messages |
+| `--ok`               | `#1a8a5f` | `#6fcfa9` | Connected                                                  |
 
-Number colours: `cobalt`, `teal`, `plum`, `ember`, `moss`, `rose`, `lagoon`, `saffron` (`Device::COLORS`). Put `data-line="<colour>"` on an element and use `bg-(--line)`, `text-(--line)` or `bg-(--line-soft)` inside it. Use a number's colour only to say which number something belongs to: the tab on a conversation row, the chip in the thread header, the send button, the top of a card and the left edge of a list row on the Lines page.
+Line colours: `cobalt`, `teal`, `plum`, `ember`, `moss`, `rose`, `lagoon`, `saffron` (`Device::COLORS`). Put `data-line="<colour>"` on an element and use `bg-(--line)`, `text-(--line)` or `bg-(--line-soft)` inside it. Use a line's colour only for its dot (`LineDot`, or `LineChip` for the dot with the name) and its bars in Reports. No coloured text, tinted headers, or borders and tabs down one side of a row, card or quote.
 
-People get their own colour too, softer than number colours: a hue from their name (`hue()` in `lib/chat.ts`), set as `style="--who: <hue>"` with `data-who`, read through `text-(--who-ink)` and `bg-(--who-soft)`. Avatars and sender names in group chats use it, so who said what reads at a glance. Labels use the same treatment, from the label's name, so one label looks the same in the list, the chat header and Settings.
+People get their own colour too, softer than line colours: a hue from their name (`hue()` in `lib/chat.ts`), set as `style="--who: <hue>"` with `data-who`, read through `text-(--who-ink)` and `bg-(--who-soft)`. Avatars and sender names in group chats use it, so who said what reads at a glance. Labels are plain grey chips.
 
 Tickets: "#12" with a status icon (open: filled dot, waiting: clock, resolved: check), and a priority badge where only High and Urgent take the destructive colour, so the eye goes to what is pressing. In a chat the ticket sits in a thin bar under the header; on a list row it shows only when High or Urgent besides the number. Statuses are Open, Waiting and Resolved; a waiting ticket goes back to Open when the requester replies. The Tickets page is a list and a detail, like the Inbox: the list on the left (subject, then priority when pressing, number and requester, a red dot while nobody has replied), and on the right the picked ticket with its status, type, assignee and line changeable in place, its chat and notes with a box to reply or add a note, and the requester panel on wide screens. On a wide screen the first ticket opens by itself; on a phone the list and the ticket are two screens.
 
-The requester panel sits to the right of a chat on wide screens (the panel button in the chat header shows or hides it, remembered) and opens as a sheet on smaller ones. Its details belong to the phone number, not the chat, so they follow the person to every line; group chats have none.
+The requester panel sits to the right of a chat on wide screens (the panel button in the chat header shows or hides it, remembered) and opens as a sheet on smaller ones. Where the header has no room for the button, the person's name opens it, and it holds the labels too. Its details belong to the phone number, not the chat, so they follow the person to every line; group chats have none.
 
-Reports are a dashboard: six figure tiles (each with its change against the period before, red only when it got worse, message counts never red, and a small trend line where there is one), then charts: messages in (columns) with replies sent (a line) by day, or by hour for Today; first reply by day against the target (dashed, `--ok`; dots red when slower); messages by hour of day with the busiest hour drawn stronger; lines as bars in their own colours, busiest first; tickets by priority (one stacked bar) and by type; then the team table with a bar in each person's colour. Charts are drawn by hand (`components/reports/charts.tsx`, no chart library): HTML bars, SVG lines, a glass tooltip on hover. Reply times are medians, counted around the clock, in Malaysia time (`config/reports.php`).
+Reports are a dashboard: six figure tiles (each with its change against the period before, red only when it got worse, message counts never red, and a small trend line where there is one), then charts: messages in (columns) with replies sent (a line) by day, or by hour for Today; first reply by day against the target (dashed, `--ok`; dots red when slower); messages by hour of day with the busiest hour drawn stronger; lines as bars in their own colours, busiest first; tickets by priority (one stacked bar) and by type; then the team table with a bar in each person's colour. Charts are drawn by hand (`components/reports/charts.tsx`, no chart library): HTML bars, SVG lines, a tooltip on hover. Reply times are medians, counted around the clock, in Malaysia time (`config/reports.php`).
 
 Settings › System check lists what the server still needs, grouped, one row per check: a red cross for what is broken, a lamp-coloured warning for what to look at, a dashed circle for optional things not set up, a green check for the rest. Every row that is not fine says how to fix it, with settings and commands as code that selects in one click. A summary line on top counts what is left, with "Check again".
 
@@ -32,30 +34,33 @@ Voice notes: when the reply box is empty its send button is a microphone. Record
 
 Internal notes are set apart from messages in the lamp colour: a centred card with a lock, "Note by …", and @mentions highlighted. The reply box turns lamp-coloured in Note mode, so nobody mistakes a note for a reply.
 
-Emails are cards, not bubbles (`components/chat/email.tsx`): full width on plain paper, without the chat doodles. The subject stands above the first one, and again only where it changes. Each card has the sender with their address, To, Cc and the time, then the text, the attachments as chips, and earlier quoted text folded under "Earlier text"; the team's own emails carry the outgoing tint. In the list the subject comes before the preview. The reply box says who the reply goes to ("To … · Cc …"); Enter makes a new line there and Ctrl or ⌘ + Enter sends, as an email is longer than a chat message and cannot be unsent. It has no microphone.
+Emails are cards, not bubbles (`components/chat/email.tsx`): full width on the ground. The subject stands above the first one, and again only where it changes. Each card has the sender with their address, To, Cc and the time, then the text, the attachments as chips, and earlier quoted text folded under "Earlier text"; the team's own emails carry the outgoing tint. In the list the subject comes before the preview. The reply box says who the reply goes to ("To … · Cc …"); Enter makes a new line there and Ctrl or ⌘ + Enter sends, as an email is longer than a chat message and cannot be unsent. It has no microphone.
 
-"Add line" is one dialog for every kind of line. Its top is the name plate: the start of the new line's card, in the line's colour, with the name typed straight onto it. Below it the kind is picked in place and its fields follow; changing the kind keeps the name and colour. The dialog hangs from the top of the screen, so it grows downwards and nothing moves under the pointer. "Edit line" has the same plate (`components/lines/name-plate.tsx`), then what the line is, which cannot change, and its auto-tickets.
+"Add line" is one dialog for every kind of line. Its top is the name plate: the start of the new line's card, with the name typed straight onto it. Below it the kind is picked in place and its fields follow; changing the kind keeps the name and colour. The dialog hangs from the top of the screen, so it grows downwards and nothing moves under the pointer. "Edit line" has the same plate (`components/lines/name-plate.tsx`), then what the line is, which cannot change, and its auto-tickets.
 
 When nobody can reply, a bar takes the place of the reply box, says why and offers the way out: red with "Open Lines" when the line is disconnected, quiet with "Choose a template" when 24 hours have passed on an official WhatsApp line. "Write a note" is always there.
 
 ## Surfaces
 
-- **Paper** (`bg-background`): the app behind everything; the thread wall adds a faint dot grid (`.thread-wall`).
-- **Sheet** (`bg-card`): lists, cards, the settings forms. Hairline borders (`border`), no heavy shadows.
+- **Ground** (`bg-background`): behind everything.
+- **Pane** (`.pane`): one white sheet with a hairline border that holds a whole page (Inbox, Tickets), edge to edge on phones.
+- **Cards** (`bg-card`): Lines, Reports, the settings forms. Hairline borders (`border`), no shadows.
 - **Dialogs** are panels from the bottom edge on phones and tablets (below `lg`), and sit in the middle of the screen on computers. Give their width with `lg:max-w-*`.
-- **Glass**: everything that floats over the work, so the conversation stays visible under it.
-    - `glass`: dropdown menus, selects, popovers.
-    - `glass-strong`: dialogs and sheets (more opaque, for forms).
-    - `glass-tip`: tooltips (dark glass in light mode, light glass in dark mode).
-    - `glass-scrim`: the dimmed, slightly blurred layer behind a dialog.
-    - `glass-bar`: bars over scrolling content (phone bottom bar). The thread header and the reply box are docked on a sheet, so they never cover messages.
-      Each has a lit top edge (`--glass-highlight`) and a layered shadow (`--glass-shadow`). Without `backdrop-filter`, or with reduced transparency, they fall back to solid surfaces. The shadcn components in `components/ui` already use them; new floating components must too.
+- **Floats**: menus, selects and popovers use `glass`; dialogs and sheets `glass-strong`; tooltips `glass-tip`; the layer behind a dialog `glass-scrim`; the phone's bottom bar `glass-bar`. They are solid, with a hairline edge and one soft shadow. The shadcn components in `components/ui` already use them; new floating components must too.
+
+## Layout
+
+- **Computers** (`lg`): a 216px menu with names, then every line with its open chats (click one to filter the Inbox).
+- **Tablets** (`md`): the menu is a 64px rail of icons; list and chat side by side.
+- **Phones** (from 320px): one thing at a time, and a bar of five at the bottom that leaves while a chat or ticket is open. Controls are at least 40px high. The settings menu is a panel.
+- Views of a list are a `Segmented` control. Handing a chat over is `AssignButton`: a panel below `lg`, a dialog above.
+- Signing in: the form on the left, a sample chat on the right on computers only.
 
 Nothing shows a scrollbar (`app.css`); wheel, touch and keyboard still scroll. Never use `overflow-hidden` to get rid of one where content can be longer than its box.
 
 ## Type
 
-Onest, one family. Sizes: 2xs (11px) for meta, xs/sm for lists, 15px for message text, lg–2xl for page titles. `tabular-nums` on times, counts and phone numbers. Sentence case everywhere; no all-caps labels.
+Geist, one family. Sizes: 2xs (11px) for meta, xs/sm for lists, 15px for message text, lg–2xl for page titles. `tabular-nums` on times, counts and phone numbers. Sentence case everywhere; no all-caps labels.
 
 ## Shape and motion
 
@@ -66,7 +71,7 @@ Motion answers something that happened, never decorates (`motion/react`, one spr
 - A new message rises from its sender's side; messages already there when a chat opens stay still.
 - Enter clears the reply box at once: the reply rises into the thread with a clock and gets its ticks when WhatsApp has it. Replies go out one at a time, in order. One that fails stays, marked "Not sent" with the reason, "Send again" and "Remove"; nothing is sent again unless someone asks.
 - A conversation that gets a new message glides to the top; new ones drop in; removed ones fold away.
-- The selected tab (Open / Mine / …) slides as an underline, and the selected rail item and the Lines Grid / List switch as a pill, to the new choice.
+- The selected tab (Open / Mine / …) and the selected menu item slide to the new choice.
 - Unread counts pop when they change. Opening a chat slides the thread in; changing page fades.
 - Things that appear and go (attachment chip, the "line disconnected" banner and strip) open and fold in height.
 - Pairing: each new QR sharpens in; linking ends with the check popping in and one ring.
@@ -80,7 +85,7 @@ English, plain and short, in the user's words. Sentence case everywhere ("API to
 - Names: Inbox, Tickets, Lines (a line is a WhatsApp number or a mailbox), Reports, Settings; settings pages Profile, Security, Appearance, API tokens, Alerts, Labels, Team, AI access, System check, grouped under "My account" and "System". The switch is "AI can reply"; AI replies are signed "AI assistant".
 - Kinds of line: "WhatsApp by QR code", "Official WhatsApp", "Email".
 - Line states: Connected, Waiting for scan, Not linked, Disconnected. Conversation statuses: Open, Done.
-- Buttons are verbs: "Scan QR", "Fix connection", "Reply via <line>", "Mark done".
+- Buttons are verbs: "Scan QR", "Fix connection", "Reply via <line>", "Done".
 - Toasts say what happened, in the past tense: "Line saved.", "Token revoked."
 - Errors say what went wrong and how to fix it: "This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again."
 - No jargon the staff would not use (session, webhook, JID) outside Settings › AI access, API tokens and System check.

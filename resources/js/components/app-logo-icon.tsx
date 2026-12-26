@@ -1,25 +1,21 @@
 import type { SVGAttributes } from 'react';
 
-/**
- * A switchboard: four jacks, two patched together. The jacks take the number palette,
- * so the mark says "many numbers, one room".
- */
+/** A message with a reply arrow in it: someone called, someone answered. */
 export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
     return (
-        <svg {...props} viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-            <rect width="32" height="32" rx="9" fill="var(--foreground)" />
+        <svg {...props} viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
             <path
-                d="M11 11 C 17 11, 15 21, 21 21"
-                stroke="var(--background)"
-                strokeOpacity="0.55"
-                strokeWidth="1.8"
-                fill="none"
-                strokeLinecap="round"
+                d="M14 5h20a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H18l-9 6.5V38A10 10 0 0 1 4 29V15A10 10 0 0 1 14 5z"
+                fill="var(--primary)"
             />
-            <circle cx="11" cy="11" r="3.2" fill="var(--line-teal)" />
-            <circle cx="21" cy="11" r="3.2" fill="var(--line-saffron)" />
-            <circle cx="11" cy="21" r="3.2" fill="var(--line-rose)" />
-            <circle cx="21" cy="21" r="3.2" fill="var(--line-cobalt)" />
+            <path
+                d="M20 15l-7 7 7 7M13.5 22H27a7 7 0 0 1 7 7v1"
+                fill="none"
+                stroke="var(--primary-foreground)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
         </svg>
     );
 }

@@ -214,7 +214,7 @@ export function MicButton({
                     disabled={disabled}
                     aria-label="Record voice note"
                     className={cn(
-                        'shrink-0 rounded-xl bg-(--line) text-white transition-[transform,background-color] duration-150 hover:bg-(--line)/90 active:scale-90',
+                        'shrink-0 rounded-xl bg-primary text-primary-foreground transition-[transform,background-color] duration-150 hover:bg-primary/90 active:scale-90',
                         className,
                     )}
                 >
@@ -299,7 +299,7 @@ export function RecordingBar({
                         size="icon"
                         onClick={voice.send}
                         aria-label="Send voice note"
-                        className="shrink-0 rounded-xl bg-(--line) text-white transition-[transform,background-color] duration-150 hover:bg-(--line)/90 active:scale-90"
+                        className="shrink-0 rounded-xl bg-primary text-primary-foreground transition-[transform,background-color] duration-150 hover:bg-primary/90 active:scale-90"
                     >
                         <SendHorizontal />
                     </Button>

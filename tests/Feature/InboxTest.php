@@ -130,3 +130,14 @@ test('a background reply that fails says why in JSON', function () {
         ->assertStatus(422)
         ->assertJsonPath('errors.text.0', 'This line is not connected to WhatsApp. Scan the QR code on the Lines page, then try again.');
 });
+
+test('the menu lists every line with its open conversations', function () {
+    $line = line();
+    deliver($line, incoming())->assertOk();
+    $this->actingAs(User::factory()->create());
+
+    $this->get('/inbox')->assertInertia(fn ($page) => $page->has('menuLines', 1)
+        ->where('menuLines.0.name', $line->name)->where('menuLines.0.open_count', 1));
+    Conversation::sole()->update(['status' => 'done']);
+    $this->get('/reports')->assertInertia(fn ($page) => $page->where('menuLines.0.open_count', 0));
+});

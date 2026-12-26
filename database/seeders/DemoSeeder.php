@@ -4,72 +4,138 @@ namespace Database\Seeders;
 
 use App\Models\Conversation;
 use App\Models\Device;
+use App\Models\Label;
+use App\Models\Ticket;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Sample numbers and chats for looking at the interface locally: php artisan db:seed --class=DemoSeeder.
- * The numbers are not linked to WhatsApp, so replies to them fail with the gateway's message.
+ * A made-up motorcycle shop to look around in: php artisan db:seed --class=DemoSeeder.
+ * Nothing is linked to WhatsApp or a mailbox, so replies fail with the channel's own message.
  */
 class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $lines = [
-            ['Coffee Sales', 'teal', '60123456701', 'open'],
-            ['Customer Care', 'cobalt', '60123456702', 'open'],
-            ['Wholesale Agents', 'saffron', null, 'not_linked'],
-        ];
+        // Accounts nobody can sign in to: they only fill the team.
+        [$aina, $faris, $mei] = collect(['Aina Zulkifli' => 'aina', 'Faris Hakim' => 'faris', 'Mei Kwan' => 'mei'])
+            ->map(fn (string $key, string $name) => User::firstOrCreate(['email' => $key.'@demo.invalid'], ['name' => $name, 'password' => Str::random(40)]))->values();
 
-        $devices = collect($lines)->map(function ($l, $i) {
+        [$sales, $workshop, $wholesale, $mail] = collect([
+            ['Jualan', 'cobalt', '60123456701', 'open', Device::WHATSAPP],
+            ['Bengkel', 'ember', '60123456702', 'open', Device::WHATSAPP],
+            ['Borong', 'saffron', null, 'not_linked', Device::WHATSAPP],
+            ['Emel', 'plum', null, 'open', Device::EMAIL],
+        ])->map(function (array $l) {
             $d = Device::create([
-                'name' => $l[0], 'color' => $l[1], 'phone' => $l[2], 'status' => $l[3],
-                'wa_name' => $l[2] ? 'Kedai '.$l[0] : null, 'webhook_secret' => Str::random(40),
-                'linked_at' => $l[2] ? now()->subDays(3) : null,
+                'channel' => $l[4], 'name' => $l[0], 'color' => $l[1], 'phone' => $l[2], 'status' => $l[3],
+                'wa_name' => $l[2] ? 'Kedai Motor '.$l[0] : null, 'webhook_secret' => Str::random(40),
+                'external_id' => $l[4] === Device::EMAIL ? 'hello@demo.invalid' : null,
+                'linked_at' => $l[3] === 'open' ? now()->subDays(20) : null,
             ]);
             $d->update(['session_id' => 'cc-demo-'.$d->id]);
 
             return $d;
         });
 
-        $chats = [
-            [0, 'Aisyah Rahman', '60198765401', 3, [
-                [false, 'Assalamualaikum, kopi pracampuran ada stok lagi?', 52],
-                [true, 'Waalaikumsalam. Ada, cik. Nak berapa kotak?', 48],
-                [false, 'Nak 3 kotak, hantar ke Shah Alam boleh?', 9],
-                [false, 'Berapa caj pos ya?', 8],
-                [false, 'Boleh bayar COD?', 6],
-            ]],
-            [1, 'Hafiz Zulkifli', '60172233445', 1, [
-                [false, 'Barang saya belum sampai lagi, order #10482', 30],
-            ]],
-            [0, 'Mei Ling', '60125566778', 0, [
-                [false, 'Thank you, received already!', 180],
-                [true, 'Terima kasih! Jangan lupa tinggalkan ulasan ya 😊', 175],
-            ]],
-            [1, 'Siti Nurhaliza', '60134455667', 2, [
-                [false, 'Hi, nak tanya pasal langganan bulanan', 95],
-                [false, 'Ada pakej untuk pejabat?', 94],
-            ]],
-            [0, 'Kumar Selvam', '60161122334', 0, [
-                [false, 'Ok noted', 60 * 26],
-            ]],
-        ];
+        [$quote, $parts, $regular] = collect(['Sebut harga', 'Alat ganti', 'Pelanggan tetap'])
+            ->map(fn (string $name) => Label::firstOrCreate(['name' => $name]));
 
-        foreach ($chats as [$line, $name, $phone, $unread, $messages]) {
-            $c = Conversation::create([
-                'device_id' => $devices[$line]->id, 'chat_jid' => $phone.'@s.whatsapp.net',
-                'title' => $name, 'phone' => $phone, 'unread_count' => $unread,
-            ]);
-            foreach ($messages as [$mine, $text, $minutesAgo]) {
-                $m = $c->messages()->create([
-                    'wa_id' => Str::upper(Str::random(20)), 'from_me' => $mine,
-                    'sender_name' => $mine ? null : $name, 'sender_phone' => $mine ? null : $phone,
-                    'type' => 'text', 'body' => $text, 'status' => $mine ? 'sent' : 'received',
-                    'sent_at' => now()->subMinutes($minutesAgo),
-                ]);
+        // Minutes ago; true = the shop's own message.
+        $this->chat($workshop, 'Hafiz Rosli', '60172233445', [
+            [false, 'Salam, nak tanya motor saya dah siap ke? Y15ZR, hantar Selasa lepas', 60 * 26],
+            [true, 'Waalaikumsalam Hafiz. Tinggal tukar rantai je, petang esok siap', 60 * 25, $faris],
+            [false, 'Ok terima kasih', 60 * 25 - 4],
+            [false, 'Assalamualaikum, motor saya dah boleh ambil?', 41],
+            [true, 'Dah boleh. Jumlah RM 280 termasuk servis minyak hitam. Datang sebelum pukul 7 ya', 33, $aina],
+            [false, 'Boleh bayar guna QR?', 12],
+            [false, 'Lagi satu, brek belakang bunyi sikit. Boleh tengok sekali?', 4],
+        ], unread: 2, assignee: $aina, labels: [$regular], notes: [[$faris, 'Rantai dah tukar. Brek belakang belum tengok lagi, pad mungkin dah nipis', 30]],
+            ticket: ['Brek belakang berbunyi', 'open', 'high', 3]);
+
+        $this->chat($sales, 'Aisyah Rahman', '60198765401', [
+            [false, 'Hi, helmet Arai saiz M ada stok?', 75],
+            [true, 'Hai cik Aisyah. Ada, warna hitam dan putih', 70, $mei],
+            [false, 'Yang putih berapa?', 17],
+        ], unread: 1, labels: [$quote]);
+
+        $this->chat($sales, 'Mei Ling', '60125566778', [
+            [false, 'Thank you, helmet dah sampai!', 184],
+            [true, 'Sama-sama! Kalau saiz tak ngam, boleh tukar dalam 7 hari 😊', 175, $mei],
+        ], assignee: $mei);
+
+        $this->chat($mail, 'Kumar Velu', null, [
+            [false, "Selamat pagi,\n\nKami nak tempah servis untuk 6 buah motor penghantaran, setiap 3 bulan. Boleh beri sebut harga?\n\nTerima kasih,\nKumar Velu", 240],
+        ], unread: 1, labels: [$quote], subject: 'Sebut harga servis 6 buah motor',
+            ticket: ['Sebut harga servis 6 buah motor', 'waiting', 'normal', 200]);
+
+        $this->chat($workshop, 'Group Bengkel Cawangan Shah Alam', null, [
+            [false, 'Tayar 90/80-17 tinggal 2 biji je', 330],
+            [true, 'Noted, esok sampai lagi 10', 322, $faris],
+        ], group: true, labels: [$parts]);
+
+        $this->chat($sales, 'Siti Nurhaliza', '60134455667', [
+            [false, 'Boleh pos ke Kuching tak? Berapa caj?', 60 * 27],
+            [true, 'Boleh cik Siti, RM 25 guna Pos Laju. 3 hingga 5 hari sampai', 60 * 26, $aina],
+            [false, 'Ok nanti saya confirm', 60 * 25],
+        ], assignee: $aina);
+
+        $this->chat($workshop, 'Daniel Tan', '60161122334', [
+            [false, 'Bateri motor lemah, start pagi susah', 60 * 50],
+            [true, 'Boleh bawa datang, kami check percuma. Buka sampai 7 malam', 60 * 49, $faris],
+            [false, 'Dah tukar, sekarang ok. Terima kasih!', 60 * 30],
+        ], assignee: $faris, labels: [$parts], status: 'closed', ticket: ['Bateri lemah', 'resolved', 'normal', 60 * 49]);
+
+        // Two weeks of quieter chats, so the reports have a shape.
+        foreach (range(1, 13) as $day) {
+            foreach (range(0, 2 + ($day * 5) % 4) as $i) {
+                $asked = now()->subDays($day)->setTime(9 + ($i * 2 + $day) % 9, ($day * 13 + $i * 7) % 60);
+                $minutes = (int) $asked->diffInMinutes(now(), true);
+                $this->chat([$sales, $workshop][($day + $i) % 2], ['Azlan', 'Priya', 'Wei Jie', 'Nadia', 'Sofea', 'Ravi'][($day + $i) % 6].' '.['Omar', 'Nair', 'Lim', 'Hassan'][$i % 4], '6011'.str_pad((string) ($day * 100 + $i), 8, '0', STR_PAD_LEFT), [
+                    [false, ['Buka hari Ahad tak?', 'Servis berapa ya?', 'Rantai Ex5 ada stok?'][$i % 3], $minutes],
+                    [true, ['Ahad tutup. Isnin sampai Sabtu, 9 pagi hingga 7 malam', 'Servis biasa dari RM 60, siap dalam sejam', 'Ada, RM 45 sekali pasang'][$i % 3], max(1, $minutes - 4 - ($day * $i * 3) % 22), [$aina, $faris, $mei][$i % 3]],
+                ], status: 'closed');
             }
-            $c->update(['last_message_at' => $m->sent_at, 'last_message_preview' => $m->preview(), 'last_message_from_me' => $m->from_me]);
+        }
+    }
+
+    /**
+     * @param  non-empty-list<array{0: bool, 1: string, 2: int, 3?: User}>  $messages
+     * @param  list<Label>  $labels
+     * @param  list<array{0: User, 1: string, 2: int}>  $notes
+     * @param  array{0: string, 1: string, 2: string, 3: int}|null  $ticket
+     */
+    private function chat(Device $line, string $name, ?string $phone, array $messages, int $unread = 0, ?User $assignee = null, array $labels = [], array $notes = [], ?array $ticket = null, string $status = 'open', bool $group = false, ?string $subject = null): void
+    {
+        $email = $subject ? Str::slug($name, '.').'@example.invalid' : null;
+        $c = Conversation::create([
+            'device_id' => $line->id, 'title' => $name, 'phone' => $phone, 'email' => $email, 'subject' => $subject,
+            'chat_jid' => $group ? '1203630000'.$line->id.random_int(1000000, 9999999).'@g.us' : ($email ? 'mail-'.sha1($email.$subject) : $phone.'@s.whatsapp.net'),
+            'is_group' => $group, 'status' => $status, 'unread_count' => $unread, 'assigned_user_id' => $assignee?->id,
+        ]);
+        $c->forceFill(['created_at' => now()->subMinutes($messages[0][2])])->save();
+        $c->labels()->sync(array_map(fn (Label $l) => $l->id, $labels));
+
+        if ($ticket) {
+            $t = new Ticket(['conversation_id' => $c->id, 'subject' => $ticket[0], 'status' => $ticket[1], 'priority' => $ticket[2], 'resolved_at' => $ticket[1] === 'resolved' ? now()->subMinutes(min(array_column($messages, 2))) : null]);
+            $t->forceFill(['created_at' => now()->subMinutes($ticket[3])])->save();
+        }
+
+        $newest = null;
+        foreach ($messages as $message) {
+            [$mine, $text, $ago] = $message;
+            $newest = $c->messages()->create([
+                'wa_id' => Str::upper(Str::random(20)), 'from_me' => $mine, 'user_id' => ($message[3] ?? null)?->id,
+                'sender_name' => $mine ? null : ($group ? 'Abang Long' : $name), 'sender_phone' => $mine ? null : $phone,
+                'type' => 'text', 'body' => $text, 'status' => $mine ? 'read' : 'received', 'sent_at' => now()->subMinutes($ago),
+                'email' => $email ? ['from' => $email, 'to' => ['hello@demo.invalid'], 'cc' => [], 'subject' => $subject, 'history' => null] : null,
+            ]);
+        }
+        $c->update(['last_message_at' => $newest?->sent_at, 'last_message_preview' => $newest?->preview(), 'last_message_from_me' => (bool) $newest?->from_me]);
+
+        foreach ($notes as [$author, $body, $ago]) {
+            $c->notes()->make(['user_id' => $author->id, 'body' => $body])->forceFill(['created_at' => now()->subMinutes($ago)])->save();
         }
     }
 }

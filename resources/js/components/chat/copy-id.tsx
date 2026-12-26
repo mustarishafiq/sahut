@@ -35,7 +35,7 @@ export function CopyId({
             )}
         >
             {!bare && <span className="shrink-0">{label}</span>}
-            <span className="truncate font-mono text-foreground/80 tabular-nums">
+            <span className="truncate text-foreground/80 tabular-nums">
                 {text}
             </span>
             <AnimatePresence mode="wait" initial={false}>

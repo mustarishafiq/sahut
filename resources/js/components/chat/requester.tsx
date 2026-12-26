@@ -42,6 +42,7 @@ export function RequesterDetails({
     devices,
     types,
     only,
+    labels,
     onClose,
 }: {
     conversationId: number;
@@ -50,6 +51,8 @@ export function RequesterDetails({
     devices: Map<number, Device>;
     types: TicketTypes;
     only: string[];
+    /** The chat's labels and a way to change them. */
+    labels?: React.ReactNode;
     onClose?: () => void;
 }) {
     const p = requester.profile;
@@ -94,35 +97,27 @@ export function RequesterDetails({
 
     return (
         <div className="flex flex-col text-sm">
-            {/* Same height as the chat header, so the two bottom borders line up. */}
-            <section
-                className={cn(
-                    'flex h-[4.3125rem] shrink-0 items-center gap-3 px-5',
-                    !onClose && 'pr-12',
-                )}
-            >
+            <section className="relative flex flex-col items-center px-5 pt-6 pb-5 text-center">
                 <span
                     data-who
                     style={{ '--who': hue(name) } as React.CSSProperties}
-                    className="grid size-10 shrink-0 place-items-center rounded-full bg-(--who-soft) text-sm font-semibold text-(--who-ink)"
+                    className="grid size-16 shrink-0 place-items-center rounded-full bg-(--who-soft) text-xl font-semibold text-(--who-ink)"
                 >
                     {initials(name)}
                 </span>
-                <div className="min-w-0 flex-1">
-                    <h2 className="truncate leading-tight font-semibold tracking-tight">
-                        {name}
-                    </h2>
-                    {subtitle && (
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                            {subtitle}
-                        </p>
-                    )}
-                </div>
+                <h2 className="mt-3 max-w-full text-base leading-tight font-semibold tracking-tight break-words">
+                    {name}
+                </h2>
+                {subtitle && (
+                    <p className="mt-1 max-w-full text-xs text-muted-foreground">
+                        {subtitle}
+                    </p>
+                )}
                 {onClose && (
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="-mr-2 size-8 shrink-0 text-muted-foreground"
+                        className="absolute top-3 right-3 size-8 text-muted-foreground"
                         onClick={onClose}
                         aria-label="Hide requester details"
                     >
@@ -201,7 +196,7 @@ export function RequesterDetails({
                                 rows={3}
                                 maxLength={2000}
                                 placeholder="Uses a Mac. Prefers a call after 2pm."
-                                className="rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                                className="rounded-md border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none"
                             />
                             <InputError message={form.errors.note} />
                         </label>
@@ -307,6 +302,14 @@ export function RequesterDetails({
                     </>
                 )}
             </Section>
+
+            {labels && (
+                <Section title="Labels">
+                    <div className="-my-1 flex flex-wrap items-center gap-1.5">
+                        {labels}
+                    </div>
+                </Section>
+            )}
 
             <Section
                 title="Tickets"

@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import { statusLabel, statusTone } from '@/lib/chat';
 import type { Device, DeviceStatus, LineColor } from '@/types/chat';
 
-/** A small dot in a number's colour. */
+/** A small dot in a line's colour. */
 export function LineDot({
     color,
     className,
@@ -22,7 +22,7 @@ export function LineDot({
     );
 }
 
-/** The number's name in its colour, used wherever a conversation says which number it came through. */
+/** A line's dot and name, used wherever a conversation says which line it came through. */
 export function LineChip({
     device,
     className,
@@ -34,11 +34,11 @@ export function LineChip({
         <span
             data-line={device.color}
             className={cn(
-                'inline-flex max-w-full items-center gap-1.5 rounded-full bg-(--line-soft) py-0.5 pr-2 pl-1.5 text-2xs font-medium text-(--line)',
+                'inline-flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted-foreground',
                 className,
             )}
         >
-            <span className="size-1.5 shrink-0 rounded-full bg-(--line)" />
+            <span className="size-[7px] shrink-0 rounded-full bg-(--line)" />
             <span className="truncate">{device.name}</span>
         </span>
     );

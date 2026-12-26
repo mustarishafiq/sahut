@@ -183,7 +183,7 @@ export default function Devices({
 
             <div className="mx-auto w-full max-w-[96rem] px-4 py-6 md:px-6 md:py-8">
                 <header className="flex items-center justify-between gap-4">
-                    <h1 className="text-sm font-medium text-muted-foreground">
+                    <h1 className="text-2xl font-semibold tracking-tight">
                         Lines
                     </h1>
                     {add}
@@ -437,9 +437,7 @@ function LineCard({
             <div
                 className={cn(
                     'relative flex-1 px-5 pt-4 pb-5',
-                    state === 'down'
-                        ? 'bg-destructive/[0.07]'
-                        : 'bg-(--line-soft)',
+                    state === 'down' ? 'bg-destructive/[0.07]' : '',
                 )}
             >
                 <div className="flex items-center justify-between gap-2">
@@ -464,7 +462,7 @@ function LineCard({
                             className={cn(
                                 'mt-1 truncate text-[0.9375rem] font-medium tabular-nums',
                                 state === 'connected'
-                                    ? 'text-(--line)'
+                                    ? 'text-foreground'
                                     : 'text-foreground/70',
                             )}
                         >
@@ -634,7 +632,7 @@ function LineTable({
                                         'bg-destructive/[0.04] hover:bg-destructive/[0.06]',
                                 )}
                             >
-                                <td className="py-3 pr-4 pl-5 shadow-[inset_3px_0_0_var(--line)]">
+                                <td className="py-3 pr-4 pl-5">
                                     <p className="font-semibold">
                                         {device.name}
                                     </p>
@@ -647,7 +645,7 @@ function LineTable({
                                                 className={cn(
                                                     'font-medium tabular-nums',
                                                     state === 'connected'
-                                                        ? 'text-(--line)'
+                                                        ? 'text-foreground'
                                                         : 'text-foreground/70',
                                                 )}
                                             >
@@ -732,7 +730,7 @@ function LineTable({
     );
 }
 
-/** The switchboard lamp: lit in the line's colour while it takes messages. */
+/** A small light: lit in the line's colour while it takes messages. */
 function Lamp({ state }: { state: LineState }) {
     return (
         <span
@@ -740,9 +738,8 @@ function Lamp({ state }: { state: LineState }) {
             className={cn(
                 'size-2 shrink-0 rounded-full',
                 state === 'connected' &&
-                    'bg-(--line) shadow-[0_0_0_3px_var(--line-soft),0_0_10px_var(--line)]',
-                state === 'down' &&
-                    'bg-destructive shadow-[0_0_0_3px_color-mix(in_oklab,var(--destructive)_20%,transparent)] motion-safe:animate-pulse',
+                    'bg-(--line) ring-3 ring-(--line-soft)',
+                state === 'down' && 'bg-destructive ring-3 ring-destructive/20',
                 state === 'waiting' && 'bg-lamp motion-safe:animate-pulse',
                 state === 'unlinked' && 'border-2 border-muted-foreground/40',
             )}
@@ -1476,7 +1473,7 @@ function spoken(parts: string[]): string {
         : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
 
-/** The state of the switchboard in one sentence, and the three things around it. */
+/** The state of every line in one sentence, and the three things around it. */
 function Summary({
     devices,
     alerts,
@@ -1549,8 +1546,8 @@ function Summary({
         'inline-flex items-center gap-2 rounded-md text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
     return (
-        <section className="mt-3">
-            <p className="max-w-4xl text-2xl leading-tight font-semibold tracking-tight text-pretty md:text-[1.75rem]">
+        <section className="mt-1">
+            <p className="max-w-4xl text-[0.9375rem] text-pretty">
                 {headline}
                 {rest && (
                     <span className="text-muted-foreground">

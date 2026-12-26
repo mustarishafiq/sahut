@@ -17,7 +17,6 @@ import {
     TicketCheck,
     UserRound,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
     ReplyBlocked,
@@ -44,6 +43,7 @@ import {
     TicketNumber,
 } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
+import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -61,6 +61,7 @@ import {
     initials,
     listTime,
 } from '@/lib/chat';
+import { useStayAtBottom } from '@/hooks/use-stay-at-bottom';
 import { cn } from '@/lib/utils';
 import type {
     Bubble,
@@ -125,8 +126,6 @@ type Props = {
 
 /** What the page reloads while it is open, so new messages and status changes show up. */
 const LIVE = ['tickets', 'counts', 'selected'];
-
-const spring = { type: 'spring', stiffness: 520, damping: 38 } as const;
 
 function query(f: Filters, ticket?: number | null): string {
     const p = new URLSearchParams();
@@ -202,10 +201,10 @@ export default function Tickets(props: Props) {
                         : 'Tickets'
                 }
             />
-            <div className="flex h-full min-h-0 flex-1">
+            <div className="pane flex min-h-0 flex-1">
                 <aside
                     className={cn(
-                        'flex w-full min-w-0 flex-col border-r bg-card md:w-[22rem] md:shrink-0 lg:w-[26rem]',
+                        'flex w-full min-w-0 flex-col md:w-[19rem] md:shrink-0 md:border-r lg:w-[23rem]',
                         selected && 'hidden md:flex',
                     )}
                 >
@@ -271,13 +270,13 @@ function ListHeader({
     ];
 
     return (
-        <div className="border-b px-4 pt-5">
+        <div className="px-4 pt-4 pb-1">
             <div className="flex items-center gap-2">
-                <h1 className="text-lg font-semibold tracking-tight">
+                <h1 className="text-xl font-semibold tracking-tight">
                     Tickets
                 </h1>
                 {counts.urgent > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-2xs font-medium text-destructive tabular-nums">
+                    <span className="hidden items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-destructive tabular-nums lg:inline-flex">
                         {counts.urgent} high or urgent
                     </span>
                 )}
@@ -313,53 +312,18 @@ function ListHeader({
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
                     placeholder="Search tickets"
-                    className="h-9 w-full rounded-lg bg-muted pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                    className="h-10 w-full rounded-[0.625rem] border border-input bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none"
                 />
             </label>
 
-            <div
-                role="tablist"
-                aria-label="Tickets to show"
-                className="-mx-2 mt-2 flex overflow-x-auto"
-            >
-                {views.map((v) => {
-                    const on = filters.view === v.key;
-
-                    return (
-                        <button
-                            key={v.key}
-                            role="tab"
-                            aria-selected={on}
-                            onClick={() => go({ view: v.key })}
-                            className={cn(
-                                'relative flex shrink-0 items-center gap-1.5 rounded-md px-1.5 pt-2 pb-3 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                on && 'text-foreground',
-                            )}
-                        >
-                            {v.label}
-                            {v.count !== undefined && v.count > 0 && (
-                                <span
-                                    className={cn(
-                                        'rounded-full px-1.5 text-2xs leading-4 tabular-nums',
-                                        on
-                                            ? 'bg-foreground text-background'
-                                            : 'bg-foreground/[0.08]',
-                                    )}
-                                >
-                                    {v.count}
-                                </span>
-                            )}
-                            {on && (
-                                <motion.span
-                                    layoutId="tickets-view-line"
-                                    transition={spring}
-                                    className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-foreground"
-                                />
-                            )}
-                        </button>
-                    );
-                })}
-            </div>
+            <Segmented
+                id="tickets-view"
+                label="Tickets to show"
+                className="mt-3"
+                value={filters.view}
+                options={views}
+                onChange={(view) => go({ view })}
+            />
         </div>
     );
 }
@@ -413,19 +377,10 @@ function TicketList({
                                 aria-current={on ? 'page' : undefined}
                                 data-line={line?.color ?? 'cobalt'}
                                 className={cn(
-                                    'relative flex gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                    on &&
-                                        'bg-primary/[0.08] hover:bg-primary/[0.08]',
+                                    'flex gap-3 rounded-[0.625rem] px-2.5 py-3 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                    on && 'bg-accent hover:bg-accent',
                                 )}
                             >
-                                {on && (
-                                    <motion.span
-                                        layoutId="ticket-picked"
-                                        transition={spring}
-                                        aria-hidden
-                                        className="absolute top-3 bottom-3 left-0 w-[3px] rounded-full bg-primary"
-                                    />
-                                )}
                                 <Who
                                     name={t.conversation.name}
                                     className={cn(
@@ -445,7 +400,7 @@ function TicketList({
                                             {t.subject}
                                         </span>
                                         <span
-                                            className="ml-auto shrink-0 text-2xs text-muted-foreground tabular-nums"
+                                            className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums"
                                             title={`Opened ${new Date(t.opened_at).toLocaleString()}`}
                                         >
                                             {shortAge(
@@ -461,9 +416,6 @@ function TicketList({
                                                 priority={t.priority}
                                                 className="shrink-0"
                                             />
-                                        )}
-                                        {waiting && (
-                                            <Clock className="size-3.5 shrink-0 text-lamp" />
                                         )}
                                         <TicketNumber
                                             ticket={t}
@@ -543,7 +495,7 @@ function TicketList({
 
 function NothingPicked({ empty }: { empty: boolean }) {
     return (
-        <div className="thread-wall grid flex-1 place-items-center px-8 text-center">
+        <div className="grid flex-1 place-items-center px-8 text-center">
             <div>
                 <span className="mx-auto grid size-14 place-items-center rounded-2xl border bg-card text-muted-foreground">
                     <TicketCheck className="size-6" />
@@ -622,21 +574,6 @@ function Detail({
                                 <PriorityBadge priority={t.priority} />
                             </button>
                         </PriorityMenu>
-                        <span
-                            className="hidden min-w-0 truncate text-xs text-muted-foreground sm:inline"
-                            title={
-                                t.auto
-                                    ? `Opened automatically${t.rule_name ? ` by ${t.rule_name}` : ''}${t.matched_keyword ? ` (keyword: "${t.matched_keyword}")` : ''}`
-                                    : undefined
-                            }
-                        >
-                            opened {listTime(t.opened_at)}
-                            {t.opened_by
-                                ? ` by ${t.opened_by}`
-                                : t.auto
-                                  ? ` · Auto${t.matched_keyword ? ` ("${t.matched_keyword}")` : ''}`
-                                  : ''}
-                        </span>
                         <div className="ml-auto flex shrink-0 items-center gap-2">
                             <Button asChild variant="outline" size="sm">
                                 <Link href={`/inbox/${c.id}`}>
@@ -671,6 +608,21 @@ function Detail({
                         {t.subject}
                     </h2>
 
+                    <p
+                        className="mt-1 text-xs text-muted-foreground"
+                        title={
+                            t.auto
+                                ? `Opened automatically${t.rule_name ? ` by ${t.rule_name}` : ''}${t.matched_keyword ? ` (keyword: "${t.matched_keyword}")` : ''}`
+                                : undefined
+                        }
+                    >
+                        Opened {listTime(t.opened_at)}
+                        {t.opened_by
+                            ? ` by ${t.opened_by}`
+                            : t.auto
+                              ? ` · Auto${t.matched_keyword ? ` ("${t.matched_keyword}")` : ''}`
+                              : ''}
+                    </p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <StatusMenu
                             value={t.status}
@@ -783,7 +735,7 @@ function Detail({
             {s.requester && (
                 <aside
                     aria-label="Requester"
-                    className="hidden w-80 shrink-0 overflow-x-hidden overflow-y-auto border-l bg-card xl:block"
+                    className="hidden w-72 shrink-0 overflow-x-hidden overflow-y-auto border-l bg-card xl:block"
                 >
                     <RequesterDetails
                         key={`${c.id}-${s.requester.profile?.updated_at}`}
@@ -859,7 +811,6 @@ type Item =
 
 /** The chat and the team's notes, by time, with a box to answer or add a note. */
 function Thread({ s, line }: { s: Selected; line: Device | undefined }) {
-    const scroller = useRef<HTMLDivElement>(null);
     const byEmail = line?.channel === 'email';
     const items = useMemo<Item[]>(
         () =>
@@ -887,21 +838,16 @@ function Thread({ s, line }: { s: Selected; line: Device | undefined }) {
     );
     const last = `${items.at(-1)?.at}-${items.length}`;
 
-    useLayoutEffect(() => {
-        const el = scroller.current;
-
-        if (el) {
-            el.scrollTop = el.scrollHeight;
-        }
-    }, [last]);
+    const { scroller, onScroll } = useStayAtBottom(last);
 
     return (
         <>
             <div
                 ref={scroller}
+                onScroll={onScroll}
                 className={cn(
                     'min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-7',
-                    byEmail ? 'bg-background' : 'thread-wall',
+                    byEmail && 'bg-background',
                 )}
             >
                 {items.length === 0 && (
@@ -983,7 +929,7 @@ function Bubbled({
         >
             <div
                 className={cn(
-                    'relative max-w-[min(32rem,82%)] rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-[0_1px_1px_rgb(16_24_36/0.06)]',
+                    'relative max-w-[min(32rem,82%)] rounded-2xl px-3 py-2 text-sm leading-relaxed',
                     m.reactions.length > 0 && 'mb-3',
                     mine
                         ? 'rounded-tr-md bg-bubble-out'
@@ -995,14 +941,14 @@ function Bubbled({
                     <p
                         className={cn(
                             'mb-0.5 text-xs font-semibold',
-                            mine ? 'text-(--line)' : 'text-muted-foreground',
+                            mine ? 'text-primary' : 'text-muted-foreground',
                         )}
                     >
                         {m.sender}
                     </p>
                 )}
                 {m.quoted && (
-                    <blockquote className="mb-1.5 line-clamp-3 rounded-lg border-l-[3px] border-(--line) bg-foreground/[0.04] px-2.5 py-1.5 text-muted-foreground">
+                    <blockquote className="mb-1.5 line-clamp-3 rounded-lg bg-foreground/[0.04] px-2.5 py-1.5 text-muted-foreground">
                         {m.quoted}
                     </blockquote>
                 )}
@@ -1023,16 +969,14 @@ function Bubbled({
                             {attachment}
                         </span>
                     ))}
-                {m.body && (
-                    <span className="block break-words whitespace-pre-wrap">
-                        {m.body}
+                <span className="flow-root break-words whitespace-pre-wrap">
+                    {m.body}
+                    <span className="float-right mt-1 ml-3 text-2xs text-muted-foreground tabular-nums">
+                        {m.status === 'failed'
+                            ? `Not sent${m.error ? `: ${m.error}` : ''} · `
+                            : ''}
+                        {clockTime(m.at)}
                     </span>
-                )}
-                <span className="mt-0.5 block text-right text-2xs text-muted-foreground tabular-nums">
-                    {m.status === 'failed'
-                        ? `Not sent${m.error ? `: ${m.error}` : ''} · `
-                        : ''}
-                    {clockTime(m.at)}
                 </span>
                 {m.reactions.length > 0 && (
                     <Reactions list={m.reactions} mine={mine} />
@@ -1221,10 +1165,10 @@ function Reply({
                 </div>
 
                 {!noting && connected && quote && (
-                    <div className="mb-2 flex items-center gap-2 rounded-xl border-l-[3px] border-(--line) bg-foreground/[0.05] px-3 py-2 text-sm">
+                    <div className="mb-2 flex items-center gap-2 rounded-xl bg-foreground/[0.05] px-3 py-2 text-sm">
                         <ReplyIcon className="size-4 shrink-0 text-muted-foreground" />
                         <span className="min-w-0 flex-1">
-                            <span className="block text-xs font-semibold text-(--line)">
+                            <span className="block text-xs font-semibold text-primary">
                                 Replying to {quote.sender ?? 'message'}
                             </span>
                             <span className="block truncate text-muted-foreground">
@@ -1259,7 +1203,7 @@ function Reply({
                             'flex items-end gap-1.5 rounded-2xl border p-1.5 transition-[box-shadow,border-color]',
                             noting
                                 ? 'border-lamp/40 bg-lamp/[0.06] focus-within:ring-3 focus-within:ring-lamp/20'
-                                : 'bg-background focus-within:border-(--line)/50 focus-within:ring-3 focus-within:ring-(--line)/15',
+                                : 'border-input bg-card focus-within:border-primary/50 focus-within:ring-3 focus-within:ring-primary/10',
                         )}
                     >
                         <textarea
@@ -1310,7 +1254,7 @@ function Reply({
                                     'shrink-0 rounded-xl',
                                     noting
                                         ? 'bg-lamp text-[#2b1d00] hover:bg-lamp/90'
-                                        : 'bg-(--line) text-white hover:bg-(--line)/90',
+                                        : 'bg-primary text-primary-foreground hover:bg-primary/90',
                                 )}
                             >
                                 {noting ? <Check /> : <SendHorizontal />}

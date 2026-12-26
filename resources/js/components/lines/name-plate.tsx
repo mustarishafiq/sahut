@@ -29,7 +29,7 @@ export function NamePlate({
     return (
         <div
             data-line={color}
-            className="shrink-0 border-b bg-(--line-soft) px-6 pt-5 pb-4 transition-colors"
+            className="shrink-0 border-b px-6 pt-5 pb-4 transition-colors"
         >
             <DialogTitle className="text-sm font-medium text-muted-foreground">
                 {title}

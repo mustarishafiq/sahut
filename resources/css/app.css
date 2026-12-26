@@ -8,23 +8,20 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Sahut design system ("Sentral").
+ * Sahut design system.
  *
- * The idea: a switchboard. Many WhatsApp numbers come into one room, so every number ("talian")
- * owns a colour, and everything that came through it carries that colour as a thin tab:
- * conversation rows, the thread header, the reply box. Everything else stays quiet ink on cool paper.
+ * Calm and plain: white panes on a pale grey ground, one typeface, one green for whatever
+ * wants attention (main actions, unread counts, the team's own messages). A line is told
+ * apart by a small dot in its colour and nothing bigger.
  *
- * Surfaces in three depths:
- *   paper  (--background)  the room itself
- *   sheet  (--card)        panes you work in: list, thread, cards
- *   glass  (.glass*)       anything that floats over the work: menus, popovers, selects,
- *                          tooltips, dialogs, toasts. Translucent, blurred, with a lit top edge,
- *                          so you keep seeing the conversation under it.
+ *   ground (--background)  behind everything, the menu included
+ *   pane   (--card)        what you work in: list, thread, cards
+ *   float  (.glass*)       menus, popovers, dialogs, panels, toasts: solid, with a soft shadow
  */
 
 @theme {
     --font-sans:
-        'Onest', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-sm: 0.375rem;
@@ -78,52 +75,51 @@
 }
 
 :root {
-    --background: #edf0f3;
-    --foreground: #16202c;
+    --background: #f5f6f6;
+    --foreground: #1b1f1e;
     --card: #ffffff;
-    --card-foreground: #16202c;
+    --card-foreground: #1b1f1e;
     --popover: #ffffff;
-    --popover-foreground: #16202c;
-    --primary: #2b48c6;
+    --popover-foreground: #1b1f1e;
+    --primary: #0f6b52;
     --primary-foreground: #ffffff;
-    --secondary: #e5e9ef;
-    --secondary-foreground: #16202c;
-    --muted: #e9edf2;
-    --muted-foreground: #5a6576;
-    --accent: #eaeef5;
-    --accent-foreground: #16202c;
-    --destructive: #c8352b;
-    --destructive-foreground: #c8352b;
-    --border: #d9dee5;
-    --input: #cdd3dc;
-    --ring: #2b48c6;
-    --lamp: #e39a0b;
-    --ok: #1f9d55;
-    --bubble-in: #ffffff;
-    --bubble-out: #e3e9fb;
+    --secondary: #eceeee;
+    --secondary-foreground: #1b1f1e;
+    --muted: #eef0ef;
+    --muted-foreground: #5c6563;
+    --accent: #edf0ef;
+    --accent-foreground: #1b1f1e;
+    --destructive: #b93a2b;
+    --destructive-foreground: #b93a2b;
+    --border: #e6e9e8;
+    --input: #d3d8d6;
+    --ring: #0f6b52;
+    --lamp: #d9a514;
+    --ok: #1a8a5f;
+    --bubble-in: #f0f2f1;
+    --bubble-out: #e4f1ec;
     --radius: 0.75rem;
 
     /* Number colours. --line is set per element from data-line. */
-    --line-cobalt: #3557d6;
-    --line-teal: #0e8f84;
-    --line-plum: #8e3aae;
-    --line-ember: #d3541b;
-    --line-moss: #4f8a1e;
-    --line-rose: #c8336a;
-    --line-lagoon: #0c8baa;
-    --line-saffron: #c98a00;
+    --line-cobalt: #3b6fd4;
+    --line-teal: #1f8f86;
+    --line-plum: #7a5bc7;
+    --line-ember: #d9663a;
+    --line-moss: #5f8f2c;
+    --line-rose: #c24a77;
+    --line-lagoon: #2b8dad;
+    --line-saffron: #b58a12;
 
     /* Glass */
-    --glass-tint: rgb(255 255 255 / 0.68);
-    --glass-tint-strong: rgb(255 255 255 / 0.82);
-    --glass-edge: rgb(22 32 44 / 0.1);
-    --glass-highlight: rgb(255 255 255 / 0.75);
+    --glass-tint: #ffffff;
+    --glass-tint-strong: #ffffff;
+    --glass-edge: rgb(27 31 30 / 0.09);
+    --glass-highlight: transparent;
     --glass-shadow:
-        0 1px 2px rgb(16 24 36 / 0.06), 0 8px 16px -6px rgb(16 24 36 / 0.12),
-        0 24px 48px -16px rgb(16 24 36 / 0.22);
-    --tip-tint: rgb(22 32 44 / 0.8);
-    --tip-text: #f3f6f9;
-    --scrim: rgb(16 24 36 / 0.22);
+        0 1px 2px rgb(20 30 28 / 0.05), 0 12px 32px -12px rgb(20 30 28 / 0.22);
+    --tip-tint: #1b1f1e;
+    --tip-text: #f5f6f6;
+    --scrim: rgb(20 30 28 / 0.4);
 
     --chart-1: var(--line-cobalt);
     --chart-2: var(--line-teal);
@@ -131,69 +127,68 @@
     --chart-4: var(--line-plum);
     --chart-5: var(--line-ember);
 
-    --sidebar: #f6f8fa;
-    --sidebar-foreground: #16202c;
-    --sidebar-primary: #2b48c6;
+    --sidebar: #f5f6f6;
+    --sidebar-foreground: #1b1f1e;
+    --sidebar-primary: #0f6b52;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e5e9ef;
-    --sidebar-accent-foreground: #16202c;
-    --sidebar-border: #d9dee5;
-    --sidebar-ring: #2b48c6;
+    --sidebar-accent: #e5e9e7;
+    --sidebar-accent-foreground: #1b1f1e;
+    --sidebar-border: #e6e9e8;
+    --sidebar-ring: #0f6b52;
 }
 
 .dark {
-    --background: #121821;
-    --foreground: #e5eaf0;
-    --card: #19202a;
-    --card-foreground: #e5eaf0;
-    --popover: #1e2631;
-    --popover-foreground: #e5eaf0;
-    --primary: #7891ff;
-    --primary-foreground: #0f1630;
-    --secondary: #232c38;
-    --secondary-foreground: #e5eaf0;
-    --muted: #212934;
-    --muted-foreground: #8f9aaa;
-    --accent: #252f3c;
-    --accent-foreground: #e5eaf0;
-    --destructive: #f0645a;
-    --destructive-foreground: #f0645a;
-    --border: #29323f;
-    --input: #343e4c;
-    --ring: #7891ff;
-    --lamp: #f2b33d;
-    --ok: #44c07a;
-    --bubble-in: #212a36;
-    --bubble-out: #263559;
+    --background: #121415;
+    --foreground: #ecefee;
+    --card: #1a1d1e;
+    --card-foreground: #eceeee;
+    --popover: #202425;
+    --popover-foreground: #eceeee;
+    --primary: #6fcfa9;
+    --primary-foreground: #10211a;
+    --secondary: #262b2c;
+    --secondary-foreground: #eceeee;
+    --muted: #24292a;
+    --muted-foreground: #9fa8a5;
+    --accent: #262b2c;
+    --accent-foreground: #eceeee;
+    --destructive: #f08272;
+    --destructive-foreground: #f08272;
+    --border: #2c3133;
+    --input: #3c4345;
+    --ring: #6fcfa9;
+    --lamp: #d9b23f;
+    --ok: #6fcfa9;
+    --bubble-in: #272c2e;
+    --bubble-out: #21443a;
 
-    --line-cobalt: #7088f0;
-    --line-teal: #3cbcae;
-    --line-plum: #c07ad9;
-    --line-ember: #f08a57;
-    --line-moss: #8cc152;
-    --line-rose: #ec6f9a;
-    --line-lagoon: #4cc0da;
-    --line-saffron: #e8b43a;
+    --line-cobalt: #6e9bee;
+    --line-teal: #4fbdb1;
+    --line-plum: #a68ceb;
+    --line-ember: #ee8a62;
+    --line-moss: #98c262;
+    --line-rose: #e886a8;
+    --line-lagoon: #5cbbd6;
+    --line-saffron: #d9b23f;
 
-    --glass-tint: rgb(32 40 52 / 0.62);
-    --glass-tint-strong: rgb(32 40 52 / 0.8);
-    --glass-edge: rgb(255 255 255 / 0.08);
-    --glass-highlight: rgb(255 255 255 / 0.08);
+    --glass-tint: #202425;
+    --glass-tint-strong: #1f2324;
+    --glass-edge: rgb(255 255 255 / 0.09);
+    --glass-highlight: transparent;
     --glass-shadow:
-        0 1px 2px rgb(0 0 0 / 0.3), 0 10px 20px -8px rgb(0 0 0 / 0.45),
-        0 28px 56px -18px rgb(0 0 0 / 0.6);
-    --tip-tint: rgb(229 234 240 / 0.86);
-    --tip-text: #16202c;
-    --scrim: rgb(5 8 12 / 0.45);
+        0 1px 2px rgb(0 0 0 / 0.3), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+    --tip-tint: #eceeee;
+    --tip-text: #1b1f1e;
+    --scrim: rgb(0 0 0 / 0.6);
 
-    --sidebar: #161d26;
-    --sidebar-foreground: #e5eaf0;
-    --sidebar-primary: #7891ff;
-    --sidebar-primary-foreground: #0f1630;
-    --sidebar-accent: #232c38;
-    --sidebar-accent-foreground: #e5eaf0;
-    --sidebar-border: #29323f;
-    --sidebar-ring: #7891ff;
+    --sidebar: #121415;
+    --sidebar-foreground: #eceeee;
+    --sidebar-primary: #6fcfa9;
+    --sidebar-primary-foreground: #10211a;
+    --sidebar-accent: #24292a;
+    --sidebar-accent-foreground: #eceeee;
+    --sidebar-border: #2c3133;
+    --sidebar-ring: #6fcfa9;
 }
 
 /*
@@ -209,7 +204,7 @@
     --who-soft: oklch(0.8 0.1 var(--who) / 0.14);
 }
 
-/* A number's colour, from data-line="cobalt" etc. Use var(--line) and var(--line-soft). */
+/* A line's colour, from data-line="cobalt" etc. Use var(--line) and var(--line-soft). */
 [data-line] {
     --line: var(--line-cobalt);
     --line-soft: color-mix(in oklab, var(--line) 14%, transparent);
@@ -237,14 +232,12 @@
 }
 
 /*
- * Glass. Menus, popovers, selects and dialogs use glass; tooltips use glass-tip;
- * the dim layer behind a dialog uses glass-scrim; bars over scrolling content use glass-bar.
+ * What floats over the work. Menus, popovers and selects use glass; dialogs and panels glass-strong;
+ * tooltips glass-tip; the dim layer behind a dialog glass-scrim; docked bars glass-bar.
  */
 @utility glass {
     background-color: var(--glass-tint);
     color: var(--popover-foreground);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8);
-    backdrop-filter: blur(22px) saturate(1.8);
     border: 1px solid var(--glass-edge);
     box-shadow:
         inset 0 1px 0 0 var(--glass-highlight),
@@ -254,8 +247,6 @@
 @utility glass-strong {
     background-color: var(--glass-tint-strong);
     color: var(--popover-foreground);
-    -webkit-backdrop-filter: blur(28px) saturate(1.8);
-    backdrop-filter: blur(28px) saturate(1.8);
     border: 1px solid var(--glass-edge);
     box-shadow:
         inset 0 1px 0 0 var(--glass-highlight),
@@ -265,8 +256,6 @@
 @utility glass-tip {
     background-color: var(--tip-tint);
     color: var(--tip-text);
-    -webkit-backdrop-filter: blur(14px) saturate(1.5);
-    backdrop-filter: blur(14px) saturate(1.5);
     box-shadow:
         inset 0 0 0 1px rgb(255 255 255 / 0.08),
         0 6px 16px -6px rgb(16 24 36 / 0.35);
@@ -274,41 +263,10 @@
 
 @utility glass-scrim {
     background-color: var(--scrim);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
 }
 
 @utility glass-bar {
-    background-color: color-mix(in oklab, var(--card) 78%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.6);
-    backdrop-filter: blur(18px) saturate(1.6);
-}
-
-/* Without backdrop blur, translucent panels are hard to read: fall back to solid. */
-@supports not (
-    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-) {
-    .glass,
-    .glass-strong {
-        background-color: var(--popover);
-    }
-    .glass-tip {
-        background-color: var(--foreground);
-        color: var(--background);
-    }
-    .glass-bar {
-        background-color: var(--card);
-    }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-    .glass,
-    .glass-strong {
-        background-color: var(--popover);
-    }
-    .glass-bar {
-        background-color: var(--card);
-    }
+    background-color: var(--card);
 }
 
 @layer base {
@@ -322,10 +280,6 @@
         display: none;
     }
 
-    html {
-        font-feature-settings: 'cv11';
-    }
-
     body {
         @apply bg-background text-foreground;
         -webkit-font-smoothing: antialiased;
@@ -337,16 +291,14 @@
 }
 
 @layer components {
-    /* Behind messages: a subtle WhatsApp-style doodle wallpaper, so the glass bars over it read as glass. */
-    .thread-wall {
-        background-color: var(--background);
-        background-image: url('/images/chat-doodle-light.svg');
-        background-repeat: repeat;
-        background-size: 320px 320px;
+    /* A pane that holds a whole page (Inbox, Tickets): edge to edge on phones, set into the ground elsewhere. */
+    .pane {
+        @apply bg-card md:my-2 md:mr-2 md:overflow-hidden md:rounded-2xl md:border;
     }
 
-    .dark .thread-wall {
-        background-image: url('/images/chat-doodle-dark.svg');
+    /* A row of choices where one is on: a grey track with the choice lying on it. */
+    .segment {
+        @apply flex rounded-[0.625rem] bg-muted p-[3px];
     }
 }
 

@@ -219,7 +219,7 @@ export function ConnectDialog({
                                             }) => (
                                                 <label
                                                     key={key}
-                                                    className="cursor-pointer rounded-xl border p-3 transition-colors hover:bg-foreground/[0.04] has-checked:border-primary has-checked:bg-primary/[0.08] has-focus-visible:ring-2 has-focus-visible:ring-ring"
+                                                    className="cursor-pointer rounded-xl border p-2.5 transition-colors hover:bg-foreground/[0.04] has-checked:border-primary has-checked:bg-primary/[0.08] has-focus-visible:ring-2 has-focus-visible:ring-ring sm:p-3"
                                                 >
                                                     <input
                                                         type="radio"
@@ -233,7 +233,7 @@ export function ConnectDialog({
                                                         className="peer sr-only"
                                                     />
                                                     <Icon className="size-5 text-muted-foreground peer-checked:text-primary" />
-                                                    <span className="mt-2.5 block text-sm leading-tight font-medium">
+                                                    <span className="mt-2.5 block text-[0.8125rem] leading-tight font-medium sm:text-sm">
                                                         {title}
                                                     </span>
                                                     <span className="mt-1 hidden text-xs text-muted-foreground sm:block">

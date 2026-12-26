@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class Reports
 {
-    public const PERIODS = ['today' => 'Today', '7d' => 'Last 7 days', '30d' => 'Last 30 days'];
+    public const PERIODS = ['today' => 'Today', '7d' => '7 days', '30d' => '30 days'];
 
     /** @var Collection<int, array{start: CarbonImmutable, minutes: ?float, user_id: ?int, device_id: int}>|null */
     private ?Collection $turns = null;
