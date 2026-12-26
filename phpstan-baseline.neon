@@ -1,0 +1,1873 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/AlertController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AlertController\:\:props\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/AlertController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\AlertController\:\:summary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/AlertController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Cannot assign offset string to array\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Cannot unset offset string on array\{\}\|string\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:content\(\) has parameter \$m with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:echo\(\) has parameter \$echo with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:echo\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:interactiveText\(\) has parameter \$i with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:message\(\) has parameter \$contacts with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:message\(\) has parameter \$m with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:message\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:react\(\) has parameter \$m with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:status\(\) has parameter \$s with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:status\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:templateText\(\) has parameter \$m with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\CloudWebhookController\:\:templateText\(\) has parameter \$template with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Offset ''app_secret'' on string\|null in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Offset ''app_secret'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 2
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Http/Controllers/CloudWebhookController.php
+
+		-
+			message: '#^Offset ''app_secret''\|''client_secret''\|''password''\|''token'' does not exist on array\{\}\|string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Offset ''imap_host'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Offset ''provider'' on array\{\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Offset ''provider'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Offset ''smtp_host'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Offset string on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Property App\\Models\\Device\:\:\$config \(string\|null\) does not accept array\<mixed, mixed\>\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Http/Controllers/ConnectedLineController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:resolve\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Device\:\:\$messages_max_sent_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DeviceController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Device\:\:\$open_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/DeviceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\DeviceController\:\:connection\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/DeviceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\DeviceController\:\:sync\(\) has parameter \$session with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/DeviceController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\DeviceController\:\:sync\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/DeviceController.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_intersect_key expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/DeviceController.php
+
+		-
+			message: '#^Cannot assign offset string to array\|string\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: app/Http/Controllers/GatewayWebhookController.php
+
+		-
+			message: '#^Cannot unset offset string on array\{\}\|string\.$#'
+			identifier: unset.offset
+			count: 1
+			path: app/Http/Controllers/GatewayWebhookController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\GatewayWebhookController\:\:react\(\) has parameter \$p with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/GatewayWebhookController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$session_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$wa_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$wa_key\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toItem\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:toBubble\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array, Closure\(App\\Models\\Note\)\: array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Parameter \#1 \$device of method App\\Services\\WhatsAppCloud\:\:markRead\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/InboxController.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Conversation\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Conversation\>\:\:labels\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/LabelController.php
+
+		-
+			message: '#^Parameter \#1 \$page of static method App\\Support\\McpResponse\:\:page\(\) expects Illuminate\\Pagination\\LengthAwarePaginator, Illuminate\\Contracts\\Pagination\\LengthAwarePaginator given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/Mcp/V1/ConversationController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Mcp/V1/ConversationController.php
+
+		-
+			message: '#^Parameter \#1 \$page of static method App\\Support\\McpResponse\:\:page\(\) expects Illuminate\\Pagination\\LengthAwarePaginator, Illuminate\\Contracts\\Pagination\\LengthAwarePaginator given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Mcp/V1/OverviewController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isEmail\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/MessageController.php
+
+		-
+			message: '#^Parameter \$quote of method App\\Services\\ReplySender\:\:send\(\) expects App\\Models\\Message\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/MessageController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$body\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/NoteController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:mentioned\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/NoteController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/TemplateController.php
+
+		-
+			message: '#^Parameter \#1 \$device of method App\\Services\\WhatsAppCloud\:\:templates\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Http/Controllers/TemplateController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$assignee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$device_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:openTicket\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:replyInfo\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toRow\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\TicketController\:\:detail\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Parameter \#1 \$conversation of static method App\\Models\\Requester\:\:infoFor\(\) expects App\\Models\\Conversation, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/TicketController.php
+
+		-
+			message: '#^Parameter \#2 \$device of method App\\Services\\AutoTicketService\:\:simulate\(\) expects App\\Models\\Device\|null, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Device\>\|Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/TicketRuleController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:withAccessToken\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Middleware/AuthenticateMcpClient.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\ListConversationsRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/ListConversationsRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\MessageFeedRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/MessageFeedRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\PageRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/PageRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\SendMessageRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/SendMessageRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\SendToNumberRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/SendToNumberRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\UpdateConversationRequest\:\:after\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/UpdateConversationRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Mcp\\V1\\UpdateConversationRequest\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Requests/Mcp/V1/UpdateConversationRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Mcp\\V1\\AgentResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Mcp/V1/AgentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\Mcp\\V1\\AgentResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Mcp/V1/AgentResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\Mcp\\V1\\AgentResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/Mcp/V1/AgentResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Mcp/V1/AlertResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\Mcp\\V1\\AlertResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/Mcp/V1/AlertResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$channel\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Mcp/V1/ConversationResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/Mcp/V1/ConversationResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/Mcp/V1/ConversationResource.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Resources/Mcp/V1/ConversationResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\Mcp\\V1\\ConversationResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/Mcp/V1/ConversationResource.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Http/Resources/Mcp/V1/LineResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\Mcp\\V1\\LineResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/Mcp/V1/LineResource.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Http/Resources/Mcp/V1/MessageResource.php
+
+		-
+			message: '#^Method App\\Http\\Resources\\Mcp\\V1\\MessageResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Http/Resources/Mcp/V1/MessageResource.php
+
+		-
+			message: '#^Method App\\Mcp\\Documentation\\McpV1Endpoints\:\:entry\(\) has parameter \$errors with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Mcp/Documentation/McpV1Endpoints.php
+
+		-
+			message: '#^Method App\\Mcp\\Documentation\\McpV1Endpoints\:\:entry\(\) has parameter \$example with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Mcp/Documentation/McpV1Endpoints.php
+
+		-
+			message: '#^Method App\\Mcp\\Documentation\\McpV1Endpoints\:\:entry\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Mcp/Documentation/McpV1Endpoints.php
+
+		-
+			message: '#^Method App\\Mcp\\Documentation\\McpV1Endpoints\:\:entry\(\) has parameter \$params with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Mcp/Documentation/McpV1Endpoints.php
+
+		-
+			message: '#^Method App\\Mcp\\Documentation\\McpV1Endpoints\:\:entry\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Mcp/Documentation/McpV1Endpoints.php
+
+		-
+			message: '#^Method App\\Mcp\\Documentation\\McpV1Endpoints\:\:param\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Mcp/Documentation/McpV1Endpoints.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isEmail\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:toChip\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\HigherOrderCollectionProxy\<string, Illuminate\\Database\\Eloquent\\Model, Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\>\:\:toChip\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:assignee\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:device\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:labels\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:messages\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:notes\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:openTicket\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasOne does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:replyInfo\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:tickets\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:toRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Device.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Device.php
+
+		-
+			message: '#^Method App\\Models\\Device\:\:conversations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Device.php
+
+		-
+			message: '#^Method App\\Models\\Device\:\:messages\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasManyThrough does not specify its types\: TRelatedModel, TIntermediateModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Device.php
+
+		-
+			message: '#^Method App\\Models\\Device\:\:scopeLinked\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Device.php
+
+		-
+			message: '#^Method App\\Models\\Device\:\:ticketRule\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Device.php
+
+		-
+			message: '#^Method App\\Models\\Device\:\:toCard\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Device.php
+
+		-
+			message: '#^Method App\\Models\\Label\:\:conversations\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Label.php
+
+		-
+			message: '#^Method App\\Models\\Label\:\:toChip\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Label.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/LineAlert.php
+
+		-
+			message: '#^Method App\\Models\\LineAlert\:\:toRow\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/LineAlert.php
+
+		-
+			message: '#^Method App\\Models\\LineAlert\:\:via\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/LineAlert.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Method App\\Models\\Message\:\:conversation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Method App\\Models\\Message\:\:toBubble\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Method App\\Models\\Message\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Offset ''cc'' on non\-falsy\-string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Offset ''from'' on non\-falsy\-string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Offset ''history'' on non\-falsy\-string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Offset ''subject'' on non\-falsy\-string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Offset ''to'' on non\-falsy\-string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{emoji\: mixed, by\: mixed\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Parameter \#2 \$array of function array_map expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Message.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Note.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Note.php
+
+		-
+			message: '#^Method App\\Models\\Note\:\:conversation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Note.php
+
+		-
+			message: '#^Method App\\Models\\Note\:\:mentioned\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Note.php
+
+		-
+			message: '#^Method App\\Models\\Note\:\:toItem\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Note.php
+
+		-
+			message: '#^Method App\\Models\\Note\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Note.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Method App\\Models\\Requester\:\:editor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Method App\\Models\\Requester\:\:infoFor\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Method App\\Models\\Requester\:\:toPanel\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Conversation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Conversation\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: method.unresolvableReturnType
+			count: 1
+			path: app/Models/Requester.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Models/Setting.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:conversation\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:opener\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:resolver\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:rule\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:scopeUnresolved\(\) has parameter \$query with generic class Illuminate\\Database\\Eloquent\\Builder but does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:toChip\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\Ticket\:\:toItem\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Method App\\Models\\TicketRule\:\:devices\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/TicketRule.php
+
+		-
+			message: '#^Method App\\Models\\TicketRule\:\:tickets\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Models/TicketRule.php
+
+		-
+			message: '#^Method App\\Models\\TicketRule\:\:toItem\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Models/TicketRule.php
+
+		-
+			message: '#^Parameter \#1 \$array \(array\{\}\|string\) to function array_values is empty, call has no effect\.$#'
+			identifier: arrayValues.empty
+			count: 2
+			path: app/Models/TicketRule.php
+
+		-
+			message: '#^Parameter \#1 \$array of function array_values expects array, array\|string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Models/TicketRule.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Argument of an invalid type array\|string supplied for foreach, only iterables are supported\.$#'
+			identifier: foreach.nonIterable
+			count: 2
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 2
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Method App\\Services\\AutoTicketService\:\:evaluate\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Method App\\Services\\AutoTicketService\:\:evaluate\(\) should return App\\Models\\Ticket\|null but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Method App\\Services\\AutoTicketService\:\:isMentioned\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Method App\\Services\\AutoTicketService\:\:match\(\) has parameter \$payload with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Parameter \#1 \$rule of method App\\Services\\AutoTicketService\:\:match\(\) expects App\\Models\\TicketRule, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Parameter \#2 \$keywords of method App\\Services\\AutoTicketService\:\:findKeyword\(\) expects list\<string\>, array\{\}\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/AutoTicketService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Email/EmailFetcher.php
+
+		-
+			message: '#^Offset ''provider'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailFetcher.php
+
+		-
+			message: '#^Parameter \#2 \$conversation of method App\\Services\\InboundRecorder\:\:record\(\) expects App\\Models\\Conversation, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Email/EmailFetcher.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between '''' and ''microsoft'' will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Email/EmailFetcher.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>conversation" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Email/EmailFetcher.php
+
+		-
+			message: '#^Method App\\Services\\Email\\EmailMailbox\:\:fetch\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/EmailMailbox.php
+
+		-
+			message: '#^Method App\\Services\\Email\\EmailParser\:\:address\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/EmailParser.php
+
+		-
+			message: '#^Method App\\Services\\Email\\EmailParser\:\:addresses\(\) has parameter \$list with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/EmailParser.php
+
+		-
+			message: '#^Method App\\Services\\Email\\EmailParser\:\:parse\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/EmailParser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Cannot call method copy\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Method App\\Services\\Email\\EmailSender\:\:lastIncoming\(\) should return App\\Models\\Message\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Method App\\Services\\Email\\EmailSender\:\:send\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Offset ''cc'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Offset ''from'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Offset ''reply_to'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Offset ''to'' on array\{\}\|string on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Parameter \#1 \$device of method App\\Services\\Email\\EmailMailbox\:\:send\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Parameter \#1 \$device of static method App\\Services\\Email\\EmailFetcher\:\:mailbox\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Email/EmailSender.php
+
+		-
+			message: '#^Constant App\\Services\\Email\\GraphMailbox\:\:MAX_BYTES is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Constant App\\Services\\Email\\GraphMailbox\:\:PER_RUN is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Method App\\Services\\Email\\GraphMailbox\:\:fetch\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Offset ''client_id'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Offset ''client_secret'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Offset ''since'' on string\|null in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Offset ''tenant_id'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Services/Email/GraphMailbox.php
+
+		-
+			message: '#^Constant App\\Services\\Email\\ImapMailbox\:\:MAX_BYTES is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Constant App\\Services\\Email\\ImapMailbox\:\:PER_RUN is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Method App\\Services\\Email\\ImapMailbox\:\:fetch\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''imap_host'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''imap_port'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''last_uid'' on string\|null in isset\(\) does not exist\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''password'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''provider'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''smtp_host'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''smtp_port'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Offset ''username'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between '''' and ''gmail'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Services/Email/ImapMailbox.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$from_me\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/InboundRecorder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/InboundRecorder.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/InboundRecorder.php
+
+		-
+			message: '#^Method App\\Services\\InboundRecorder\:\:record\(\) should return App\\Models\\Message but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/InboundRecorder.php
+
+		-
+			message: '#^Parameter \#3 \$message of method App\\Services\\AutoTicketService\:\:evaluate\(\) expects App\\Models\\Message, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/InboundRecorder.php
+
+		-
+			message: '#^Cannot call method lte\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Services/LineMonitor.php
+
+		-
+			message: '#^Cannot call method timezone\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/LineMonitor.php
+
+		-
+			message: '#^Method App\\Services\\LineMonitor\:\:check\(\) should return array\{offline\: array\<string\>, online\: array\<string\>, gateway\: string\|null\} but returns non\-empty\-array\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Services/LineMonitor.php
+
+		-
+			message: '#^Method App\\Services\\LineMonitor\:\:checkConnected\(\) has parameter \$report with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/LineMonitor.php
+
+		-
+			message: '#^Ternary operator condition is always true\.$#'
+			identifier: ternary.alwaysTrue
+			count: 1
+			path: app/Services/LineMonitor.php
+
+		-
+			message: '#^Method App\\Services\\Mcp\\ChatService\:\:alerts\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Mcp/ChatService.php
+
+		-
+			message: '#^Method App\\Services\\Mcp\\ChatService\:\:conversations\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Mcp/ChatService.php
+
+		-
+			message: '#^Method App\\Services\\Mcp\\ChatService\:\:messages\(\) return type with generic interface Illuminate\\Contracts\\Pagination\\LengthAwarePaginator does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Mcp/ChatService.php
+
+		-
+			message: '#^Method App\\Services\\Mcp\\ChatService\:\:summary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Mcp/ChatService.php
+
+		-
+			message: '#^Offset ''onlyAdminsCanSend'' on array\{id\: string, name\: string\|null, size\: int\|null, onlyAdminsCanSend\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Mcp/ChatService.php
+
+		-
+			message: '#^Offset ''status'' might not exist on array\{status\?\: string, line_id\?\: int, search\?\: string, unread_only\?\: bool, handled_by_id\?\: int, sort_by\?\: string, sort_order\?\: string, per_page\?\: int\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/Mcp/ChatService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$session_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isCloud\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isEmail\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Method App\\Services\\ReplySender\:\:save\(\) has parameter \$attributes with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Method App\\Services\\ReplySender\:\:save\(\) should return App\\Models\\Message but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Method App\\Services\\ReplySender\:\:sendTemplate\(\) has parameter \$template with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Parameter \#2 \$type of method App\\Services\\WhatsAppCloud\:\:sendMedia\(\) expects ''audio''\|''document''\|''image''\|''video'', string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Parameter \#3 \$bytes of method App\\Services\\Email\\EmailSender\:\:send\(\) expects string\|null, string\|false\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Parameter \#3 \$type of method App\\Services\\WhatsAppGateway\:\:sendMedia\(\) expects ''audio''\|''document''\|''image''\|''video'', string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ReplySender.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:unresolved\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:busiestHour\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:hours\(\) should return list\<int\> but returns non\-empty\-array\<int, int\<0, max\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:lines\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:median\(\) has parameter \$values with generic class Illuminate\\Support\\Collection but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:summary\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:team\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:ticketReport\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:tickets\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Method App\\Services\\Reports\:\:turns\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: float, Closure\(App\\Models\\Ticket\)\: float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\LazyCollection\<\(int\|string\),Illuminate\\Support\\LazyCollection\<int, stdClass\>\>\:\:each\(\) expects callable\(Illuminate\\Support\\LazyCollection\<int, stdClass\>, int\|string\)\: mixed, Closure\(Illuminate\\Support\\Collection\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Reports.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:app\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:connected\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:extensions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:extras\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:folders\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:functions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:item\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:limits\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:run\(\) should return list\<array\{title\: string, items\: list\<array\{label\: string, status\: string, detail\: string, fix\: string\|null\}\>\}\> but returns array\{array\{title\: ''PHP on this server'', items\: array\}, array\{title\: ''Files and folders'', items\: array\}, array\{title\: ''App settings'', items\: array\}, array\{title\: ''WhatsApp and email'', items\: non\-empty\-array\}, array\{title\: ''Alerts and AI access'', items\: array\}\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:scheduler\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Method App\\Services\\SystemCheck\:\:whatsapp\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/SystemCheck.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:call\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:send\(\) has parameter \$content with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:send\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:sendMedia\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:sendTemplate\(\) has parameter \$template with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:sendTemplate\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppCloud\:\:sendText\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Offset ''token'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Offset ''token'' on string\|null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Offset ''waba_id'' does not exist on string\.$#'
+			identifier: offsetAccess.notFound
+			count: 2
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Parameter \#1 \$device of method App\\Services\\WhatsAppCloud\:\:call\(\) expects App\\Models\\Device, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Unable to resolve the template type TKey in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Unable to resolve the template type TValue in call to function collect$#'
+			identifier: argument.templateType
+			count: 1
+			path: app/Services/WhatsAppCloud.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:addWebhook\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:call\(\) has parameter \$body with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:call\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:health\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:logout\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:markRead\(\) has parameter \$key with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:sendMedia\(\) has parameter \$quoted with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:sendMedia\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:sendText\(\) has parameter \$quoted with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:sendText\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:session\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Services\\WhatsAppGateway\:\:start\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Services/WhatsAppGateway.php
+
+		-
+			message: '#^Method App\\Support\\McpResponse\:\:error\(\) has parameter \$errors with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/McpResponse.php
+
+		-
+			message: '#^Method App\\Support\\McpResponse\:\:ok\(\) has parameter \$meta with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: app/Support/McpResponse.php
+
+		-
+			message: '#^Method App\\Support\\McpResponse\:\:page\(\) has parameter \$page with generic class Illuminate\\Pagination\\LengthAwarePaginator but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
+			count: 1
+			path: app/Support/McpResponse.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(bool\|string\)\: mixed\)\|null, ''trim'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: config/mcp.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, bool\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: config/sanctum.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$from_me\.$#'
+			identifier: property.notFound
+			count: 1
+			path: database/seeders/DemoSeeder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sent_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: database/seeders/DemoSeeder.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:preview\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: database/seeders/DemoSeeder.php
+
+		-
+			message: '#^Parameter \#1 \$string of method Illuminate\\Console\\Command\:\:info\(\) expects string, string\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: routes/console.php
