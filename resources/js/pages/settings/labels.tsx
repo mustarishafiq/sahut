@@ -31,7 +31,7 @@ export default function Labels({ labels }: { labels: Row[] }) {
             <div className="space-y-6">
                 <p className="max-w-prose text-sm text-muted-foreground">
                     {t(
-                        'Labels sort chats by what they are about, such as Order, Complaint or Wholesale. Put them on a chat from its header in the Inbox, and filter the Inbox by them. Everyone shares the same labels.',
+                        'Labels sort chats by what they are about, such as Order, Complaint or Wholesale. Put them on a chat from the customer details in the Inbox, and filter the Inbox by them. Everyone shares the same labels.',
                     )}
                 </p>
 

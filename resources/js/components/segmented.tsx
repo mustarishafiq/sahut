@@ -16,6 +16,7 @@ export function Segmented<K extends string>({
     value,
     options,
     onChange,
+    large,
     className,
 }: {
     id: string;
@@ -23,6 +24,8 @@ export function Segmented<K extends string>({
     value: K;
     options: Option<K>[];
     onChange: (key: K) => void;
+    /** For a few words that matter: taller, larger text. */
+    large?: boolean;
     className?: string;
 }) {
     return (
@@ -43,6 +46,7 @@ export function Segmented<K extends string>({
                         onClick={() => onChange(o.key)}
                         className={cn(
                             'relative isolate flex h-9 flex-auto items-center justify-center gap-1 rounded-lg px-1 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset lg:h-8 lg:px-1.5',
+                            large && 'h-10 text-[0.9375rem] lg:h-9 lg:text-sm',
                             on && 'text-foreground',
                         )}
                     >

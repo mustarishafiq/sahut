@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
 
 class Conversation extends Model
 {
+    /** The customer's picture, set by Requester::addPhotos(). */
+    public ?string $photo = null;
+
     protected $fillable = ['device_id', 'chat_jid', 'title', 'phone', 'email', 'subject', 'wa_user_id', 'is_group', 'status', 'assigned_user_id', 'unread_count', 'last_message_at', 'last_message_preview', 'last_message_from_me'];
 
     protected function casts(): array
@@ -114,6 +117,7 @@ class Conversation extends Model
             'id' => $this->id,
             'device_id' => $this->device_id,
             'name' => $this->displayName(),
+            'photo' => $this->photo,
             'phone' => $this->phone,
             'email' => $this->email,
             'subject' => $this->subject,

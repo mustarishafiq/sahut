@@ -67,6 +67,8 @@ export type ConversationRow = {
     id: number;
     device_id: number;
     name: string;
+    /** The customer's picture, where the team added one. */
+    photo: string | null;
     phone: string | null;
     email: string | null;
     /** Email threads only. */
@@ -169,6 +171,7 @@ export type RequesterProfile = {
     company: string | null;
     address: string | null;
     note: string | null;
+    photo: string | null;
     updated_at: string | null;
     updated_by: string | null;
 };

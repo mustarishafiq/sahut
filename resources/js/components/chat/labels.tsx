@@ -15,7 +15,7 @@ export function LabelChip({
             data-who
             style={{ '--who': hue(label.name) } as React.CSSProperties}
             className={cn(
-                'max-w-40 min-w-0 truncate rounded-md bg-(--who-soft) px-1.5 py-px text-2xs font-medium text-(--who-ink)',
+                'max-w-40 min-w-0 truncate rounded-md bg-(--who-soft) px-2 py-0.5 text-xs font-medium text-(--who-ink)',
                 className,
             )}
         >

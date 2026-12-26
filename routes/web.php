@@ -4,6 +4,7 @@ use App\Http\Controllers\CloudWebhookController;
 use App\Http\Controllers\ConnectedLineController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerPhotoController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\GatewayWebhookController;
 use App\Http\Controllers\InboxController;
@@ -51,6 +52,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('conversations/{conversation}/templates', [TemplateController::class, 'index'])->name('templates.index');
     Route::post('conversations/{conversation}/templates', [TemplateController::class, 'store'])->name('templates.store');
     Route::put('conversations/{conversation}/requester', [ConversationController::class, 'requester'])->name('conversations.requester');
+    Route::post('conversations/{conversation}/photo', [CustomerPhotoController::class, 'store'])->name('customers.photo.store');
+    Route::delete('conversations/{conversation}/photo', [CustomerPhotoController::class, 'destroy'])->name('customers.photo.destroy');
+    Route::get('customer-photos/{requester}', [CustomerPhotoController::class, 'show'])->name('customers.photo');
     Route::put('conversations/{conversation}/labels', [ConversationController::class, 'labels'])->name('conversations.labels');
     Route::post('conversations/{conversation}/notes', [NoteController::class, 'store'])->name('notes.store');
     Route::delete('notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');

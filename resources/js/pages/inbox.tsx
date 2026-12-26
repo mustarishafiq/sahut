@@ -11,13 +11,11 @@ import {
     Check,
     CheckCheck,
     Ellipsis,
-    ChevronDown,
     ChevronRight,
     Clock3,
     FileText,
-    Hash,
+    Copy,
     Lock,
-    PanelRight,
     Reply,
     Paperclip,
     Plus,
@@ -25,10 +23,10 @@ import {
     RotateCcw,
     Search,
     SendHorizontal,
-    Tag,
+    Ticket as TicketIcon,
     Trash2,
     TriangleAlert,
-    Users,
+    UserRound,
     X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -41,6 +39,7 @@ import {
 } from '@/components/chat/channel';
 import { asEmails, EmailCard, Linkified } from '@/components/chat/email';
 import type { EmailItem } from '@/components/chat/email';
+import { Avatar } from '@/components/avatar';
 import { AssignButton } from '@/components/chat/assign';
 import { LabelChip } from '@/components/chat/labels';
 import { Lightbox, openPicture } from '@/components/chat/lightbox';
@@ -54,6 +53,8 @@ import {
     useOutbox,
     useQuote,
 } from '@/components/chat/outbox';
+import { ActiveFilters, FilterButton } from '@/components/chat/list-filter';
+import type { Filters } from '@/components/chat/list-filter';
 import { LineChip, LineDot } from '@/components/chat/line';
 import { Reactions } from '@/components/chat/reactions';
 import {
@@ -62,7 +63,7 @@ import {
     useVoiceRecorder,
 } from '@/components/chat/voice';
 import { RequesterDetails } from '@/components/chat/requester';
-import { OpenTicket, TicketBar, TicketMark } from '@/components/chat/ticket';
+import { OpenTicket, TicketBar } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
@@ -77,8 +78,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -86,15 +86,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import {
-    clockTime,
-    dayLabel,
-    fileSize,
-    formatPhone,
-    hue,
-    initials,
-    listTime,
-} from '@/lib/chat';
+import { clockTime, dayLabel, fileSize, hue, listTime } from '@/lib/chat';
 import { useStayAtBottom } from '@/hooks/use-stay-at-bottom';
 import { cn } from '@/lib/utils';
 import type {
@@ -108,18 +100,11 @@ import type {
 } from '@/types/chat';
 import { t, tn } from '@/lib/i18n';
 
-type View = 'open' | 'mine' | 'mentions' | 'done' | 'all';
-
 type Props = {
     devices: Device[];
     conversations: ConversationRow[];
     counts: { open: number; mine: number; unread: number; mentions: number };
-    filters: {
-        view: View;
-        line: number | null;
-        label: number | null;
-        q: string;
-    };
+    filters: Filters;
     labels: Label[];
     ticketTypes: TicketTypes;
     users: Person[];
@@ -203,7 +188,7 @@ export default function Inbox(props: Props) {
             <div className="pane flex min-h-0 flex-1">
                 <aside
                     className={cn(
-                        'flex w-full min-w-0 flex-col md:w-[19rem] md:shrink-0 md:border-r lg:w-[21.5rem]',
+                        'flex w-full min-w-0 flex-col md:w-[20rem] md:shrink-0 md:border-r lg:w-[22rem]',
                         active && 'hidden md:flex',
                     )}
                 >
@@ -212,6 +197,7 @@ export default function Inbox(props: Props) {
                         counts={counts}
                         devices={devices}
                         labels={labels}
+                        found={conversations.length}
                         onChange={go}
                     />
                     <LinesDown />
@@ -261,12 +247,14 @@ function ListHeader({
     counts,
     devices,
     labels,
+    found,
     onChange,
 }: {
     filters: Props['filters'];
     counts: Props['counts'];
     devices: Device[];
     labels: Label[];
+    found: number;
     onChange: (next: Partial<Props['filters']>) => void;
 }) {
     const [q, setQ] = useState(filters.q);
@@ -286,146 +274,37 @@ function ListHeader({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [q]);
 
-    const views: {
-        key: View;
-        label: string;
-        count?: number;
-        alert?: boolean;
-    }[] = [
-        { key: 'open', label: t('Open'), count: counts.open },
-        { key: 'mine', label: t('Mine'), count: counts.mine },
-        // Unseen mentions: lit like unread counts, since someone is waiting on you.
-        {
-            key: 'mentions',
-            label: t('Mentions'),
-            count: counts.mentions,
-            alert: true,
-        },
-        { key: 'done', label: t('Done') },
-        { key: 'all', label: t('All') },
+    // The rest (mentions, all chats) is in the filter; a mention that waits for you says so itself.
+    const views = [
+        { key: 'open' as const, label: t('Open'), count: counts.open },
+        { key: 'mine' as const, label: t('Mine'), count: counts.mine },
+        { key: 'done' as const, label: t('Done') },
     ];
 
-    const line = devices.find((d) => d.id === filters.line);
-    const label = labels.find((l) => l.id === filters.label);
-
     return (
-        <div className="px-4 pt-4 pb-2.5">
+        <div className="px-4 pt-4 pb-3">
             <div className="flex items-center justify-between gap-2">
-                <h1 className="text-xl font-semibold tracking-tight">
+                <h1 className="text-2xl font-semibold tracking-tight">
                     {t('Inbox')}
                 </h1>
-                <div className="-mr-2 flex min-w-0 items-center">
-                    {labels.length > 0 && (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="min-w-0 gap-1.5 text-muted-foreground"
-                                >
-                                    {label ? (
-                                        <LabelChip label={label} />
-                                    ) : (
-                                        <>
-                                            <Tag />
-                                            {t('Labels')}
-                                        </>
-                                    )}
-                                    <ChevronDown className="opacity-60" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                className="min-w-52"
-                            >
-                                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                    {t('Show conversations labelled')}
-                                </DropdownMenuLabel>
-                                <DropdownMenuRadioGroup
-                                    value={String(filters.label ?? '')}
-                                    onValueChange={(v) =>
-                                        onChange({
-                                            label: v ? Number(v) : null,
-                                        })
-                                    }
-                                >
-                                    <DropdownMenuRadioItem value="">
-                                        {t('Any label')}
-                                    </DropdownMenuRadioItem>
-                                    {labels.map((l) => (
-                                        <DropdownMenuRadioItem
-                                            key={l.id}
-                                            value={String(l.id)}
-                                        >
-                                            <LabelChip label={l} />
-                                        </DropdownMenuRadioItem>
-                                    ))}
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    )}
-                    {devices.length > 1 && (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="min-w-0 gap-1.5 text-muted-foreground"
-                                >
-                                    {line ? (
-                                        <LineDot color={line.color} />
-                                    ) : (
-                                        <RadioTower />
-                                    )}
-                                    <span className="max-w-32 truncate">
-                                        {line ? line.name : t('All lines')}
-                                    </span>
-                                    <ChevronDown className="opacity-60" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                className="min-w-56"
-                            >
-                                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                    {t('Show conversations from')}
-                                </DropdownMenuLabel>
-                                <DropdownMenuRadioGroup
-                                    value={String(filters.line ?? '')}
-                                    onValueChange={(v) =>
-                                        onChange({ line: v ? Number(v) : null })
-                                    }
-                                >
-                                    <DropdownMenuRadioItem value="">
-                                        {t('All lines')}
-                                    </DropdownMenuRadioItem>
-                                    {devices.map((d) => (
-                                        <DropdownMenuRadioItem
-                                            key={d.id}
-                                            value={String(d.id)}
-                                        >
-                                            <LineDot color={d.color} />
-                                            <span className="truncate">
-                                                {d.name}
-                                            </span>
-                                        </DropdownMenuRadioItem>
-                                    ))}
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    )}
-                </div>
+                <FilterButton
+                    filters={filters}
+                    devices={devices}
+                    labels={labels}
+                    found={found}
+                    onChange={onChange}
+                />
             </div>
 
             <label className="relative mt-3 block">
                 <span className="sr-only">{t('Search conversations')}</span>
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
                 <input
                     type="search"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder={t('Search name, number or email')}
-                    className="h-10 w-full rounded-[0.625rem] border border-input bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none"
+                    placeholder={t('Search name or number')}
+                    className="h-11 w-full rounded-xl border border-input bg-card pr-3 pl-10 text-base placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 focus-visible:outline-none lg:h-10 lg:text-[0.9375rem]"
                 />
             </label>
 
@@ -433,10 +312,35 @@ function ListHeader({
                 id="inbox-view"
                 label={t('View')}
                 className="mt-3"
+                large
                 value={filters.view}
                 options={views}
                 onChange={(view) => onChange({ view })}
             />
+
+            <ActiveFilters
+                filters={filters}
+                devices={devices}
+                labels={labels}
+                onChange={onChange}
+            />
+
+            {counts.mentions > 0 && filters.view !== 'mentions' && (
+                <button
+                    type="button"
+                    onClick={() => onChange({ view: 'mentions' })}
+                    className="mt-3 flex min-h-11 w-full items-center gap-2.5 rounded-xl bg-lamp/15 px-3.5 py-2 text-left text-[0.9375rem] font-medium transition-colors hover:bg-lamp/25 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                    <span className="min-w-0 flex-1">
+                        {tn(
+                            counts.mentions,
+                            'You are mentioned in :count note',
+                            'You are mentioned in :count notes',
+                        )}
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                </button>
+            )}
         </div>
     );
 }
@@ -445,7 +349,9 @@ function ListHeader({
 function when(iso: string | null): string {
     const label = iso ? dayLabel(iso) : '';
 
-    return label === 'Today' || label === 'Yesterday' ? label : t('Earlier');
+    return label === t('Today') || label === t('Yesterday')
+        ? label
+        : t('Earlier');
 }
 
 function ConversationList({
@@ -516,7 +422,7 @@ function ConversationList({
                         return (
                             <li
                                 key={`h-${item.heading}`}
-                                className="sticky top-0 z-[1] bg-card px-2.5 pt-2.5 pb-1 text-xs text-muted-foreground"
+                                className="sticky top-0 z-[1] bg-card px-2.5 pt-2 pb-1.5 text-sm text-muted-foreground"
                             >
                                 {item.heading}
                             </li>
@@ -555,16 +461,29 @@ function ConversationList({
                                         : c.name
                                 }
                                 className={cn(
-                                    'flex items-start gap-3 rounded-[0.625rem] px-2.5 py-2.5 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                    'flex items-center gap-3 rounded-xl px-2.5 py-3 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                                     selected && 'bg-accent hover:bg-accent',
                                 )}
                             >
-                                <Avatar name={c.name} group={c.is_group} />
+                                <span className="relative shrink-0">
+                                    <Avatar
+                                        name={c.name}
+                                        photo={c.photo}
+                                        group={c.is_group}
+                                        className="size-12 text-[0.9375rem]"
+                                    />
+                                    {device && byId.size > 1 && (
+                                        <LineDot
+                                            color={device.color}
+                                            className="absolute right-0 bottom-0 size-3 ring-2 ring-card"
+                                        />
+                                    )}
+                                </span>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-baseline gap-2">
                                         <span
                                             className={cn(
-                                                'truncate text-[0.9375rem]',
+                                                'truncate text-base leading-snug',
                                                 unread
                                                     ? 'font-semibold'
                                                     : 'font-medium',
@@ -574,15 +493,15 @@ function ConversationList({
                                         </span>
                                         <span
                                             className={cn(
-                                                'ml-auto shrink-0 text-xs tabular-nums',
+                                                'ml-auto shrink-0 text-sm tabular-nums',
                                                 unread
-                                                    ? 'text-primary'
+                                                    ? 'font-medium text-primary'
                                                     : 'text-muted-foreground',
                                             )}
                                         >
                                             {/* Under the Yesterday heading, the hour says more than "Yesterday" again. */}
                                             {c.last_at &&
-                                            when(c.last_at) === 'Yesterday'
+                                            when(c.last_at) === t('Yesterday')
                                                 ? clockTime(c.last_at)
                                                 : listTime(c.last_at)}
                                         </span>
@@ -590,7 +509,7 @@ function ConversationList({
                                     <div className="mt-0.5 flex items-center gap-2">
                                         <p
                                             className={cn(
-                                                'line-clamp-1 flex-1 text-sm',
+                                                'line-clamp-1 flex-1 text-[0.9375rem]',
                                                 unread
                                                     ? 'text-foreground'
                                                     : 'text-muted-foreground',
@@ -614,16 +533,6 @@ function ConversationList({
                                                 aria-label={t('Done')}
                                             />
                                         )}
-                                        {c.assignee && (
-                                            <span
-                                                title={t('Assigned to :name', {
-                                                    name: c.assignee.name,
-                                                })}
-                                                className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground/[0.08] text-[0.5625rem] font-semibold text-muted-foreground"
-                                            >
-                                                {initials(c.assignee.name)}
-                                            </span>
-                                        )}
                                         {unread && (
                                             <motion.span
                                                 key={c.unread}
@@ -640,31 +549,22 @@ function ConversationList({
                                                     stiffness: 700,
                                                     damping: 22,
                                                 }}
-                                                className="min-w-5 shrink-0 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-semibold text-primary-foreground tabular-nums"
+                                                className="min-w-6 shrink-0 rounded-full bg-primary px-1.5 text-center text-sm leading-6 font-semibold text-primary-foreground tabular-nums"
                                             >
                                                 {c.unread}
                                             </motion.span>
                                         )}
                                     </div>
-                                    <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden">
-                                        {device && (
-                                            <LineChip
-                                                device={device}
-                                                className="max-w-[50%] shrink-0"
-                                            />
+                                    {c.ticket &&
+                                        ['urgent', 'high'].includes(
+                                            c.ticket.priority,
+                                        ) && (
+                                            <p className="mt-0.5 text-sm font-medium text-destructive">
+                                                {c.ticket.priority === 'urgent'
+                                                    ? t('Urgent ticket')
+                                                    : t('High priority ticket')}
+                                            </p>
                                         )}
-                                        {c.ticket && (
-                                            <TicketMark ticket={c.ticket} />
-                                        )}
-                                        {c.labels.slice(0, 1).map((l) => (
-                                            <LabelChip key={l.id} label={l} />
-                                        ))}
-                                        {c.labels.length > 1 && (
-                                            <span className="text-2xs text-muted-foreground">
-                                                +{c.labels.length - 1}
-                                            </span>
-                                        )}
-                                    </div>
                                 </div>
                             </Link>
                         </motion.li>
@@ -672,36 +572,6 @@ function ConversationList({
                 })}
             </AnimatePresence>
         </ul>
-    );
-}
-
-/** A person or group, in their own colour; groups carry a small people badge. */
-function Avatar({
-    name,
-    group,
-    className,
-}: {
-    name: string;
-    group?: boolean;
-    className?: string;
-}) {
-    return (
-        <span
-            aria-hidden
-            data-who
-            style={{ '--who': hue(name) } as React.CSSProperties}
-            className={cn(
-                'relative grid size-10 shrink-0 place-items-center rounded-full bg-(--who-soft) text-xs font-semibold text-(--who-ink)',
-                className,
-            )}
-        >
-            {initials(name)}
-            {group && (
-                <span className="absolute -right-0.5 -bottom-0.5 grid size-4 place-items-center rounded-full bg-card text-muted-foreground ring-2 ring-card">
-                    <Users className="size-2.5" />
-                </span>
-            )}
-        </span>
     );
 }
 
@@ -778,6 +648,7 @@ function Thread({
         () => localStorage.getItem('requester-panel') !== 'off',
     );
     const [sheet, setSheet] = useState(false);
+    const [ticketing, setTicketing] = useState(false);
     const togglePanel = () => {
         if (window.matchMedia('(min-width: 80rem)').matches) {
             localStorage.setItem('requester-panel', panel ? 'off' : 'on');
@@ -830,6 +701,10 @@ function Thread({
             only: LIVE,
         });
 
+    const ticketInHand =
+        conversation.ticket?.status === 'open' ||
+        conversation.ticket?.status === 'waiting';
+
     // Messages and notes in one timeline, by when they happened.
     const byEmail = device.channel === 'email';
     const groups = useMemo(() => {
@@ -875,8 +750,8 @@ function Thread({
                 chatName={conversation.name}
             />
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="@container shrink-0 border-b px-3 py-2.5 lg:px-5">
-                    <div className="flex min-h-12 items-center gap-2.5">
+                <header className="@container shrink-0 border-b">
+                    <div className="flex min-h-16 items-center gap-1 px-3 py-2 lg:px-5 @[22rem]:gap-2">
                         <Button
                             asChild
                             variant="ghost"
@@ -887,176 +762,36 @@ function Thread({
                                 href={backHref}
                                 aria-label={t('Back to list')}
                             >
-                                <ArrowLeft />
+                                <ArrowLeft className="size-5" />
                             </Link>
                         </Button>
-                        <Avatar
-                            name={conversation.name}
-                            group={conversation.is_group}
-                            className="hidden @md:grid"
+                        <Who
+                            conversation={conversation}
+                            device={device}
+                            onOpen={
+                                conversation.requester ? togglePanel : undefined
+                            }
                         />
-                        <div className="relative min-w-0 flex-1">
-                            {/* Where there is no room for the button, the name opens the details. */}
-                            {conversation.requester && (
-                                <button
-                                    type="button"
-                                    onClick={togglePanel}
-                                    aria-label={t('Details of :name', {
-                                        name: conversation.name,
-                                    })}
-                                    className="absolute -inset-1.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @lg:hidden"
-                                />
-                            )}
-                            <h2 className="truncate leading-tight font-semibold">
-                                {conversation.name}
-                            </h2>
-                            <div className="mt-1 flex min-w-0 items-center gap-2 overflow-hidden text-xs text-muted-foreground">
-                                <LineChip device={device} />
-                                <span
-                                    className={cn(
-                                        'hidden truncate tabular-nums @xs:inline',
-                                        // The open panel shows the phone already.
-                                        panel &&
-                                            conversation.requester &&
-                                            'xl:hidden',
-                                    )}
-                                >
-                                    {conversation.is_group
-                                        ? t('Group')
-                                        : conversation.phone &&
-                                            conversation.name !==
-                                                `+${conversation.phone}`
-                                          ? formatPhone(conversation.phone)
-                                          : (conversation.subject ??
-                                            conversation.email)}
-                                </span>
-                                <span className="hidden min-w-0 gap-1 overflow-hidden @2xl:flex">
-                                    {conversation.labels.map((l) => (
-                                        <LabelChip key={l.id} label={l} />
-                                    ))}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-0.5">
-                            {conversation.ticket?.status !== 'open' &&
-                                conversation.ticket?.status !== 'waiting' && (
-                                    <OpenTicket
-                                        conversationId={conversation.id}
-                                        suggestion={
-                                            conversation.messages
-                                                .findLast(
-                                                    (m) => !m.from_me && m.body,
-                                                )
-                                                ?.body?.split('\n')[0] ?? ''
-                                        }
-                                        types={ticketTypes}
-                                        only={LIVE}
-                                    />
-                                )}
-                            <span
-                                className={
-                                    conversation.requester
-                                        ? 'hidden @lg:inline'
-                                        : undefined
-                                }
-                            >
+                        <ThreadMenu
+                            conversation={conversation}
+                            device={device}
+                            onDetails={
+                                conversation.requester ? togglePanel : undefined
+                            }
+                            onTicket={
+                                ticketInHand
+                                    ? undefined
+                                    : () => setTicketing(true)
+                            }
+                        />
+                        <span className="hidden @lg:contents">
+                            {/* A group has no details to hold its labels. */}
+                            {!conversation.requester && (
                                 <LabelPicker
                                     conversation={conversation}
                                     labels={labels}
                                 />
-                            </span>
-                            {conversation.requester && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className={cn(
-                                                'hidden size-9 text-muted-foreground @lg:inline-flex',
-                                                panel &&
-                                                    'xl:bg-foreground/[0.07] xl:text-foreground',
-                                            )}
-                                            onClick={togglePanel}
-                                            aria-label={t('Customer details')}
-                                            aria-pressed={panel}
-                                        >
-                                            <PanelRight />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        {t('Customer details')}
-                                    </TooltipContent>
-                                </Tooltip>
                             )}
-                            <DropdownMenu>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="size-9 text-muted-foreground"
-                                                aria-label={t('More')}
-                                            >
-                                                <Ellipsis />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                    </TooltipTrigger>
-                                    <TooltipContent>{t('More')}</TooltipContent>
-                                </Tooltip>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="min-w-60"
-                                >
-                                    <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                                        {t('IDs for automations')}
-                                    </DropdownMenuLabel>
-                                    {(
-                                        [
-                                            [
-                                                t('Conversation ID'),
-                                                conversation.id,
-                                            ],
-                                            [t('Line ID'), device.id],
-                                            ...(conversation.group_id
-                                                ? [
-                                                      [
-                                                          t('Group ID'),
-                                                          conversation.group_id,
-                                                      ] as const,
-                                                  ]
-                                                : []),
-                                        ] as const
-                                    ).map(([label, id]) => (
-                                        <DropdownMenuItem
-                                            key={label}
-                                            onSelect={() =>
-                                                void navigator.clipboard
-                                                    .writeText(String(id))
-                                                    .then(() =>
-                                                        toast.success(
-                                                            t(':label copied', {
-                                                                label,
-                                                            }),
-                                                        ),
-                                                    )
-                                            }
-                                        >
-                                            <Hash />
-                                            <span className="flex-1">
-                                                {label}
-                                            </span>
-                                            <span className="max-w-24 truncate font-mono text-2xs text-muted-foreground tabular-nums">
-                                                {id}
-                                            </span>
-                                        </DropdownMenuItem>
-                                    ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
                             <AssignButton
                                 assignee={conversation.assignee}
                                 users={users}
@@ -1065,33 +800,97 @@ function Thread({
                                     update({ assigned_user_id: id })
                                 }
                             />
-                            {conversation.status === 'open' ? (
-                                <Button
-                                    size="sm"
-                                    className="max-lg:h-10"
-                                    onClick={() => update({ status: 'done' })}
-                                >
-                                    <Check />
-                                    <span className="sr-only @xs:not-sr-only">
-                                        {t('Done')}
-                                    </span>
-                                </Button>
-                            ) : (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="max-lg:h-10"
-                                    onClick={() => update({ status: 'open' })}
-                                >
-                                    <RotateCcw />
-                                    <span className="sr-only @xs:not-sr-only">
-                                        {t('Reopen')}
-                                    </span>
-                                </Button>
-                            )}
-                        </div>
+                        </span>
+                        {conversation.status === 'open' ? (
+                            <Button
+                                className="h-10 shrink-0 gap-1.5 px-3.5 lg:h-9"
+                                onClick={() => update({ status: 'done' })}
+                            >
+                                <Check className="hidden @[22rem]:block" />
+                                {t('Done')}
+                            </Button>
+                        ) : (
+                            <Button
+                                variant="outline"
+                                className="h-10 shrink-0 gap-1.5 px-3.5 lg:h-9"
+                                onClick={() => update({ status: 'open' })}
+                            >
+                                <RotateCcw className="hidden @[22rem]:block" />
+                                {t('Reopen')}
+                            </Button>
+                        )}
+                    </div>
+
+                    {/* Where the header is narrow, who handles the chat has a line of its own. */}
+                    <div className="flex items-center gap-2.5 border-t px-4 py-1.5 text-[0.9375rem] @lg:hidden">
+                        {conversation.assignee ? (
+                            <>
+                                <Avatar
+                                    name={conversation.assignee.name}
+                                    className="size-7 text-[0.6875rem]"
+                                />
+                                <p className="min-w-0 flex-1 truncate">
+                                    {conversation.assignee.id === me.id
+                                        ? t('You are handling this')
+                                        : t('Handled by :name', {
+                                              name: conversation.assignee.name,
+                                          })}
+                                </p>
+                            </>
+                        ) : (
+                            <p className="min-w-0 flex-1 truncate text-muted-foreground">
+                                {t('Not taken')}
+                            </p>
+                        )}
+                        {!conversation.requester && (
+                            <LabelPicker
+                                conversation={conversation}
+                                labels={labels}
+                            />
+                        )}
+                        {!conversation.assignee && (
+                            <Button
+                                variant="outline"
+                                className="h-10 px-3.5"
+                                onClick={() =>
+                                    update({ assigned_user_id: me.id })
+                                }
+                            >
+                                {t('Take')}
+                            </Button>
+                        )}
+                        <AssignButton
+                            assignee={conversation.assignee}
+                            users={users}
+                            meId={me.id}
+                            onAssign={(id) => update({ assigned_user_id: id })}
+                        >
+                            <Button
+                                variant="ghost"
+                                className="-mr-2 h-10 px-3 font-medium text-primary"
+                            >
+                                {conversation.assignee
+                                    ? t('Change')
+                                    : t('Assign')}
+                            </Button>
+                        </AssignButton>
                     </div>
                 </header>
+
+                {ticketing && (
+                    <OpenTicket
+                        open
+                        onOpenChange={setTicketing}
+                        conversationId={conversation.id}
+                        suggestion={
+                            conversation.messages
+                                .findLast((m) => !m.from_me && m.body)
+                                ?.body?.split('\n')[0] ?? ''
+                        }
+                        types={ticketTypes}
+                        only={LIVE}
+                    />
+                )}
 
                 {conversation.ticket && (
                     <TicketBar
@@ -1122,7 +921,7 @@ function Thread({
                                 key={day}
                                 aria-label={dayLabel(items[0].at)}
                             >
-                                <div className="my-4 text-center text-xs text-muted-foreground">
+                                <div className="my-4 text-center text-sm text-muted-foreground">
                                     {dayLabel(items[0].at)}
                                 </div>
                                 <ol className="space-y-0.5">
@@ -1208,7 +1007,7 @@ function Thread({
             )}
             {conversation.requester && (
                 <Sheet open={sheet} onOpenChange={setSheet}>
-                    <SheetContent className="overflow-y-auto p-0 xl:hidden">
+                    <SheetContent className="overflow-y-auto p-0 xl:hidden [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-full [&>button]:bg-card/80 [&>button]:opacity-100">
                         <SheetTitle className="sr-only">
                             {t('Customer')}
                         </SheetTitle>
@@ -1217,6 +1016,125 @@ function Thread({
                 </Sheet>
             )}
         </motion.div>
+    );
+}
+
+/** Who the chat is with and the line it came in on; opens their details. */
+function Who({
+    conversation,
+    device,
+    onOpen,
+}: {
+    conversation: ActiveConversation;
+    device: Device;
+    onOpen?: () => void;
+}) {
+    const Box = onOpen ? 'button' : 'div';
+
+    return (
+        <Box
+            {...(onOpen && {
+                type: 'button' as const,
+                onClick: onOpen,
+                'aria-label': t('Details of :name', {
+                    name: conversation.name,
+                }),
+            })}
+            className={cn(
+                'flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-1 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                onOpen && 'transition-opacity hover:opacity-80',
+            )}
+        >
+            <Avatar
+                name={conversation.name}
+                photo={conversation.photo}
+                group={conversation.is_group}
+                className="size-9 @[22rem]:size-11 @[22rem]:text-sm"
+            />
+            <span className="min-w-0">
+                <h2 className="truncate leading-tight font-semibold @[22rem]:text-[1.0625rem]">
+                    {conversation.name}
+                </h2>
+                <LineChip device={device} className="mt-0.5 text-sm" />
+            </span>
+        </Box>
+    );
+}
+
+/** What is done now and then, in words: one button instead of a row of icons. */
+function ThreadMenu({
+    conversation,
+    device,
+    onDetails,
+    onTicket,
+}: {
+    conversation: ActiveConversation;
+    device: Device;
+    onDetails?: () => void;
+    onTicket?: () => void;
+}) {
+    const item = 'min-h-11 gap-3 text-[0.9375rem] lg:min-h-9 lg:text-sm';
+    const ids: [string, string | number][] = [
+        [t('Conversation ID'), conversation.id],
+        [t('Line ID'), device.id],
+    ];
+
+    if (conversation.group_id) {
+        ids.push([t('Group ID'), conversation.group_id]);
+    }
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="shrink-0 text-muted-foreground"
+                    aria-label={t('More')}
+                >
+                    <Ellipsis className="size-5" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-64">
+                {onDetails && (
+                    <DropdownMenuItem className={item} onSelect={onDetails}>
+                        <UserRound />
+                        {t('Customer details')}
+                    </DropdownMenuItem>
+                )}
+                {onTicket && (
+                    <DropdownMenuItem className={item} onSelect={onTicket}>
+                        <TicketIcon />
+                        {t('Open ticket')}
+                    </DropdownMenuItem>
+                )}
+                {(onDetails || onTicket) && <DropdownMenuSeparator />}
+                <DropdownMenuLabel className="text-sm font-normal text-muted-foreground">
+                    {t('IDs for automations')}
+                </DropdownMenuLabel>
+                {ids.map(([label, id]) => (
+                    <DropdownMenuItem
+                        key={label}
+                        className={item}
+                        onSelect={() =>
+                            void navigator.clipboard
+                                .writeText(String(id))
+                                .then(() =>
+                                    toast.success(
+                                        t(':label copied', { label }),
+                                    ),
+                                )
+                        }
+                    >
+                        <Copy />
+                        <span className="flex-1">{label}</span>
+                        <span className="max-w-24 truncate text-muted-foreground tabular-nums">
+                            {id}
+                        </span>
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -1257,7 +1175,7 @@ function NoteCard({ n, users }: { n: Note; users: Person[] }) {
             className="flex justify-center pt-2.5"
         >
             <div className="group w-full max-w-[36rem] rounded-xl border border-lamp/35 bg-lamp/[0.08] px-3.5 py-2.5">
-                <p className="flex items-center gap-1.5 text-2xs font-medium text-muted-foreground">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <Lock className="size-3 text-lamp" />
                     {t('Note by :name', {
                         name: n.author?.name ?? t('a removed user'),
@@ -1357,21 +1275,15 @@ function LabelPicker({
 
     return (
         <Popover onOpenChange={(open) => !open && setQ('')}>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 text-muted-foreground"
-                            aria-label={t('Labels')}
-                        >
-                            <Tag />
-                        </Button>
-                    </PopoverTrigger>
-                </TooltipTrigger>
-                <TooltipContent>{t('Labels')}</TooltipContent>
-            </Tooltip>
+            <PopoverTrigger asChild>
+                <Button
+                    variant="outline"
+                    className="h-10 gap-1.5 px-3 lg:h-8 lg:text-sm"
+                >
+                    <Plus className="text-muted-foreground" />
+                    {t('Label')}
+                </Button>
+            </PopoverTrigger>
             <PopoverContent align="end" className="w-64 p-1.5">
                 <input
                     autoFocus
@@ -1391,7 +1303,7 @@ function LabelPicker({
                     maxLength={40}
                     placeholder={t('Find or add a label')}
                     aria-label={t('Find or add a label')}
-                    className="h-8 w-full rounded-md bg-muted px-2.5 text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                    className="h-11 w-full rounded-lg bg-muted px-3 text-base placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none lg:h-9 lg:text-sm"
                 />
                 <ul className="mt-1 max-h-64 overflow-y-auto">
                     {shown.map((l) => (
@@ -1401,7 +1313,7 @@ function LabelPicker({
                                 role="menuitemcheckbox"
                                 aria-checked={on.has(l.id)}
                                 onClick={() => toggle(l.id)}
-                                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.06] focus-visible:outline-none"
+                                className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 text-[0.9375rem] hover:bg-foreground/[0.06] focus-visible:bg-foreground/[0.06] focus-visible:outline-none lg:min-h-9"
                             >
                                 <span
                                     className={cn(
@@ -1423,7 +1335,7 @@ function LabelPicker({
                             <button
                                 type="button"
                                 onClick={add}
-                                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground focus-visible:bg-foreground/[0.06] focus-visible:outline-none"
+                                className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 text-[0.9375rem] text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground focus-visible:bg-foreground/[0.06] focus-visible:outline-none lg:min-h-9"
                             >
                                 <Plus className="size-4" />
                                 {t('Add “:typed”', { typed })}
@@ -1431,7 +1343,7 @@ function LabelPicker({
                         </li>
                     )}
                     {labels.length === 0 && !typed && (
-                        <li className="px-2 py-3 text-xs text-muted-foreground">
+                        <li className="px-2 py-3 text-sm text-muted-foreground">
                             {t(
                                 'No labels yet. Type a name, such as Order or Complaint, to add the first one.',
                             )}
@@ -1441,7 +1353,7 @@ function LabelPicker({
                 <div className="mt-1 border-t pt-1">
                     <Link
                         href="/settings/labels"
-                        className="block rounded-md px-2 py-1.5 text-xs text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
+                        className="block rounded-md px-2 py-2.5 text-sm text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground"
                     >
                         {t('Rename or remove labels')}
                     </Link>
@@ -1471,7 +1383,7 @@ function MessageBubble({
     const stamp = (
         <span
             className={cn(
-                'flex items-center justify-end gap-1 text-2xs text-muted-foreground tabular-nums',
+                'flex items-center justify-end gap-1 text-xs text-muted-foreground tabular-nums',
                 // Beside the last words when there is room, under them when not.
                 m.body ? 'float-right mt-1.5 ml-3' : 'mt-0.5',
                 image &&
@@ -1532,7 +1444,7 @@ function MessageBubble({
                 ))}
             <div
                 className={cn(
-                    'relative max-w-[min(36rem,80%)] rounded-2xl px-3 py-2 text-[0.9375rem] leading-relaxed',
+                    'relative max-w-[min(36rem,80%)] rounded-2xl px-3.5 py-2.5 text-base leading-normal lg:text-[0.9375rem] lg:leading-relaxed',
                     mine
                         ? 'bg-bubble-out text-foreground'
                         : 'bg-bubble-in text-foreground',
@@ -1553,7 +1465,7 @@ function MessageBubble({
                                 : undefined
                         }
                         className={cn(
-                            'mb-0.5 text-xs font-semibold',
+                            'mb-0.5 text-sm font-semibold',
                             mine ? 'text-primary' : 'text-(--who-ink)',
                             image && 'px-1.5 pt-0.5',
                         )}
@@ -1603,7 +1515,7 @@ function MessageBubble({
                 </Tooltip>
             )}
             {m.id < 0 && m.status === 'failed' && (
-                <div className="flex basis-full flex-wrap items-center justify-end gap-x-3 gap-y-1 text-2xs">
+                <div className="flex basis-full flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs">
                     {m.error && (
                         <span className="text-destructive">{m.error}</span>
                     )}
@@ -1734,7 +1646,7 @@ function Media({
                 <span className="block truncate text-sm font-medium">
                     {media.name ?? t('Document')}
                 </span>
-                <span className="text-2xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                     {fileSize(media.size)}
                 </span>
             </span>
@@ -1926,7 +1838,7 @@ function Composer({
                     {(
                         [
                             ['reply', t('Reply'), SendHorizontal],
-                            ['note', t('Note'), Lock],
+                            ['note', t('Team note'), Lock],
                         ] as const
                     ).map(([key, label, Icon]) => (
                         <button
@@ -1936,7 +1848,7 @@ function Composer({
                             aria-selected={mode === key}
                             onClick={() => switchTo(key)}
                             className={cn(
-                                'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                'inline-flex h-10 items-center gap-2 rounded-lg px-3 text-[0.9375rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:h-8 lg:text-sm',
                                 mode === key &&
                                     (key === 'note'
                                         ? 'bg-lamp/15 text-foreground'
@@ -1945,7 +1857,7 @@ function Composer({
                         >
                             <Icon
                                 className={cn(
-                                    'size-3.5',
+                                    'size-4',
                                     key === 'note' &&
                                         mode === key &&
                                         'text-lamp',
@@ -1954,7 +1866,7 @@ function Composer({
                             {label}
                         </button>
                     ))}
-                    <p className="ml-auto hidden min-w-0 items-center gap-1.5 truncate text-2xs text-muted-foreground lg:flex">
+                    <p className="ml-auto hidden min-w-0 items-center gap-1.5 truncate text-sm text-muted-foreground lg:flex">
                         {noting ? (
                             <>
                                 <Lock className="size-3 shrink-0 text-lamp" />
@@ -1963,19 +1875,12 @@ function Composer({
                                 </span>
                             </>
                         ) : (
-                            connected && (
-                                <>
-                                    <LineDot color={device.color} />
-                                    <span className="truncate">
-                                        {t('From :name', { name: device.name })}
-                                        ,{' '}
-                                        {email
-                                            ? t('Ctrl or ⌘ + Enter sends')
-                                            : t(
-                                                  'Enter sends, Shift+Enter for a new line',
-                                              )}
-                                    </span>
-                                </>
+                            // Enter makes a new line in an email, so say what sends it.
+                            connected &&
+                            email && (
+                                <span className="truncate">
+                                    {t('Ctrl or ⌘ + Enter sends')}
+                                </span>
                             )
                         )}
                     </p>
@@ -2041,7 +1946,7 @@ function Composer({
                             <span className="min-w-0 flex-1 truncate">
                                 {form.data.file.name}
                             </span>
-                            <span className="text-2xs text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                                 {fileSize(form.data.file.size)}
                             </span>
                             <button
@@ -2237,7 +2142,7 @@ function Composer({
                                         })
                             }
                             aria-label={noting ? t('Note') : t('Message')}
-                            className="max-h-[200px] min-h-9 flex-1 resize-none bg-transparent px-2 py-2 text-[0.9375rem] leading-snug placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed"
+                            className="max-h-[200px] min-h-10 flex-1 resize-none bg-transparent px-2 py-2.5 text-base leading-snug placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed lg:text-[0.9375rem]"
                         />
 
                         {canRecordHere ? (
@@ -2313,7 +2218,7 @@ function LinesDown() {
                 >
                     <Link
                         href="/settings/lines"
-                        className="group flex items-center gap-2.5 bg-destructive/[0.06] px-4 py-2.5 text-xs transition-colors hover:bg-destructive/[0.1]"
+                        className="group flex min-h-11 items-center gap-2.5 bg-destructive/[0.06] px-4 py-2.5 text-sm transition-colors hover:bg-destructive/[0.1]"
                     >
                         <TriangleAlert className="size-4 shrink-0 text-destructive" />
                         <span className="min-w-0 flex-1 truncate">

@@ -8,7 +8,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { hue, initials } from '@/lib/chat';
+import { Avatar } from '@/components/avatar';
 import { cn } from '@/lib/utils';
 import type { Person } from '@/types/chat';
 import { t } from '@/lib/i18n';
@@ -19,11 +19,14 @@ export function AssignButton({
     users,
     meId,
     onAssign,
+    children,
 }: {
     assignee: Person | null;
     users: Person[];
     meId: number;
     onAssign: (id: number | null) => void;
+    /** Another button to open it with. */
+    children?: React.ReactNode;
 }) {
     const [open, setOpen] = useState(false);
     const pick = (id: number | null) => {
@@ -41,34 +44,37 @@ export function AssignButton({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 px-2.5 max-lg:h-10"
-                    aria-label={
-                        assignee
-                            ? t('Handled by :name. Hand over', {
-                                  name: assignee.name,
-                              })
-                            : t('Assign this chat')
-                    }
-                >
-                    {assignee ? (
-                        <span className="grid size-5 place-items-center rounded-full bg-foreground/[0.08] text-[0.5625rem] font-semibold">
-                            {initials(assignee.name)}
+                {children ?? (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 px-2.5 max-lg:h-10"
+                        aria-label={
+                            assignee
+                                ? t('Handled by :name. Hand over', {
+                                      name: assignee.name,
+                                  })
+                                : t('Assign this chat')
+                        }
+                    >
+                        {assignee ? (
+                            <Avatar
+                                name={assignee.name}
+                                className="size-6 text-[0.625rem]"
+                            />
+                        ) : (
+                            <UserRound className="text-muted-foreground" />
+                        )}
+                        <span className="max-w-24 truncate">
+                            {assignee
+                                ? assignee.id === meId
+                                    ? t('You')
+                                    : assignee.name
+                                : t('Assign')}
                         </span>
-                    ) : (
-                        <UserRound className="text-muted-foreground" />
-                    )}
-                    <span className="hidden max-w-24 truncate @lg:inline">
-                        {assignee
-                            ? assignee.id === meId
-                                ? t('You')
-                                : assignee.name
-                            : t('Assign')}
-                    </span>
-                    <ChevronDown className="hidden opacity-60 @lg:block" />
-                </Button>
+                        <ChevronDown className="opacity-60" />
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent className="gap-3 p-4 lg:max-w-sm">
                 <div className="px-2 pt-1 pr-8">
@@ -84,18 +90,7 @@ export function AssignButton({
                                 on={u.id === assignee?.id}
                                 onClick={() => pick(u.id)}
                             >
-                                <span
-                                    aria-hidden
-                                    data-who
-                                    style={
-                                        {
-                                            '--who': hue(u.name),
-                                        } as React.CSSProperties
-                                    }
-                                    className="grid size-9 shrink-0 place-items-center rounded-full bg-(--who-soft) text-xs font-semibold text-(--who-ink)"
-                                >
-                                    {initials(u.name)}
-                                </span>
+                                <Avatar name={u.name} className="size-10" />
                                 <span className="truncate font-medium">
                                     {u.name}
                                     {u.id === meId && (

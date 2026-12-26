@@ -60,6 +60,8 @@ class InboxController extends Controller
                 ->update(['seen_at' => now()]);
         }
 
+        Requester::addPhotos($conversation ? $conversations->toBase()->push($conversation) : $conversations->toBase());
+
         return Inertia::render('inbox', [
             'devices' => Device::orderBy('id')->get()->map->toCard(),
             'conversations' => $conversations->map->toRow(),

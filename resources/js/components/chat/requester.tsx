@@ -16,8 +16,9 @@ import { LineChip } from '@/components/chat/line';
 import { TicketNumber } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
 import { Button } from '@/components/ui/button';
+import { CustomerBanner } from '@/components/customers/photo';
 import { CustomerForm } from '@/components/customers/form';
-import { formatPhone, hue, initials, listTime } from '@/lib/chat';
+import { formatPhone, listTime } from '@/lib/chat';
 import { dateLocale, t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Device, RequesterInfo } from '@/types/chat';
@@ -67,21 +68,20 @@ export function RequesterDetails({
     const known = facts.filter(([, , value]) => value);
 
     return (
-        <div className="flex flex-col text-sm">
-            <section className="relative flex flex-col items-center px-5 pt-6 pb-5 text-center">
-                <span
-                    data-who
-                    style={{ '--who': hue(name) } as React.CSSProperties}
-                    className="grid size-16 shrink-0 place-items-center rounded-full bg-(--who-soft) text-xl font-semibold text-(--who-ink)"
-                >
-                    {initials(name)}
-                </span>
-                <h2 className="mt-3 max-w-full text-base leading-tight font-semibold tracking-tight break-words">
+        <div className="flex flex-col text-[0.9375rem]">
+            <section className="relative pb-5 text-center">
+                <CustomerBanner
+                    conversationId={conversationId}
+                    name={name}
+                    photo={p?.photo ?? null}
+                    only={only}
+                />
+                <h2 className="mt-1 px-5 text-xl leading-tight font-semibold tracking-tight break-words">
                     {name}
                 </h2>
                 <Link
                     href={`/customers/${conversationId}`}
-                    className="mt-1 rounded text-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="mt-1.5 inline-block rounded text-[0.9375rem] font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                     {t('Full history')}
                 </Link>
@@ -89,7 +89,7 @@ export function RequesterDetails({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="absolute top-3 right-3 size-8 text-muted-foreground"
+                        className="absolute top-3 right-3 rounded-full bg-card/80 text-foreground hover:bg-card"
                         onClick={onClose}
                         aria-label={t('Hide customer details')}
                     >
@@ -106,7 +106,7 @@ export function RequesterDetails({
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="-my-1 -mr-2 h-7 gap-1 px-2 text-xs text-muted-foreground"
+                            className="-my-2 -mr-2 h-9 gap-1.5 px-2 text-muted-foreground"
                             onClick={edit}
                         >
                             <Pencil className="size-3.5" />
@@ -153,7 +153,7 @@ export function RequesterDetails({
                                             ? formatPhone(requester.phone)
                                             : (requester.email ?? '')
                                     }
-                                    className="text-sm"
+                                    className="text-[0.9375rem]"
                                 />
                             </dd>
                             {known.map(([Icon, label, value]) => (
@@ -187,7 +187,7 @@ export function RequesterDetails({
                         </dl>
                         {p?.note && (
                             <div className="mt-3 rounded-lg border border-lamp/35 bg-lamp/[0.08] px-3 py-2">
-                                <p className="text-2xs font-medium text-muted-foreground">
+                                <p className="text-xs font-medium text-muted-foreground">
                                     {t('Keep in mind')}
                                 </p>
                                 <p className="mt-0.5 leading-relaxed whitespace-pre-wrap">
@@ -199,7 +199,7 @@ export function RequesterDetails({
                             <button
                                 type="button"
                                 onClick={edit}
-                                className="mt-3 flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-left text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-foreground/[0.03] hover:text-foreground"
+                                className="mt-3 flex w-full items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-foreground/[0.03] hover:text-foreground"
                             >
                                 <Plus className="size-4 shrink-0" />
                                 {t(
@@ -208,7 +208,7 @@ export function RequesterDetails({
                             </button>
                         )}
                         {p?.updated_by && (
-                            <p className="mt-2.5 text-2xs text-muted-foreground">
+                            <p className="mt-2.5 text-sm text-muted-foreground">
                                 {t('Updated by :updatedby', {
                                     updatedby: p.updated_by,
                                 })}
@@ -230,7 +230,7 @@ export function RequesterDetails({
             <Section
                 title={t('Tickets')}
                 action={
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                         {open.length > 0 &&
                             `${t(':count in hand', { count: open.length })}, `}
                         {t(':count in all', { count: requester.ticket_count })}
@@ -238,7 +238,7 @@ export function RequesterDetails({
                 }
             >
                 {requester.tickets.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                         {t('No tickets yet.')}
                     </p>
                 ) : (
@@ -264,7 +264,7 @@ export function RequesterDetails({
                                         >
                                             {t.subject}
                                         </span>
-                                        <span className="block text-2xs text-muted-foreground">
+                                        <span className="block text-sm text-muted-foreground">
                                             {t.type
                                                 ? `${types[t.type]} · `
                                                 : ''}
@@ -292,7 +292,7 @@ export function RequesterDetails({
                                     >
                                         <span className="flex items-center justify-between gap-2">
                                             {line && <LineChip device={line} />}
-                                            <span className="text-2xs text-muted-foreground tabular-nums">
+                                            <span className="text-sm text-muted-foreground tabular-nums">
                                                 {c.status === 'done'
                                                     ? `${t('Done')}, `
                                                     : ''}
@@ -300,7 +300,7 @@ export function RequesterDetails({
                                             </span>
                                         </span>
                                         {c.preview && (
-                                            <span className="mt-1 block truncate text-xs text-muted-foreground">
+                                            <span className="mt-1 block truncate text-sm text-muted-foreground">
                                                 {c.preview}
                                             </span>
                                         )}
@@ -327,9 +327,7 @@ function Section({
     return (
         <section className="border-t px-5 py-4">
             <div className="mb-2.5 flex min-h-5 items-center justify-between gap-2">
-                <h3 className="text-xs font-medium text-muted-foreground">
-                    {title}
-                </h3>
+                <h3 className="text-[0.9375rem] font-semibold">{title}</h3>
                 {action}
             </div>
             {children}

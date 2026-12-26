@@ -4,15 +4,43 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /** A customer: someone who has written to us, known by their phone number or email address on every line. */
 class Requester extends Model
 {
-    protected $fillable = ['phone', 'email', 'name', 'company', 'address', 'note', 'updated_by'];
+    protected $fillable = ['phone', 'email', 'name', 'company', 'address', 'note', 'photo_path', 'updated_by'];
 
     public function editor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /** Where staff see the picture; a new picture has a new address. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path
+            ? route('customers.photo', ['requester' => $this->id, 'v' => substr(md5($this->photo_path), 0, 8)], false)
+            : null;
+    }
+
+    /**
+     * Give each chat the picture of the customer in it, in one query.
+     *
+     * @param  Collection<int, Conversation>  $conversations
+     */
+    public static function addPhotos(Collection $conversations): void
+    {
+        $people = $conversations->where('is_group', false);
+        $known = self::whereNotNull('photo_path')
+            ->where(fn ($w) => $w->whereIn('phone', $people->pluck('phone')->filter()->unique())
+                ->orWhereIn('email', $people->pluck('email')->filter()->unique()))
+            ->get()
+            ->keyBy(fn (self $r) => (string) ($r->phone ?: $r->email));
+
+        foreach ($people as $c) {
+            $c->photo = $known->get((string) ($c->phone ?: $c->email))?->photoUrl();
+        }
     }
 
     public function toPanel(): array
@@ -22,6 +50,7 @@ class Requester extends Model
             'company' => $this->company,
             'address' => $this->address,
             'note' => $this->note,
+            'photo' => $this->photoUrl(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'updated_by' => $this->editor?->name,
         ];

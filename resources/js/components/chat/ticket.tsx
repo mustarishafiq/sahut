@@ -9,11 +9,9 @@ import {
     Clock,
     Equal,
     RotateCcw,
-    Ticket as TicketIcon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -134,7 +132,7 @@ export function PriorityBadge({
     return (
         <span
             className={cn(
-                'inline-flex items-center gap-0.5 rounded-full py-px pr-1.5 pl-1 text-2xs font-medium',
+                'inline-flex items-center gap-0.5 rounded-full py-0.5 pr-2 pl-1.5 text-xs font-medium',
                 p.className,
                 className,
             )}
@@ -250,7 +248,7 @@ export function TicketBar({
 
     if (ticket.status === 'resolved') {
         return (
-            <div className="flex items-center gap-2 border-b bg-card px-3 py-1.5 text-xs text-muted-foreground md:px-6">
+            <div className="flex items-center gap-2 border-b bg-card px-4 py-2 text-sm text-muted-foreground lg:px-5">
                 <TicketNumber ticket={ticket} />
                 <span className="min-w-0 truncate">{ticket.subject}</span>
                 <span className="hidden shrink-0 sm:inline">
@@ -262,7 +260,7 @@ export function TicketBar({
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="ml-auto h-7 shrink-0 gap-1 text-xs"
+                    className="ml-auto h-9 shrink-0 gap-1.5"
                     onClick={() => patch({ status: 'open' })}
                 >
                     <RotateCcw className="size-3.5" />
@@ -279,8 +277,8 @@ export function TicketBar({
             transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
             className="overflow-hidden border-b bg-card"
         >
-            <div className="flex items-center gap-2 px-3 py-1.5 md:px-6">
-                <TicketNumber ticket={ticket} className="text-xs" />
+            <div className="flex items-center gap-2 px-4 py-2 lg:px-5">
+                <TicketNumber ticket={ticket} className="text-sm" />
                 <span
                     className="min-w-0 flex-1 truncate text-sm font-medium"
                     title={ticket.subject}
@@ -308,7 +306,7 @@ export function TicketBar({
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="hidden h-7 gap-1 px-2 text-xs text-muted-foreground sm:inline-flex"
+                            className="hidden h-9 gap-1 px-2.5 text-muted-foreground sm:inline-flex"
                         >
                             {ticket.type ? types[ticket.type] : t('Set type')}
                             <ChevronDown className="size-3 opacity-60" />
@@ -338,7 +336,7 @@ export function TicketBar({
                     <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 gap-1 px-2 text-xs"
+                        className="h-9 gap-1 px-2.5"
                     >
                         {STATUS[ticket.status].label}
                         <ChevronDown className="size-3 opacity-60" />
@@ -349,165 +347,144 @@ export function TicketBar({
     );
 }
 
-/** "Open ticket" in a chat's header, and the short form behind it. */
+/** The short form that opens a ticket for a chat. */
 export function OpenTicket({
     conversationId,
     suggestion,
     types,
     only,
+    open,
+    onOpenChange: setOpen,
 }: {
     conversationId: number;
     suggestion: string;
     types: TicketTypes;
     only: string[];
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
 }) {
-    const [open, setOpen] = useState(false);
     const form = useForm<{
         subject: string;
         priority: TicketPriority;
         type: string | null;
-    }>({ subject: '', priority: 'normal', type: null });
+    }>({ subject: suggestion.slice(0, 160), priority: 'normal', type: null });
 
     return (
-        <>
-            <Button
-                variant="ghost"
-                size="sm"
-                className="gap-1.5 text-muted-foreground"
-                aria-label={t('Open ticket')}
-                title={t('Open ticket')}
-                onClick={() => {
-                    form.setData('subject', suggestion.slice(0, 160));
-                    form.clearErrors();
-                    setOpen(true);
-                }}
-            >
-                <TicketIcon />
-                <span className="hidden 2xl:inline">{t('Open ticket')}</span>
-            </Button>
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="lg:max-w-lg">
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            form.post(
-                                `/conversations/${conversationId}/tickets`,
-                                {
-                                    ...options,
-                                    only,
-                                    onSuccess: () => {
-                                        setOpen(false);
-                                        form.reset();
-                                    },
-                                },
-                            );
-                        }}
-                        className="grid gap-5"
-                    >
-                        <DialogHeader>
-                            <DialogTitle>{t('Open a ticket')}</DialogTitle>
-                            <DialogDescription>
-                                {t(
-                                    'Track this request until it is resolved. The customer is not told; nothing is sent to them.',
-                                )}
-                            </DialogDescription>
-                        </DialogHeader>
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="lg:max-w-lg">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        form.post(`/conversations/${conversationId}/tickets`, {
+                            ...options,
+                            only,
+                            onSuccess: () => {
+                                setOpen(false);
+                                form.reset();
+                            },
+                        });
+                    }}
+                    className="grid gap-5"
+                >
+                    <DialogHeader>
+                        <DialogTitle>{t('Open a ticket')}</DialogTitle>
+                        <DialogDescription>
+                            {t(
+                                'Track this request until it is resolved. The customer is not told; nothing is sent to them.',
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
 
-                        <label className="grid gap-1.5">
-                            <span className="text-sm font-medium">
-                                {t('Subject')}
-                            </span>
-                            <Input
-                                autoFocus
-                                value={form.data.subject}
-                                onChange={(e) =>
-                                    form.setData('subject', e.target.value)
-                                }
-                                maxLength={160}
-                                placeholder={t('Parcel has not arrived')}
-                            />
-                            <InputError message={form.errors.subject} />
-                        </label>
+                    <label className="grid gap-1.5">
+                        <span className="text-sm font-medium">
+                            {t('Subject')}
+                        </span>
+                        <Input
+                            autoFocus
+                            value={form.data.subject}
+                            onChange={(e) =>
+                                form.setData('subject', e.target.value)
+                            }
+                            maxLength={160}
+                            placeholder={t('Parcel has not arrived')}
+                        />
+                        <InputError message={form.errors.subject} />
+                    </label>
 
-                        <fieldset className="grid gap-1.5">
-                            <legend className="mb-1.5 text-sm font-medium">
-                                {t('Type')}
-                            </legend>
-                            <div className="flex flex-wrap gap-1.5">
-                                {Object.entries(types).map(([key, label]) => (
-                                    <button
-                                        key={key}
-                                        type="button"
-                                        aria-pressed={form.data.type === key}
-                                        onClick={() =>
-                                            form.setData(
-                                                'type',
-                                                form.data.type === key
-                                                    ? null
-                                                    : key,
-                                            )
-                                        }
-                                        className={cn(
-                                            'rounded-full border px-3 py-1 text-sm transition-colors hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                            form.data.type === key &&
-                                                'border-foreground bg-foreground text-background hover:bg-foreground/90',
-                                        )}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        </fieldset>
+                    <fieldset className="grid gap-1.5">
+                        <legend className="mb-1.5 text-sm font-medium">
+                            {t('Type')}
+                        </legend>
+                        <div className="flex flex-wrap gap-1.5">
+                            {Object.entries(types).map(([key, label]) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    aria-pressed={form.data.type === key}
+                                    onClick={() =>
+                                        form.setData(
+                                            'type',
+                                            form.data.type === key ? null : key,
+                                        )
+                                    }
+                                    className={cn(
+                                        'rounded-full border px-3 py-1 text-sm transition-colors hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                        form.data.type === key &&
+                                            'border-foreground bg-foreground text-background hover:bg-foreground/90',
+                                    )}
+                                >
+                                    {label}
+                                </button>
+                            ))}
+                        </div>
+                    </fieldset>
 
-                        <fieldset className="grid gap-1.5">
-                            <legend className="mb-1.5 text-sm font-medium">
-                                {t('Priority')}
-                            </legend>
-                            <div
-                                role="radiogroup"
-                                className="grid grid-cols-4 gap-1 rounded-xl bg-foreground/[0.05] p-1"
-                            >
-                                {PRIORITIES.map((p) => (
-                                    <button
-                                        key={p}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={form.data.priority === p}
-                                        onClick={() =>
-                                            form.setData('priority', p)
-                                        }
-                                        className={cn(
-                                            'rounded-lg py-1.5 text-sm text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                            form.data.priority === p &&
-                                                'bg-card font-medium text-foreground shadow-sm',
-                                        )}
-                                    >
-                                        {PRIORITY[p].label}
-                                    </button>
-                                ))}
-                            </div>
-                        </fieldset>
+                    <fieldset className="grid gap-1.5">
+                        <legend className="mb-1.5 text-sm font-medium">
+                            {t('Priority')}
+                        </legend>
+                        <div
+                            role="radiogroup"
+                            className="grid grid-cols-4 gap-1 rounded-xl bg-foreground/[0.05] p-1"
+                        >
+                            {PRIORITIES.map((p) => (
+                                <button
+                                    key={p}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={form.data.priority === p}
+                                    onClick={() => form.setData('priority', p)}
+                                    className={cn(
+                                        'rounded-lg py-1.5 text-sm text-muted-foreground transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                                        form.data.priority === p &&
+                                            'bg-card font-medium text-foreground shadow-sm',
+                                    )}
+                                >
+                                    {PRIORITY[p].label}
+                                </button>
+                            ))}
+                        </div>
+                    </fieldset>
 
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                onClick={() => setOpen(false)}
-                            >
-                                {t('Cancel')}
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={
-                                    form.processing || !form.data.subject.trim()
-                                }
-                            >
-                                {t('Open ticket')}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-        </>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setOpen(false)}
+                        >
+                            {t('Cancel')}
+                        </Button>
+                        <Button
+                            type="submit"
+                            disabled={
+                                form.processing || !form.data.subject.trim()
+                            }
+                        >
+                            {t('Open ticket')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }
