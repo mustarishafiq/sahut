@@ -119,12 +119,8 @@
         var(--line-cobalt) 9%,
         var(--background)
     );
-    --status-waiting: color-mix(in oklab, var(--lamp) 14%, var(--background));
-    --status-resolved: color-mix(in oklab, var(--ok) 11%, var(--background));
-
-    /* A question still open on the Live page: within the target, and past it. */
-    --wait-bar: color-mix(in oklab, var(--lamp) 42%, var(--card));
-    --late-bar: color-mix(in oklab, var(--destructive) 24%, var(--card));
+    --status-waiting: color-mix(in oklab, var(--lamp) 15%, var(--card));
+    --status-resolved: color-mix(in oklab, var(--ok) 10%, var(--card));
 
     /* Glass */
     --glass-tint: #ffffff;
@@ -228,10 +224,6 @@
 [data-line] {
     --line: var(--line-cobalt);
     --line-soft: color-mix(in oklab, var(--line) 16%, transparent);
-    /* The Live page: the lane, an answered bar on it, and the text on that bar. */
-    --line-wash: color-mix(in oklab, var(--line) 9%, transparent);
-    --line-bar: color-mix(in oklab, var(--line) 34%, var(--card));
-    --line-on: color-mix(in oklab, var(--line) 42%, var(--foreground));
 }
 [data-line='teal'] {
     --line: var(--line-teal);

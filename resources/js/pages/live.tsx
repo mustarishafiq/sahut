@@ -1,62 +1,41 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    CircleCheck,
-    Maximize,
-    MessageCircle,
-    Minimize,
-    Reply,
-    Ticket,
-    WifiOff,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Check, Clock, Maximize, Minimize, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar } from '@/components/avatar';
-import { LineDot } from '@/components/chat/line';
-import { Stage } from '@/components/live/stage';
-import type { Exchange, LiveLine } from '@/components/live/stage';
+import { LineChip } from '@/components/chat/line';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import { duration, minutesSince, minutesText } from '@/lib/chat';
-import { dateLocale, t } from '@/lib/i18n';
+import { dateLocale, t, tn } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { Person } from '@/types/chat';
+import type { Device, Person } from '@/types/chat';
 
-type Kind = 'in' | 'out' | 'opened' | 'resolved';
-
-type Happening = {
-    key: string;
-    kind: Kind;
-    at: string;
+type Chat = {
     id: number;
     device_id: number;
     name: string;
-    by: string | null;
-    text: string;
+    is_group: boolean;
+    /** Their first message we have not answered; null when nobody waits. */
+    since: string | null;
+    last_at: string | null;
+    assignee: Person | null;
+    messages: { id: number; mine: boolean; text: string; failed: boolean }[];
 };
 
+type Line = Pick<Device, 'id' | 'name' | 'color'>;
+
 type Props = {
-    span: number;
-    spans: number[];
     now: string;
     pulse: string;
     target: number;
-    exchanges: Exchange[];
-    figures: {
-        waiting: number;
-        late: number;
-        answered: number;
-        typical: number | null;
-        received: number;
-    };
-    feed: Happening[];
-    team: (Person & {
-        open: number;
-        waiting: number;
-        replied_at: string | null;
-    })[];
-    lines: LiveLine[];
+    counts: { waiting: number; late: number; talking: number };
+    chats: Chat[];
+    team: (Person & { waiting: number; replied_at: string | null })[];
+    lines: Line[];
 };
+
+type View = 'all' | 'waiting' | 'answered';
 
 const CHECK_EVERY = 2000;
 /** Replied within this many minutes: at work now. */
@@ -192,13 +171,17 @@ function useWall(): [boolean, () => void] {
     return [wall, toggle];
 }
 
-/** The page to keep open: every customer's question grows until somebody answers it. */
+/** The page to keep open: every chat going on, side by side, with its messages as they come. */
 export default function Live(props: Props) {
-    const { span, spans, target, figures, feed, team, lines } = props;
+    const { target, counts, chats, team, lines } = props;
     const now = useNow(props.now);
     const reached = usePulse(props.pulse);
     const [wall, toggleWall] = useWall();
+    const [view, setView] = useState<View>('all');
     const devices = new Map(lines.map((l) => [l.id, l]));
+    const shown = chats.filter(
+        (c) => view === 'all' || (view === 'waiting') === (c.since !== null),
+    );
 
     return (
         <>
@@ -206,340 +189,325 @@ export default function Live(props: Props) {
 
             <div
                 className={cn(
-                    'flex w-full flex-col px-4 pt-5 pb-8 md:px-6 md:pt-7 lg:min-h-full',
+                    'w-full px-4 pt-5 pb-8 md:px-6 md:pt-7',
                     wall &&
                         'fixed inset-0 z-50 overflow-y-auto bg-background lg:p-8',
                 )}
             >
-                <header className="flex flex-wrap items-center gap-x-4 gap-y-3">
-                    <h1 className="text-2xl font-semibold tracking-tight">
-                        {t('Live')}
-                    </h1>
-                    <p
-                        role="status"
-                        className={cn(
-                            'flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium tabular-nums',
-                            reached
-                                ? 'bg-ok/12 text-ok-ink'
-                                : 'bg-destructive/10 text-destructive',
-                        )}
-                    >
-                        {reached ? (
-                            <span className="relative grid size-2 place-items-center">
-                                <span className="absolute size-2 animate-ping rounded-full bg-ok" />
-                                <span className="size-2 rounded-full bg-ok" />
-                            </span>
-                        ) : (
-                            <WifiOff className="size-3.5" />
-                        )}
-                        {reached
-                            ? new Date(now).toLocaleTimeString(dateLocale, {
-                                  hour: '2-digit',
-                                  minute: '2-digit',
-                                  second: '2-digit',
-                                  hourCycle: 'h23',
-                              })
-                            : t('Trying to reach the server')}
-                    </p>
-                    <div className="flex items-center gap-2 max-sm:w-full sm:ml-auto">
-                        <Segmented
-                            id="live-span"
-                            label={t('How far back')}
-                            className="max-sm:flex-1 sm:[&>button]:px-3"
-                            value={String(span)}
-                            options={spans.map((m) => ({
-                                key: String(m),
-                                label: minutesText(m),
-                            }))}
-                            onChange={(key) =>
-                                router.get(
-                                    '/live',
-                                    { span: key },
-                                    {
-                                        preserveState: true,
-                                        preserveScroll: true,
-                                        replace: true,
-                                    },
-                                )
-                            }
-                        />
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={toggleWall}
-                            aria-pressed={wall}
-                            aria-label={
-                                wall ? t('Leave full screen') : t('Full screen')
-                            }
-                            title={
-                                wall ? t('Leave full screen') : t('Full screen')
-                            }
+                <header className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                        <p
+                            role="status"
+                            className={cn(
+                                'flex items-center gap-2 text-sm font-medium tabular-nums',
+                                reached ? 'text-ok-ink' : 'text-destructive',
+                            )}
                         >
-                            {wall ? <Minimize /> : <Maximize />}
-                        </Button>
+                            {reached ? (
+                                <span className="relative grid size-2 place-items-center">
+                                    <span className="absolute size-2 animate-ping rounded-full bg-ok" />
+                                    <span className="size-2 rounded-full bg-ok" />
+                                </span>
+                            ) : (
+                                <WifiOff className="size-3.5" />
+                            )}
+                            {reached
+                                ? t('Live, :time', {
+                                      time: new Date(now).toLocaleTimeString(
+                                          dateLocale,
+                                          {
+                                              hour: '2-digit',
+                                              minute: '2-digit',
+                                              second: '2-digit',
+                                              hourCycle: 'h23',
+                                          },
+                                      ),
+                                  })
+                                : t('Trying to reach the server')}
+                        </p>
+                        <h1 className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-balance md:text-[2rem]">
+                            {counts.waiting > 0
+                                ? tn(
+                                      counts.waiting,
+                                      ':count customer is waiting',
+                                      ':count customers are waiting',
+                                  )
+                                : t('Everyone has an answer')}
+                        </h1>
+                        {counts.late > 0 && (
+                            <p className="mt-1 text-muted-foreground">
+                                {t(':count for longer than :target min', {
+                                    count: counts.late,
+                                    target,
+                                })}
+                            </p>
+                        )}
                     </div>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="shrink-0"
+                        onClick={toggleWall}
+                        aria-pressed={wall}
+                        aria-label={
+                            wall ? t('Leave full screen') : t('Full screen')
+                        }
+                        title={wall ? t('Leave full screen') : t('Full screen')}
+                    >
+                        {wall ? <Minimize /> : <Maximize />}
+                    </Button>
                 </header>
 
-                <section
-                    aria-label={t('Questions and answers')}
-                    className="mt-5 shrink-0 overflow-hidden rounded-2xl border bg-card"
-                >
-                    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 pt-4 pb-4 sm:grid-cols-4 sm:px-6 sm:pt-5">
-                        <Figure
-                            value={figures.waiting}
-                            label={
-                                figures.late > 0
-                                    ? t('waiting, :late over :target min', {
-                                          late: figures.late,
-                                          target,
-                                      })
-                                    : t('waiting now')
-                            }
-                            className={
-                                figures.late > 0
-                                    ? 'text-destructive'
-                                    : figures.waiting > 0
-                                      ? 'text-(--line-saffron-ink)'
-                                      : 'text-ok-ink'
-                            }
-                        />
-                        <Figure
-                            value={figures.answered}
-                            label={t('answered')}
-                            className="text-ok-ink"
-                        />
-                        <Figure
-                            value={
-                                figures.typical === null
-                                    ? '–'
-                                    : minutesText(figures.typical, true)
-                            }
-                            label={t('is the usual wait')}
-                            className="text-(--line-cobalt)"
-                        />
-                        <Figure
-                            value={figures.received}
-                            label={t('messages came in')}
-                            className="text-(--line-plum)"
-                        />
-                    </dl>
-                    <Stage
-                        exchanges={props.exchanges}
-                        lines={lines}
-                        now={now}
-                        span={span}
-                        target={target}
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <Segmented
+                        id="live-view"
+                        label={t('Which chats')}
+                        className="w-full sm:w-fit sm:[&>button]:px-3"
+                        value={view}
+                        options={[
+                            { key: 'all', label: t('All') },
+                            {
+                                key: 'waiting',
+                                label: t('Waiting'),
+                                count: counts.waiting,
+                            },
+                            {
+                                key: 'answered',
+                                label: t('Answered'),
+                                count: counts.talking,
+                            },
+                        ]}
+                        onChange={setView}
                     />
-                </section>
-
-                <div className="mt-5 grid gap-5 lg:min-h-72 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
-                    <section
-                        aria-label={t('Just happened')}
-                        className="relative min-h-80 overflow-hidden rounded-2xl border bg-card max-lg:order-last"
+                    <ul
+                        aria-label={t('The team now')}
+                        className="flex flex-wrap gap-2 sm:ml-auto"
                     >
-                        <div className="flex flex-col lg:absolute lg:inset-0">
-                            <h2 className="px-5 pt-4 pb-2 font-semibold">
-                                {t('Just happened')}
-                            </h2>
-                            {feed.length > 0 ? (
-                                <ul
-                                    aria-live="off"
-                                    className="min-h-0 flex-1 px-2 pb-2 lg:overflow-y-auto"
-                                >
-                                    <AnimatePresence initial={false}>
-                                        {feed.map((h) => (
-                                            <HappeningRow
-                                                key={h.key}
-                                                happening={h}
-                                                line={devices.get(h.device_id)}
-                                            />
-                                        ))}
-                                    </AnimatePresence>
-                                </ul>
-                            ) : (
-                                <p className="px-5 pb-5 text-sm text-muted-foreground">
-                                    {t('Messages show here as they come in.')}
-                                </p>
-                            )}
-                        </div>
-                    </section>
-
-                    <section className="rounded-2xl border bg-card">
-                        <h2 className="px-5 pt-4 pb-1 font-semibold">
-                            {t('The team now')}
-                        </h2>
-                        <ul className="px-5 pb-3">
-                            {team.map((p) => (
-                                <Teammate key={p.id} person={p} now={now} />
-                            ))}
-                        </ul>
-                    </section>
+                        {team.map((p) => (
+                            <Teammate key={p.id} person={p} now={now} />
+                        ))}
+                    </ul>
                 </div>
+
+                {shown.length > 0 ? (
+                    <ul className="mt-5 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(17.5rem,1fr))] sm:gap-4">
+                        <AnimatePresence initial={false} mode="popLayout">
+                            {shown.map((c) => (
+                                <motion.li
+                                    key={c.id}
+                                    layout="position"
+                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.95 }}
+                                    transition={{
+                                        type: 'spring',
+                                        stiffness: 420,
+                                        damping: 38,
+                                    }}
+                                    className="min-w-0"
+                                >
+                                    <Tile
+                                        chat={c}
+                                        line={devices.get(c.device_id)}
+                                        now={now}
+                                        target={target}
+                                    />
+                                </motion.li>
+                            ))}
+                        </AnimatePresence>
+                    </ul>
+                ) : (
+                    <p className="mt-5 rounded-2xl border bg-card px-6 py-16 text-center text-muted-foreground">
+                        {view === 'waiting'
+                            ? t('Nobody is waiting.')
+                            : t('Chats show here as messages come in.')}
+                    </p>
+                )}
             </div>
         </>
     );
 }
 
-function Figure({
-    value,
-    label,
-    className,
-}: {
-    value: string | number;
-    label: string;
-    className: string;
-}) {
-    return (
-        <div className="flex flex-col-reverse justify-end">
-            <dt className="text-sm leading-snug text-muted-foreground">
-                {label}
-            </dt>
-            <dd
-                className={cn(
-                    'text-2xl leading-tight font-semibold tracking-tight tabular-nums md:text-[2.25rem]',
-                    className,
-                )}
-            >
-                <motion.span
-                    key={value}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 520, damping: 38 }}
-                    className="inline-block"
-                >
-                    {value}
-                </motion.span>
-            </dd>
-        </div>
-    );
+/** How long, to the second while it is short: "4:07", then "1 hr". */
+function ticking(ms: number): string {
+    const s = Math.max(0, Math.floor(ms / 1000));
+
+    return s < 3600
+        ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+        : minutesText(s / 60, true);
 }
 
-const KIND: Record<Kind, { icon: LucideIcon; className: string }> = {
-    in: { icon: MessageCircle, className: 'bg-(--line-soft) text-(--line)' },
-    out: { icon: Reply, className: 'bg-ok/12 text-ok-ink' },
-    opened: {
-        icon: Ticket,
-        className: 'bg-lamp/18 text-(--line-saffron-ink)',
-    },
-    resolved: { icon: CircleCheck, className: 'bg-ok/12 text-ok-ink' },
-};
-
-function sentence(h: Happening): string {
-    const vars = { name: h.name, by: h.by ?? '' };
-
-    if (h.kind === 'in') {
-        return h.name;
-    }
-
-    if (h.kind === 'out') {
-        return h.by ? t(':by answered :name', vars) : t('Reply to :name', vars);
-    }
-
-    if (h.kind === 'opened') {
-        return h.by
-            ? t(':by opened a ticket for :name', vars)
-            : t('New ticket for :name', vars);
-    }
-
-    return h.by
-        ? t(':by resolved the ticket of :name', vars)
-        : t('Ticket of :name resolved', vars);
-}
-
-function HappeningRow({
-    happening: h,
+function Tile({
+    chat,
     line,
+    now,
+    target,
 }: {
-    happening: Happening;
-    line?: LiveLine;
+    chat: Chat;
+    line?: Line;
+    now: number;
+    target: number;
 }) {
-    const kind = KIND[h.kind];
+    const { auth } = usePage().props;
+    const [taking, setTaking] = useState(false);
+    const waited = chat.since ? now - new Date(chat.since).getTime() : null;
+    const late = waited !== null && waited / 60000 > target;
 
     return (
-        <motion.li
-            layout="position"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            transition={{ type: 'spring', stiffness: 520, damping: 42 }}
-            className="overflow-hidden"
-        >
-            <Link
-                href={`/inbox/${h.id}`}
-                data-line={line?.color}
-                className="flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-            >
-                <span
-                    className={cn(
-                        'grid size-9 shrink-0 place-items-center rounded-full',
-                        kind.className,
-                    )}
-                >
-                    <kind.icon className="size-4" strokeWidth={2.2} />
-                </span>
-                <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline gap-2">
-                        <span className="min-w-0 truncate text-sm font-medium">
-                            {sentence(h)}
-                        </span>
-                        <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-                            {minutesSince(h.at) < 1
-                                ? t('just now')
-                                : duration(h.at)}
-                        </span>
-                    </span>
-                    <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                        {line && (
-                            <LineDot color={line.color} className="size-1.5" />
+        <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-foreground/25">
+            <header className="flex items-center gap-3 px-4 pt-4">
+                <Avatar name={chat.name} className="size-10" />
+                <div className="min-w-0 flex-1">
+                    <h2 className="truncate leading-snug font-semibold">
+                        <Link
+                            href={`/inbox/${chat.id}`}
+                            className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                        >
+                            {chat.name}
+                        </Link>
+                    </h2>
+                    {line && <LineChip device={line} />}
+                </div>
+                {waited !== null ? (
+                    <span
+                        title={t('Waiting for an answer')}
+                        className={cn(
+                            'flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums transition-colors duration-500',
+                            late
+                                ? 'bg-destructive text-white dark:text-background'
+                                : 'bg-lamp text-[#3d2b00]',
                         )}
-                        <span className="truncate">{h.text}</span>
+                    >
+                        <Clock className="size-3.5" strokeWidth={2.4} />
+                        {ticking(waited)}
                     </span>
-                </span>
-            </Link>
-        </motion.li>
+                ) : (
+                    <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground tabular-nums">
+                        {!chat.is_group && (
+                            <Check
+                                className="size-4 text-ok"
+                                strokeWidth={2.6}
+                                aria-label={t('Answered')}
+                            />
+                        )}
+                        {chat.last_at &&
+                            (minutesSince(chat.last_at) < 1
+                                ? t('just now')
+                                : duration(chat.last_at))}
+                    </span>
+                )}
+            </header>
+
+            {/* The newest message sits at the bottom. The height fits three messages of two lines. */}
+            <div className="mt-3 flex flex-col justify-end gap-1.5 overflow-hidden px-4 sm:h-42">
+                <AnimatePresence initial={false}>
+                    {chat.messages.map((m) => (
+                        <motion.p
+                            key={m.id}
+                            initial={{ opacity: 0, y: 16, scale: 0.94 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{
+                                type: 'spring',
+                                stiffness: 520,
+                                damping: 34,
+                            }}
+                            className={cn(
+                                'w-fit max-w-[88%] shrink-0 rounded-2xl px-3 py-1.5 text-sm leading-snug',
+                                m.mine
+                                    ? 'ml-auto rounded-br-md bg-bubble-out'
+                                    : 'rounded-bl-md bg-bubble-in',
+                                m.failed && 'text-destructive line-through',
+                            )}
+                        >
+                            <span className="line-clamp-2 [overflow-wrap:anywhere]">
+                                {m.text}
+                            </span>
+                        </motion.p>
+                    ))}
+                </AnimatePresence>
+            </div>
+
+            <footer className="mt-3 flex h-12 items-center gap-2 border-t px-4 text-sm text-muted-foreground">
+                {chat.assignee ? (
+                    <>
+                        <Avatar
+                            name={chat.assignee.name}
+                            className="size-6 text-[0.5625rem]"
+                        />
+                        <span className="truncate">
+                            {chat.assignee.id === auth.user.id
+                                ? t('You')
+                                : chat.assignee.name}
+                        </span>
+                    </>
+                ) : (
+                    <>
+                        <span>{t('Not taken')}</span>
+                        {chat.since && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="relative z-10 ml-auto"
+                                disabled={taking}
+                                onClick={() =>
+                                    router.patch(
+                                        `/conversations/${chat.id}`,
+                                        { assigned_user_id: auth.user.id },
+                                        {
+                                            preserveScroll: true,
+                                            preserveState: true,
+                                            onStart: () => setTaking(true),
+                                            onFinish: () => setTaking(false),
+                                        },
+                                    )
+                                }
+                            >
+                                {t('Take')}
+                            </Button>
+                        )}
+                    </>
+                )}
+            </footer>
+        </article>
     );
 }
 
+/** A face: the green light says they replied lately, the number how many wait for them. */
 function Teammate({ person, now }: { person: Props['team'][0]; now: number }) {
-    const { auth } = usePage().props;
     const ago = person.replied_at
         ? (now - new Date(person.replied_at).getTime()) / 60000
         : null;
     const active = ago !== null && ago <= ACTIVE;
+    const label = [
+        person.name,
+        ago === null
+            ? t('No replies in the last day')
+            : ago < 1
+              ? t('Replied just now')
+              : t('Replied :time ago', { time: minutesText(ago, true) }),
+        person.waiting > 0 && t(':count waiting', { count: person.waiting }),
+    ]
+        .filter(Boolean)
+        .join('. ');
 
     return (
-        <li className="flex items-center gap-3 py-2">
-            <span className="relative">
-                <Avatar name={person.name} />
-                {active && (
-                    <span className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-ok ring-2 ring-card" />
-                )}
-            </span>
-            <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">
-                    {person.id === auth.user.id ? t('You') : person.name}
+        <li title={label} className="relative">
+            <span className="sr-only">{label}</span>
+            <Avatar
+                name={person.name}
+                className={cn(!active && 'opacity-50')}
+            />
+            {active && (
+                <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-ok ring-2 ring-background" />
+            )}
+            {person.waiting > 0 && (
+                <span
+                    aria-hidden
+                    className="absolute -top-1 -right-1 min-w-4.5 rounded-full bg-destructive px-1 text-center text-[0.6875rem] leading-4.5 font-semibold text-white tabular-nums ring-2 ring-background dark:text-background"
+                >
+                    {person.waiting}
                 </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                    {ago === null
-                        ? t('No replies in the last day')
-                        : ago < 1
-                          ? t('Replied just now')
-                          : t('Replied :time ago', {
-                                time: minutesText(ago, true),
-                            })}
-                </span>
-            </span>
-            <span className="shrink-0 text-right text-xs leading-snug text-muted-foreground tabular-nums">
-                {person.open > 0 && (
-                    <span className="block">
-                        {t(':count open', { count: person.open })}
-                    </span>
-                )}
-                {person.waiting > 0 && (
-                    <span className="block font-medium text-destructive">
-                        {t(':count waiting', { count: person.waiting })}
-                    </span>
-                )}
-            </span>
+            )}
         </li>
     );
 }

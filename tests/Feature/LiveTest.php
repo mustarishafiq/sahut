@@ -3,36 +3,32 @@
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('Live draws a question until it is answered, and leaves out answers from before the span', function () {
+test('Live shows who waits first, then chats answered lately, each with its last messages', function () {
     $this->freezeSecond();
     $aina = User::factory()->create(['name' => 'Aina']);
-    chatWith('Waiting', '60120000001', [[90, false], [20, false]]);
-    // Asked before the span, answered inside it.
-    $answered = chatWith('Answered', '60120000002', [[70, false], [65, false], [40, true]]);
-    $answered->messages()->where('from_me', true)->update(['user_id' => $aina->id]);
-    chatWith('Old', '60120000003', [[200, false], [190, true]]);
+    chatWith('Answered', '60120000002', [[70, false], [65, false], [50, false], [40, true]]);
+    chatWith('Short', '60120000003', [[5, false]]);
+    chatWith('Long', '60120000001', [[90, false], [20, false]], ['assigned_user_id' => $aina->id]);
+    chatWith('Old', '60120000004', [[400, false], [390, true]]);
 
     $this->actingAs($aina)->get('/live')->assertOk()->assertInertia(fn (Assert $page) => $page->component('live')
-        ->where('span', 60)
-        ->has('exchanges', 2)
-        ->where('exchanges.0.name', 'Waiting')->where('exchanges.0.end', null)
-        ->where('exchanges.0.start', now()->subMinutes(90)->toImmutable()->toIso8601String())
-        ->where('exchanges.1.name', 'Answered')->where('exchanges.1.by', 'Aina')
-        ->where('exchanges.1.start', now()->subMinutes(70)->toImmutable()->toIso8601String())
-        ->where('exchanges.1.end', now()->subMinutes(40)->toImmutable()->toIso8601String())
-        ->where('figures.waiting', 1)->where('figures.late', 1)->where('figures.answered', 1)->where('figures.typical', 30)
-        ->where('feed.0.name', 'Waiting'));
-
-    $this->get('/live?span=180')->assertInertia(fn (Assert $page) => $page->where('span', 180)->has('exchanges', 2));
-    $this->get('/live?span=5')->assertInertia(fn (Assert $page) => $page->where('span', 60));
+        ->has('chats', 3)
+        ->where('chats.0.name', 'Long')
+        ->where('chats.0.since', now()->subMinutes(90)->toImmutable()->toIso8601String())
+        ->where('chats.0.assignee.name', 'Aina')
+        ->where('chats.1.name', 'Short')
+        ->where('chats.2.name', 'Answered')->where('chats.2.since', null)
+        ->has('chats.2.messages', 3)->where('chats.2.messages.2.mine', true)
+        ->where('counts', ['waiting' => 2, 'late' => 1, 'talking' => 1])
+        ->where('team.0.waiting', 1));
 });
 
-test('a reply that failed does not count as an answer on Live', function () {
+test('a customer whose reply failed is still waiting on Live', function () {
     $chat = chatWith('Kumar', '60120000001', [[20, false], [10, true]], ['last_message_from_me' => false]);
     $chat->messages()->where('from_me', true)->update(['status' => 'failed']);
 
-    $this->actingAs(User::factory()->create())->get('/live')
-        ->assertInertia(fn (Assert $page) => $page->has('exchanges', 1)->where('exchanges.0.end', null));
+    $this->actingAs(User::factory()->create())->get('/live')->assertInertia(fn (Assert $page) => $page
+        ->where('counts.waiting', 1)->where('chats.0.messages.1.failed', true));
 });
 
 test('the pulse changes with a new message, and is only for people signed in', function () {
