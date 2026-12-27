@@ -36,7 +36,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', Demo::COOKIE]);
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
 
-        $middleware->web(prepend: [EnterDemoShop::class], append: [
+        // Before anything else: some controllers open the session as soon as their route is matched.
+        $middleware->prepend(EnterDemoShop::class);
+
+        $middleware->web(append: [
             SignInToDemo::class,
             SetLocale::class,
             HandleAppearance::class,
