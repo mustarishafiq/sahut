@@ -2,6 +2,10 @@
 
 One inbox for many WhatsApp numbers and mailboxes. Add them as lines, then read, assign and reply to every chat from one place. Replies go out through the line the chat came in on.
 
+<p>
+  <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
+</p>
+
 For numbers linked by QR code it uses the WhatsApp Gateway (a separate service) to talk to WhatsApp.
 
 > Those numbers are linked the way WhatsApp Web is, which WhatsApp does not officially allow for automated clients. Use it for ordinary conversations; never for bulk or broadcast sending, or the number may be banned.
