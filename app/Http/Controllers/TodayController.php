@@ -79,7 +79,7 @@ class TodayController extends Controller
                     'id' => $n->id,
                     'body' => $n->body,
                     'at' => $n->created_at->toIso8601String(),
-                    'author' => $n->user?->name,
+                    'author' => $n->user ? ['id' => $n->user->id, 'name' => $n->user->name] : null,
                     'conversation_id' => $n->conversation_id,
                     'name' => $n->conversation->displayName(),
                 ]),

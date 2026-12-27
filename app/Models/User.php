@@ -13,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -29,12 +30,13 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $locale
+ * @property string|null $photo_path
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'photo_path'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -83,6 +85,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             DB::table('sessions')->where('user_id', $this->id)->delete();
             $this->delete();
         });
+
+        if ($this->photo_path) {
+            Storage::disk('local')->delete($this->photo_path);
+        }
+    }
+
+    /** Where the team sees the picture; a new picture has a new address. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path
+            ? route('staff.photo', ['user' => $this->id, 'v' => substr(md5($this->photo_path), 0, 8)], false)
+            : null;
     }
 
     /** @return HasMany<Conversation, $this> */

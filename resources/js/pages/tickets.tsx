@@ -3,7 +3,7 @@ import { Ellipsis } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Avatar, CustomerAvatar } from '@/components/avatar';
+import { CustomerAvatar, StaffAvatar } from '@/components/avatar';
 import { LineDot } from '@/components/chat/line';
 import { PRIORITY, PriorityBadge, STATUS } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
@@ -529,8 +529,8 @@ function TicketCard({
             )}
             <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
                 {chat.assignee && (
-                    <Avatar
-                        name={chat.assignee.name}
+                    <StaffAvatar
+                        person={chat.assignee}
                         className="size-6 text-[0.625rem]"
                     />
                 )}

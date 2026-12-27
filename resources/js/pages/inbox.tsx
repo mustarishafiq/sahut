@@ -39,7 +39,7 @@ import {
 } from '@/components/chat/channel';
 import { asEmails, EmailCard, Linkified } from '@/components/chat/email';
 import type { EmailItem } from '@/components/chat/email';
-import { Avatar, CustomerAvatar } from '@/components/avatar';
+import { Avatar, CustomerAvatar, StaffAvatar } from '@/components/avatar';
 import { AssignButton } from '@/components/chat/assign';
 import { LabelChip } from '@/components/chat/labels';
 import { Lightbox, openPicture } from '@/components/chat/lightbox';
@@ -821,8 +821,8 @@ function Thread({
                     <div className="flex items-center gap-2.5 border-t px-4 py-1.5 text-[0.9375rem] @lg:hidden">
                         {conversation.assignee ? (
                             <>
-                                <Avatar
-                                    name={conversation.assignee.name}
+                                <StaffAvatar
+                                    person={conversation.assignee}
                                     className="size-7 text-[0.6875rem]"
                                 />
                                 <p className="min-w-0 flex-1 truncate">
@@ -2009,8 +2009,8 @@ function Composer({
                                                     'bg-foreground/[0.07]',
                                             )}
                                         >
-                                            <Avatar
-                                                name={u.name}
+                                            <StaffAvatar
+                                                person={u}
                                                 className="size-6 text-[0.5625rem]"
                                             />
                                             <span className="truncate">

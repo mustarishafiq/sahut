@@ -2,6 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { Trash2, UserPlus, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
+import { StaffAvatar } from '@/components/avatar';
 import InputError from '@/components/input-error';
 import { SecretDialog, useFlashSecret } from '@/components/secret';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { hue, initials } from '@/lib/chat';
+import { roleName } from '@/lib/roles';
 import type { Role } from '@/types/auth';
 import { dateLocale, t, tn } from '@/lib/i18n';
 
@@ -42,12 +43,6 @@ type Invitation = {
     expires_at: string;
     expired: boolean;
     editable: boolean;
-};
-
-const roleName: Record<Role, string> = {
-    owner: t('Owner'),
-    admin: t('Admin'),
-    agent: t('Agent'),
 };
 
 const roleHint: Record<Role, string> = {
@@ -196,20 +191,12 @@ export default function Team({
                                 exit={{ opacity: 0, height: 0 }}
                                 className="flex flex-wrap items-center gap-x-3 gap-y-2 overflow-hidden px-4 py-3"
                             >
-                                <span
-                                    data-who
-                                    style={
-                                        {
-                                            '--who': hue(m.name),
-                                        } as React.CSSProperties
-                                    }
-                                    className="grid size-9 shrink-0 place-items-center rounded-full bg-(--who-soft) text-xs font-semibold text-(--who-ink)"
-                                    aria-hidden
-                                >
-                                    {initials(m.name)}
-                                </span>
+                                <StaffAvatar
+                                    person={m}
+                                    className="size-12 text-[0.9375rem]"
+                                />
                                 <div className="min-w-0 flex-1 basis-32">
-                                    <p className="truncate text-sm font-medium">
+                                    <p className="truncate text-base font-medium">
                                         {m.name}
                                         {m.me && (
                                             <span className="font-normal text-muted-foreground">
@@ -218,7 +205,7 @@ export default function Team({
                                             </span>
                                         )}
                                     </p>
-                                    <p className="truncate text-xs text-muted-foreground">
+                                    <p className="truncate text-sm text-muted-foreground">
                                         {m.email}
                                     </p>
                                 </div>

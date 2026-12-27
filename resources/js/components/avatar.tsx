@@ -1,8 +1,9 @@
+import { usePage } from '@inertiajs/react';
 import { Users } from 'lucide-react';
 import { LineDot } from '@/components/chat/line';
 import { hue, initials } from '@/lib/chat';
 import { cn } from '@/lib/utils';
-import type { LineColor } from '@/types/chat';
+import type { LineColor, Person } from '@/types/chat';
 
 /** A person's picture, or their initials on their own soft colour. Size and text size come from className. */
 export function Avatar({
@@ -64,5 +65,24 @@ export function CustomerAvatar({
                 />
             )}
         </span>
+    );
+}
+
+/** Someone on the team: the picture they added in Settings, or their initials. */
+export function StaffAvatar({
+    person,
+    className,
+}: {
+    person: Person;
+    className?: string;
+}) {
+    const { staffPhotos } = usePage().props;
+
+    return (
+        <Avatar
+            name={person.name}
+            photo={staffPhotos[person.id]}
+            className={className}
+        />
     );
 }

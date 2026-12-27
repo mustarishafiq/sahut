@@ -8,7 +8,7 @@ import {
     UsersRound,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Avatar } from '@/components/avatar';
+import { StaffAvatar } from '@/components/avatar';
 import { LanguageSwitch } from '@/components/language';
 import { t, tn } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -144,7 +144,7 @@ export default function Settings({ lines, tokens, shared }: Props) {
                     href="/settings/account"
                     className="group mt-6 flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-5"
                 >
-                    <Avatar name={user.name} className="size-14 text-lg" />
+                    <StaffAvatar person={user} className="size-14 text-lg" />
                     <span className="min-w-0 flex-1">
                         <span className="block truncate text-lg font-semibold tracking-tight">
                             {user.name}

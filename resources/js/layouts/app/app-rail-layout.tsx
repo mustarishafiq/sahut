@@ -14,7 +14,7 @@ import type { LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
-import { Avatar } from '@/components/avatar';
+import { StaffAvatar } from '@/components/avatar';
 import { LineDot } from '@/components/chat/line';
 import {
     Dialog,
@@ -234,7 +234,7 @@ export default function AppRailLayout({
                                 name: user.name,
                             })}
                         >
-                            <Avatar name={user.name} className="size-8" />
+                            <StaffAvatar person={user} className="size-8" />
                             <span className="hidden min-w-0 truncate lg:block">
                                 {user.name}
                             </span>
@@ -411,7 +411,7 @@ function More({
             </DialogTrigger>
             <DialogContent className="gap-1 p-3 pt-5">
                 <DialogTitle className="flex items-center gap-3 px-3 pb-3 text-left">
-                    <Avatar name={user.name} className="size-11 text-sm" />
+                    <StaffAvatar person={user} className="size-11 text-sm" />
                     <span className="min-w-0">
                         <span className="block truncate text-base">
                             {user.name}

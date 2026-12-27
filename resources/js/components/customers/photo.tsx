@@ -41,9 +41,22 @@ async function square(file: File): Promise<File> {
     return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-/** The top of a customer's details: a banner made from their picture, the picture, and a way to change it. */
+/** The same for a customer, by any of their chats. */
 export function CustomerBanner({
     conversationId,
+    ...rest
+}: { conversationId: number } & Omit<
+    React.ComponentProps<typeof PhotoBanner>,
+    'url'
+>) {
+    return (
+        <PhotoBanner url={`/conversations/${conversationId}/photo`} {...rest} />
+    );
+}
+
+/** The top of someone's details: a banner made from their picture, the picture, and a way to change it. */
+export function PhotoBanner({
+    url,
     name,
     photo,
     only,
@@ -51,8 +64,8 @@ export function CustomerBanner({
     action,
     children,
 }: {
-    /** Any of their chats. */
-    conversationId: number;
+    /** Where the picture is sent, and removed. */
+    url: string;
     name: string;
     photo: string | null;
     only?: string[];
@@ -64,7 +77,6 @@ export function CustomerBanner({
 }) {
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
-    const url = `/conversations/${conversationId}/photo`;
     const options = {
         preserveScroll: true,
         preserveState: true,

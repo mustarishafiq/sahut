@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Conversation;
 use App\Models\Device;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +47,10 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'manager' => (bool) $request->user()?->isManager(),
             ],
+            // Pictures of the team by person, for wherever a name of theirs is (StaffAvatar).
+            'staffPhotos' => fn () => $request->user()
+                ? User::whereNotNull('photo_path')->get(['id', 'photo_path'])->mapWithKeys(fn (User $u) => [$u->id => $u->photoUrl()])
+                : [],
             // Unread messages in open conversations, for the badge on Inbox.
             'unreadTotal' => fn () => $request->user() ? (int) Conversation::where('status', 'open')->sum('unread_count') : 0,
             // Linked numbers that are off right now, for the warnings in the rail and the Inbox.

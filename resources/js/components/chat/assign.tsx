@@ -8,7 +8,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Avatar } from '@/components/avatar';
+import { StaffAvatar } from '@/components/avatar';
 import { cn } from '@/lib/utils';
 import type { Person } from '@/types/chat';
 import { t } from '@/lib/i18n';
@@ -58,8 +58,8 @@ export function AssignButton({
                         }
                     >
                         {assignee ? (
-                            <Avatar
-                                name={assignee.name}
+                            <StaffAvatar
+                                person={assignee}
                                 className="size-6 text-[0.625rem]"
                             />
                         ) : (
@@ -90,7 +90,7 @@ export function AssignButton({
                                 on={u.id === assignee?.id}
                                 onClick={() => pick(u.id)}
                             >
-                                <Avatar name={u.name} className="size-10" />
+                                <StaffAvatar person={u} className="size-10" />
                                 <span className="truncate font-medium">
                                     {u.name}
                                     {u.id === meId && (

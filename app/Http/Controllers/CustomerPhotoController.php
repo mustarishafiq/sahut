@@ -2,36 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\KeepsPhotos;
 use App\Models\Conversation;
 use App\Models\Requester;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** The picture of a customer that the team adds: seen by staff only, on every line the customer writes to. */
 class CustomerPhotoController extends Controller
 {
+    use KeepsPhotos;
+
     public function show(Requester $requester): StreamedResponse
     {
-        abort_unless($requester->photo_path && Storage::disk('local')->exists($requester->photo_path), 404);
-
-        // Its address changes with the picture (photoUrl), so a browser may keep it.
-        return Storage::disk('local')->response($requester->photo_path, null, [
-            'Cache-Control' => 'private, max-age=604800',
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return $this->showPhoto($requester->photo_path);
     }
 
     public function store(Request $request, Conversation $conversation): RedirectResponse
     {
         $key = $this->keyFor($conversation);
-        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096']]);
+        $path = $this->keepPhoto($request, 'customers');
 
         $requester = Requester::firstOrNew($key);
         $old = $requester->photo_path;
-        $requester->fill(['photo_path' => $request->file('photo')->store('customers', 'local'), 'updated_by' => $request->user()->id])->save();
-        $this->forget($old);
+        $requester->fill(['photo_path' => $path, 'updated_by' => $request->user()->id])->save();
+        $this->forgetPhoto($old);
 
         return back();
     }
@@ -43,7 +39,7 @@ class CustomerPhotoController extends Controller
         if ($requester?->photo_path) {
             $old = $requester->photo_path;
             $requester->update(['photo_path' => null, 'updated_by' => $request->user()->id]);
-            $this->forget($old);
+            $this->forgetPhoto($old);
         }
 
         return back();
@@ -56,12 +52,5 @@ class CustomerPhotoController extends Controller
         abort_unless($key !== null, 422, __('A group chat has no single customer.'));
 
         return $key;
-    }
-
-    private function forget(?string $path): void
-    {
-        if ($path) {
-            Storage::disk('local')->delete($path);
-        }
     }
 }

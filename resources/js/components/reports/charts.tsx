@@ -93,7 +93,7 @@ export function ColumnChart({
             <div className="flex gap-2">
                 <div
                     className={cn(
-                        'flex w-7 shrink-0 flex-col justify-between text-right text-2xs text-muted-foreground tabular-nums',
+                        'flex w-7 shrink-0 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums',
                         height,
                     )}
                     aria-hidden
@@ -179,7 +179,7 @@ export function ColumnChart({
                     {tip && hover !== null && (
                         <div
                             role="tooltip"
-                            className="pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2 rounded-lg glass-tip px-2.5 py-1.5 text-2xs whitespace-nowrap"
+                            className="pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2 rounded-lg glass-tip px-2.5 py-1.5 text-xs whitespace-nowrap"
                             style={{
                                 left: `${Math.min(Math.max(x(hover), 12), 88)}%`,
                             }}
@@ -200,7 +200,7 @@ export function ColumnChart({
                     )}
                 </div>
             </div>
-            <div className="mt-1.5 ml-9 flex text-2xs text-muted-foreground tabular-nums">
+            <div className="mt-1.5 ml-9 flex text-xs text-muted-foreground tabular-nums">
                 {points.map((p, i) => (
                     <span
                         key={i}
@@ -246,7 +246,7 @@ export function LineChart({
             <div className="flex gap-2">
                 <div
                     className={cn(
-                        'flex w-7 shrink-0 flex-col justify-between text-right text-2xs text-muted-foreground tabular-nums',
+                        'flex w-7 shrink-0 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums',
                         height,
                     )}
                     aria-hidden
@@ -268,10 +268,10 @@ export function LineChart({
                         <span className="border-t" />
                     </div>
                     <div
-                        className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-(--ok)"
+                        className="pointer-events-none absolute inset-x-0 z-[1] border-t-2 border-dashed border-(--ok)"
                         style={{ top: `${y(target)}%` }}
                     >
-                        <span className="absolute right-0 bottom-0.5 rounded bg-card px-1 text-2xs text-(--ok)">
+                        <span className="absolute right-0 bottom-0.5 rounded bg-card px-1 text-xs text-(--ok)">
                             {t('Target :count min', { count: target })}
                         </span>
                     </div>
@@ -321,7 +321,7 @@ export function LineChart({
                     {tip && hover !== null && (
                         <div
                             role="tooltip"
-                            className="pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2 rounded-lg glass-tip px-2.5 py-1.5 text-2xs whitespace-nowrap"
+                            className="pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2 rounded-lg glass-tip px-2.5 py-1.5 text-xs whitespace-nowrap"
                             style={{
                                 left: `${Math.min(Math.max(x(hover), 12), 88)}%`,
                             }}
@@ -334,7 +334,7 @@ export function LineChart({
                     )}
                 </div>
             </div>
-            <div className="mt-1.5 ml-9 flex text-2xs text-muted-foreground tabular-nums">
+            <div className="mt-1.5 ml-9 flex text-xs text-muted-foreground tabular-nums">
                 {points.map((p, i) => (
                     <span
                         key={i}
@@ -370,7 +370,7 @@ export function BarRow({
     return (
         <li
             data-line={line}
-            className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm"
+            className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)_auto] items-center gap-3 text-[0.9375rem]"
         >
             <span className="flex min-w-0 items-center gap-2 truncate">
                 {children}

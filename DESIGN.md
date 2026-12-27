@@ -108,3 +108,13 @@ Today, Tickets and Customers follow the Inbox: `CustomerAvatar` (48px, the line'
 - Tickets: the columns are one quiet grey; the status colour is only on its sign. A card is the customer, the ticket, then who handles it.
 - Customers: on phones a row is name, contact and up to two labels; the last message is for wide screens.
 - A customer's page opens with `CustomerBanner wide`: banner, picture, name and "Open the chat" in one row where the card is wide enough (a container query), centred otherwise.
+
+## Pages about the work itself
+
+Account, Reports, Lines and System show one thing per block and keep the rest a tap away.
+
+- People on the team are `StaffAvatar` everywhere: their picture (added in Account, shared as `staffPhotos`), or their initials.
+- Account opens with the same `PhotoBanner` as a customer. Deleting the account is one quiet red row at the end.
+- Reports: each card is a question, its answer in one large figure with a few words, then one picture. The line is chosen in the `FilterPanel`; numbers per line are under "See each line".
+- Lines: one row each with name, number and state in words, and a button only when something must be done. Everything else about a line is in its panel (`LineDetails`).
+- System: what is broken shows in full; things to look at and things that are fine are folded. How to fix something opens under it.

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\Settings\ApiController;
+use App\Http\Controllers\Settings\PhotoController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\SettingsController;
@@ -22,6 +23,9 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('settings/alerts', '/settings/system');
 
     Route::get('settings/account', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('settings/account/photo', [PhotoController::class, 'store'])->name('profile.photo.store');
+    Route::delete('settings/account/photo', [PhotoController::class, 'destroy'])->name('profile.photo.destroy');
+    Route::get('staff-photos/{user}', [PhotoController::class, 'show'])->name('staff.photo');
     Route::patch('settings/account', [ProfileController::class, 'update'])->name('profile.update');
 });
 

@@ -1,18 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
-import { Avatar } from '@/components/avatar';
-import { LineChip, LineDot } from '@/components/chat/line';
+import { StaffAvatar } from '@/components/avatar';
+import { LineDot } from '@/components/chat/line';
 import type { TicketTypes } from '@/components/chat/ticket';
 import { BarRow, ColumnChart, LineChart } from '@/components/reports/charts';
+import { Choices, FilterChips, FilterPanel } from '@/components/filter-panel';
 import { Segmented } from '@/components/segmented';
-import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { minutesText } from '@/lib/chat';
 import { dateLocale, t, tn } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -60,7 +53,6 @@ type Props = {
         sent: number;
         first_reply: number | null;
     }[];
-    hours: number[];
     devices: Pick<Device, 'id' | 'name' | 'color'>[];
     ticketTypes: TicketTypes;
 };
@@ -130,86 +122,81 @@ export default function Reports(props: Props) {
     const team = [...props.team]
         .filter((p) => p.replies + p.resolved > 0)
         .sort((a, b) => b.replies - a.replies || b.resolved - a.resolved);
-    const teamMax = Math.max(0, ...team.map((p) => p.replies));
     const types = [...tickets.by_type].sort((a, b) => b.opened - a.opened);
     const typeMax = Math.max(0, ...types.map((r) => r.opened));
     const lines = [...props.lines].sort((a, b) => b.received - a.received);
     const lineMax = Math.max(0, ...lines.map((l) => l.received));
-    const hourMax = Math.max(1, ...props.hours);
 
     return (
         <>
             <Head title={t('Reports')} />
 
             <div className="mx-auto w-full max-w-[76rem] px-4 pt-5 pb-10 md:px-8 md:pt-8">
-                <header className="flex flex-wrap items-center justify-between gap-3">
+                <header className="flex items-center justify-between gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight">
                         {t('Reports')}
                     </h1>
-                    <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-                        {props.devices.length > 1 && (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant={line ? 'secondary' : 'ghost'}
-                                        className="gap-2"
-                                    >
-                                        {line ? (
-                                            <LineChip
-                                                device={line}
-                                                className="text-sm text-foreground"
-                                            />
-                                        ) : (
-                                            t('All lines')
-                                        )}
-                                        <ChevronDown className="size-4 opacity-60" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    <DropdownMenuRadioGroup
-                                        value={String(filters.line ?? '')}
-                                        onValueChange={(v) =>
-                                            go({ line: v ? Number(v) : null })
-                                        }
-                                    >
-                                        <DropdownMenuRadioItem value="">
-                                            {t('All lines')}
-                                        </DropdownMenuRadioItem>
-                                        {props.devices.map((d) => (
-                                            <DropdownMenuRadioItem
-                                                key={d.id}
-                                                value={String(d.id)}
-                                            >
-                                                <LineDot color={d.color} />
-                                                {d.name}
-                                            </DropdownMenuRadioItem>
-                                        ))}
-                                    </DropdownMenuRadioGroup>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        )}
-                        <Segmented
-                            id="reports-period"
-                            label={t('Period')}
-                            className="max-sm:order-first max-sm:w-full sm:[&>button]:px-3"
-                            value={filters.period}
-                            options={[
-                                { key: 'today', label: t('Today') },
-                                {
-                                    key: '7d',
-                                    label: t(':count days', { count: 7 }),
-                                },
-                                {
-                                    key: '30d',
-                                    label: t(':count days', { count: 30 }),
-                                },
-                            ]}
-                            onChange={(period) => go({ period })}
-                        />
-                    </div>
+                    {props.devices.length > 1 && (
+                        <FilterPanel
+                            hint={t('Choose which line the report is about.')}
+                            active={line ? 1 : 0}
+                            done={t('Show the report')}
+                            onClear={() => go({ line: null })}
+                        >
+                            <Choices
+                                title={t('Line')}
+                                value={filters.line}
+                                options={[
+                                    [null, t('All lines')],
+                                    ...props.devices.map(
+                                        (d) =>
+                                            [
+                                                d.id,
+                                                <>
+                                                    <LineDot
+                                                        color={d.color}
+                                                        className="size-2.5"
+                                                    />
+                                                    <span className="truncate">
+                                                        {d.name}
+                                                    </span>
+                                                </>,
+                                            ] as const,
+                                    ),
+                                ]}
+                                onPick={(id) => go({ line: id })}
+                            />
+                        </FilterPanel>
+                    )}
                 </header>
+                <Segmented
+                    id="reports-period"
+                    label={t('Period')}
+                    large
+                    className="mt-3 sm:w-fit sm:[&>button]:px-5"
+                    value={filters.period}
+                    options={[
+                        { key: 'today', label: t('Today') },
+                        { key: '7d', label: t(':count days', { count: 7 }) },
+                        { key: '30d', label: t(':count days', { count: 30 }) },
+                    ]}
+                    onChange={(period) => go({ period })}
+                />
+                <FilterChips
+                    className="mt-3"
+                    filters={
+                        line
+                            ? [
+                                  {
+                                      name: line.name,
+                                      onRemove: () => go({ line: null }),
+                                  },
+                              ]
+                            : []
+                    }
+                />
 
-                <div className="mt-6 divide-y rounded-2xl border bg-card">
+                <div className="mt-4 grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
                     <Question
                         ask={t('How fast do we answer?')}
                         answer={minutesText(summary.first_reply)}
@@ -225,41 +212,6 @@ export default function Reports(props: Props) {
                             />
                         }
                     >
-                        {summary.within_target !== null && (
-                            <div className="mb-7">
-                                <div className="flex items-baseline justify-between gap-3 text-sm">
-                                    <span>
-                                        {t(
-                                            ':percent% answered within :count min',
-                                            {
-                                                percent: summary.within_target,
-                                                count: target,
-                                            },
-                                        )}
-                                    </span>
-                                    {summary.waiting > 0 && (
-                                        <Link
-                                            href="/"
-                                            className="shrink-0 font-medium text-destructive hover:underline"
-                                        >
-                                            {tn(
-                                                summary.waiting,
-                                                ':count still waiting',
-                                                ':count still waiting',
-                                            )}
-                                        </Link>
-                                    )}
-                                </div>
-                                <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                                    <div
-                                        className="h-full rounded-full bg-primary"
-                                        style={{
-                                            width: `${summary.within_target}%`,
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        )}
                         {summary.first_reply === null ? (
                             <Nothing />
                         ) : (
@@ -272,8 +224,30 @@ export default function Reports(props: Props) {
                                 target={target}
                                 show={minutesText}
                                 every={every}
-                                height="h-40"
+                                height="h-32 md:h-40"
                             />
+                        )}
+                        {summary.within_target !== null && (
+                            <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-[0.9375rem]">
+                                <span>
+                                    {t(':percent% answered within :count min', {
+                                        percent: summary.within_target,
+                                        count: target,
+                                    })}
+                                </span>
+                                {summary.waiting > 0 && (
+                                    <Link
+                                        href="/"
+                                        className="font-medium text-destructive hover:underline"
+                                    >
+                                        {tn(
+                                            summary.waiting,
+                                            ':count still waiting',
+                                            ':count still waiting',
+                                        )}
+                                    </Link>
+                                )}
+                            </p>
                         )}
                     </Question>
 
@@ -307,64 +281,38 @@ export default function Reports(props: Props) {
                                     }))}
                                     barLabel={t('Messages in')}
                                     every={every}
-                                    height="h-40"
+                                    height="h-32 md:h-40"
                                 />
-                                <div className="mt-7">
-                                    <p className="text-sm">
-                                        {busiest &&
-                                            t(
-                                                'Most customers write between :from and :to.',
-                                                {
-                                                    from: hh(busiest.hour),
-                                                    to: hh(busiest.hour + 1),
-                                                },
-                                            )}
+                                {busiest && (
+                                    <p className="mt-4 text-[0.9375rem]">
+                                        {t(
+                                            'Most customers write between :from and :to.',
+                                            {
+                                                from: hh(busiest.hour),
+                                                to: hh(busiest.hour + 1),
+                                            },
+                                        )}
                                     </p>
-                                    <div
-                                        className="mt-2.5 flex gap-[3px]"
-                                        aria-hidden
-                                    >
-                                        {props.hours.map((n, h) => (
-                                            <span
-                                                key={h}
-                                                title={`${hh(h)}: ${n}`}
-                                                className="relative h-7 flex-1 overflow-hidden rounded-[4px] bg-muted"
-                                            >
-                                                <span
-                                                    className="absolute inset-0 bg-primary"
-                                                    style={{
-                                                        opacity: n / hourMax,
-                                                    }}
-                                                />
-                                            </span>
-                                        ))}
-                                    </div>
-                                    <div
-                                        aria-hidden
-                                        className="mt-1.5 flex justify-between text-2xs text-muted-foreground tabular-nums"
-                                    >
-                                        {[0, 6, 12, 18, 24].map((h) => (
-                                            <span key={h}>
-                                                {h === 24 ? '24:00' : hh(h)}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
+                                )}
                                 {!line && lines.length > 1 && (
-                                    <ul className="mt-7 space-y-3">
-                                        {lines.map((l) => (
-                                            <BarRow
-                                                key={l.id}
-                                                line={l.color}
-                                                label={l.name}
-                                                value={l.received}
-                                                max={lineMax}
-                                                barClassName="bg-(--line)"
-                                            >
-                                                <LineDot color={l.color} />
-                                            </BarRow>
-                                        ))}
-                                    </ul>
+                                    <details className="group mt-2">
+                                        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1 rounded text-[0.9375rem] font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                                            {t('See each line')}
+                                            <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+                                        </summary>
+                                        <ul className="mt-2 space-y-3">
+                                            {lines.map((l) => (
+                                                <BarRow
+                                                    key={l.id}
+                                                    line={l.color}
+                                                    label={l.name}
+                                                    value={l.received}
+                                                    max={lineMax}
+                                                    barClassName="bg-(--line)"
+                                                />
+                                            ))}
+                                        </ul>
+                                    </details>
                                 )}
                             </>
                         )}
@@ -382,55 +330,47 @@ export default function Reports(props: Props) {
                         {team.length === 0 ? (
                             <Nothing />
                         ) : (
-                            <ul className="space-y-5">
+                            <ul className="space-y-4">
                                 {team.map((p) => (
                                     <li
                                         key={p.id}
-                                        className="flex items-center gap-3.5"
+                                        className="flex items-center gap-3"
                                     >
-                                        <Avatar name={p.name} />
+                                        <StaffAvatar
+                                            person={p}
+                                            className="size-11 text-sm"
+                                        />
                                         <div className="min-w-0 flex-1">
-                                            <div className="flex items-baseline justify-between gap-3 text-sm">
-                                                <span className="truncate font-medium">
-                                                    {p.name}
-                                                </span>
-                                                <span className="shrink-0 tabular-nums">
-                                                    {tn(
-                                                        p.replies,
-                                                        ':count reply',
-                                                        ':count replies',
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-                                                <div
-                                                    className="h-full rounded-full bg-primary"
-                                                    style={{
-                                                        width: `${teamMax ? (p.replies / teamMax) * 100 : 0}%`,
-                                                    }}
-                                                />
-                                            </div>
-                                            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                                                {[
-                                                    p.first_reply !== null &&
-                                                        t(
-                                                            'Usually answers in :time',
-                                                            {
-                                                                time: minutesText(
-                                                                    p.first_reply,
-                                                                ),
-                                                            },
-                                                        ),
-                                                    p.resolved > 0 &&
-                                                        tn(
-                                                            p.resolved,
-                                                            ':count ticket resolved',
-                                                            ':count tickets resolved',
-                                                        ),
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(', ')}
+                                            <p className="truncate text-base leading-snug font-medium">
+                                                {p.name}
                                             </p>
+                                            {p.first_reply !== null && (
+                                                <p className="text-sm leading-snug text-muted-foreground tabular-nums">
+                                                    {t('Answers in :time', {
+                                                        time: minutesText(
+                                                            p.first_reply,
+                                                        ),
+                                                    })}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <div className="shrink-0 text-right tabular-nums">
+                                            <p className="text-[0.9375rem] leading-snug">
+                                                {tn(
+                                                    p.replies,
+                                                    ':count reply',
+                                                    ':count replies',
+                                                )}
+                                            </p>
+                                            {p.resolved > 0 && (
+                                                <p className="text-sm text-muted-foreground">
+                                                    {tn(
+                                                        p.resolved,
+                                                        ':count ticket',
+                                                        ':count tickets',
+                                                    )}
+                                                </p>
+                                            )}
                                         </div>
                                     </li>
                                 ))}
@@ -478,7 +418,7 @@ export default function Reports(props: Props) {
                         {tickets.in_hand > 0 && (
                             <Link
                                 href="/tickets"
-                                className="mt-6 inline-block text-sm font-medium text-primary hover:underline"
+                                className="mt-5 inline-block text-[0.9375rem] font-medium text-primary hover:underline"
                             >
                                 {tn(
                                     tickets.in_hand,
@@ -510,18 +450,18 @@ function Question({
     children: React.ReactNode;
 }) {
     return (
-        <section className="grid gap-x-10 gap-y-6 px-4 py-6 sm:px-6 md:grid-cols-[15rem_minmax(0,1fr)] md:py-8 lg:grid-cols-[18rem_minmax(0,1fr)] lg:px-8">
-            <div>
-                <h2 className="font-medium text-muted-foreground">{ask}</h2>
-                <p className="mt-2 text-[2rem] leading-none font-semibold tracking-tight tabular-nums">
+        <section className="min-w-0 rounded-2xl border bg-card p-4 sm:p-6">
+            <h2 className="text-[0.9375rem] font-medium text-muted-foreground">
+                {ask}
+            </h2>
+            <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                <span className="text-[2rem] leading-none font-semibold tracking-tight tabular-nums">
                     {answer}
-                </p>
-                <p className="mt-2.5 text-[0.9375rem] leading-snug text-balance">
-                    {said}
-                </p>
-                {change && <p className="mt-2 text-sm">{change}</p>}
-            </div>
-            <div className="min-w-0">{children}</div>
+                </span>
+                <span className="text-[0.9375rem] leading-snug">{said}</span>
+            </p>
+            {change && <p className="mt-2 text-sm">{change}</p>}
+            <div className="mt-6">{children}</div>
         </section>
     );
 }

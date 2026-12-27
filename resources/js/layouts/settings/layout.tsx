@@ -84,7 +84,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     </nav>
                 )}
 
-                <div className={cn('mt-7', !page.wide && 'space-y-12')}>
+                <div className={cn('mt-7', !page.wide && 'space-y-5')}>
                     {children}
                 </div>
             </div>

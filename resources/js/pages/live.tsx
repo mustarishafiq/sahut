@@ -2,7 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Check, Clock, Maximize, Minimize, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Avatar } from '@/components/avatar';
+import { Avatar, StaffAvatar } from '@/components/avatar';
 import { LineChip } from '@/components/chat/line';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
@@ -430,8 +430,8 @@ function Tile({
             <footer className="mt-3 flex h-12 items-center gap-2 border-t px-4 text-sm text-muted-foreground">
                 {chat.assignee ? (
                     <>
-                        <Avatar
-                            name={chat.assignee.name}
+                        <StaffAvatar
+                            person={chat.assignee}
                             className="size-6 text-[0.5625rem]"
                         />
                         <span className="truncate">
@@ -493,8 +493,8 @@ function Teammate({ person, now }: { person: Props['team'][0]; now: number }) {
     return (
         <li title={label} className="relative">
             <span className="sr-only">{label}</span>
-            <Avatar
-                name={person.name}
+            <StaffAvatar
+                person={person}
                 className={cn(!active && 'opacity-50')}
             />
             {active && (

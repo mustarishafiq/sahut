@@ -1,28 +1,17 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
-    BellRing,
-    Inbox,
-    LayoutGrid,
-    LayoutList,
     Check,
-    MessagesSquare,
-    MoreHorizontal,
-    Pencil,
-    Plug,
+    ChevronRight,
     Plus,
-    QrCode,
     RefreshCw,
-    Sparkles,
-    Trash2,
-    TriangleAlert,
-    Unlink,
     Users,
     WifiOff,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { CopyId } from '@/components/chat/copy-id';
 import { LineDot } from '@/components/chat/line';
+import { LineDetails, LineList } from '@/components/lines/line-list';
 import { ConnectDialog } from '@/components/lines/connect-dialog';
 import type { Webhook } from '@/components/lines/connect-dialog';
 import { kinds } from '@/components/lines/kinds';
@@ -37,30 +26,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
-import {
-    api,
-    clockTime,
-    dailyActivity,
-    duration,
-    formatPhone,
-    listTime,
-    statusTone,
-} from '@/lib/chat';
+import { api, formatPhone } from '@/lib/chat';
 import { useManager } from '@/hooks/use-manager';
+import { lineState } from '@/lib/lines';
+import type { LineState } from '@/lib/lines';
 import { cn } from '@/lib/utils';
 import type { AlertSummary, Device, DeviceLive, LineColor } from '@/types/chat';
 import { t, tn } from '@/lib/i18n';
@@ -89,24 +60,6 @@ const colorNames: Record<LineColor, string> = {
     saffron: t('Saffron'),
 };
 
-/** What a line needs from you: nothing, a reconnect, a scan in progress, or a first link. */
-type LineState = 'connected' | 'down' | 'waiting' | 'unlinked';
-
-function lineState(device: Device): LineState {
-    if (device.status === 'open') {
-        return 'connected';
-    }
-
-    if (
-        device.channel !== 'whatsapp' ||
-        (device.phone && device.offline_since)
-    ) {
-        return 'down';
-    }
-
-    return statusTone(device.status) === 'wait' ? 'waiting' : 'unlinked';
-}
-
 // Lines that need someone come first; the rest keep the order they were added in.
 const urgency: Record<LineState, number> = {
     down: 0,
@@ -127,21 +80,11 @@ export default function Devices({
         | { pairing?: number; webhook?: number }
         | undefined;
     const [connecting, setConnecting] = useState<Device | 'new' | null>(null);
+    const [openId, setOpenId] = useState<number | null>(null);
     const [editing, setEditing] = useState<Device | null>(null);
     const [pairing, setPairing] = useState<Device | null>(null);
     const [removing, setRemoving] = useState<Device | null>(null);
     const [grouping, setGrouping] = useState<Device | null>(null);
-    const [view, setView] = useState<'grid' | 'list'>(() =>
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem('lines-view') === 'list'
-            ? 'list'
-            : 'grid',
-    );
-
-    useEffect(() => {
-        window.localStorage.setItem('lines-view', view);
-    }, [view]);
-
     // A number that was just added goes straight to its QR code.
     useEffect(() => {
         const created = devices.find((d) => d.id === flash?.pairing);
@@ -165,6 +108,15 @@ export default function Devices({
     /** Put a line back on: a QR code for linked numbers, the connection details for the rest. */
     const reconnect = (d: Device) =>
         d.channel === 'whatsapp' ? setPairing(d) : setConnecting(d);
+    // Its details close as the next panel opens.
+    const opened = devices.find((d) => d.id === openId) ?? null;
+    const then = (next: (d: Device) => void) => () => {
+        setOpenId(null);
+
+        if (opened) {
+            next(opened);
+        }
+    };
     const manager = useManager();
     const add = manager ? (
         <Button onClick={() => setConnecting('new')}>
@@ -193,7 +145,7 @@ export default function Devices({
                 {gatewayError && (
                     <div
                         role="alert"
-                        className="mt-4 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/[0.06] px-4 py-3 text-sm"
+                        className="mt-4 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/[0.06] px-4 py-3 text-[0.9375rem]"
                     >
                         <WifiOff className="mt-0.5 size-4 shrink-0 text-destructive" />
                         <div>
@@ -216,47 +168,23 @@ export default function Devices({
                 {devices.length === 0 ? (
                     <EmptyLines add={add} />
                 ) : (
-                    <>
-                        <div className="mt-10 flex items-center justify-between gap-3">
-                            <h2 className="text-sm font-medium text-muted-foreground tabular-nums">
-                                {tn(
-                                    devices.length,
-                                    ':count line',
-                                    ':count lines',
-                                )}
-                            </h2>
-                            <ViewSwitch value={view} onChange={setView} />
-                        </div>
-                        {view === 'grid' ? (
-                            <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4">
-                                <AnimatePresence initial={false}>
-                                    {sorted.map((device) => (
-                                        <LineCard
-                                            key={device.id}
-                                            device={device}
-                                            ticketRules={ticketRules}
-                                            onPair={() => reconnect(device)}
-                                            onEdit={() => setEditing(device)}
-                                            onRemove={() => setRemoving(device)}
-                                            onGroups={() => setGrouping(device)}
-                                        />
-                                    ))}
-                                </AnimatePresence>
-                            </ul>
-                        ) : (
-                            <LineTable
-                                devices={sorted}
-                                ticketRules={ticketRules}
-                                onPair={reconnect}
-                                onEdit={setEditing}
-                                onRemove={setRemoving}
-                                onGroups={setGrouping}
-                            />
-                        )}
-                    </>
+                    <LineList
+                        devices={sorted}
+                        onOpen={(d) => setOpenId(d.id)}
+                        onConnect={reconnect}
+                    />
                 )}
             </div>
 
+            <LineDetails
+                device={opened}
+                rules={ticketRules}
+                onClose={() => setOpenId(null)}
+                onConnect={then(reconnect)}
+                onEdit={then(setEditing)}
+                onGroups={then(setGrouping)}
+                onRemove={then(setRemoving)}
+            />
             <LineForm
                 key={editing?.id ?? 'none'}
                 device={editing}
@@ -306,671 +234,6 @@ function EmptyLines({ add }: { add: React.ReactNode }) {
             </p>
             <div className="mt-6">{add}</div>
         </div>
-    );
-}
-
-type RowActions = {
-    onPair: () => void;
-    onEdit: () => void;
-    onRemove: () => void;
-    onGroups: () => void;
-};
-
-const stateWords: Record<LineState, string> = {
-    connected: t('Connected'),
-    down: t('Disconnected'),
-    waiting: t('Waiting for scan'),
-    unlinked: t('Not linked'),
-};
-
-/** "Connected", or "Disconnected for 9 hr" with the clock time on hover. */
-function StateText({
-    device,
-    state,
-    className,
-}: {
-    device: Device;
-    state: LineState;
-    className?: string;
-}) {
-    return (
-        <span
-            className={cn(
-                'inline-flex items-center gap-2 text-xs tabular-nums',
-                state === 'down' ? 'text-destructive' : 'text-muted-foreground',
-                className,
-            )}
-            title={
-                state === 'down' && device.offline_since
-                    ? t('Since :time', {
-                          time: clockTime(device.offline_since),
-                      })
-                    : undefined
-            }
-        >
-            <Lamp state={state} />
-            {stateWords[state]}
-            {state === 'down' &&
-                device.offline_since &&
-                t(' for :time', { time: duration(device.offline_since) })}
-        </span>
-    );
-}
-
-/** Messages today and over the last two weeks, counted in the viewer's own days. */
-function traffic(device: Device): { today: number; fortnight: number } {
-    const days = dailyActivity(device.activity);
-    const total = (d: { received: number; sent: number }) =>
-        d.received + d.sent;
-
-    return {
-        today: total(days.at(-1)!),
-        fortnight: days.reduce((n, d) => n + total(d), 0),
-    };
-}
-
-function ViewSwitch({
-    value,
-    onChange,
-}: {
-    value: 'grid' | 'list';
-    onChange: (v: 'grid' | 'list') => void;
-}) {
-    const options = [
-        { key: 'grid', label: t('Grid'), icon: LayoutGrid },
-        { key: 'list', label: t('List'), icon: LayoutList },
-    ] as const;
-
-    return (
-        <div
-            role="radiogroup"
-            aria-label={t('Show lines as')}
-            className="flex rounded-lg bg-muted p-0.5"
-        >
-            {options.map(({ key, label, icon: Icon }) => (
-                <button
-                    key={key}
-                    role="radio"
-                    aria-checked={value === key}
-                    onClick={() => onChange(key)}
-                    className={cn(
-                        'relative inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                        value === key && 'text-foreground',
-                    )}
-                >
-                    {value === key && (
-                        <motion.span
-                            layoutId="lines-view-pill"
-                            transition={{
-                                type: 'spring',
-                                stiffness: 520,
-                                damping: 38,
-                            }}
-                            className="absolute inset-0 rounded-md bg-card shadow-[0_1px_2px_rgb(16_24_36/0.08)]"
-                        />
-                    )}
-                    <Icon className="relative size-3.5" />
-                    <span className="relative">{label}</span>
-                </button>
-            ))}
-        </div>
-    );
-}
-
-/** One line as a card: whose number it is, how it is, and what it has handled. */
-function LineCard({
-    device,
-    ticketRules,
-    onPair,
-    onEdit,
-    onRemove,
-    onGroups,
-}: RowActions & { device: Device; ticketRules: TicketRuleOption[] }) {
-    const state = lineState(device);
-    const open = device.open_count ?? 0;
-    const { today, fortnight } = traffic(device);
-
-    return (
-        <motion.li
-            layout
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.16 } }}
-            transition={{ type: 'spring', stiffness: 520, damping: 38 }}
-            data-line={device.color}
-            className={cn(
-                'flex flex-col overflow-hidden rounded-2xl border bg-card',
-                state === 'down' && 'border-destructive/40',
-            )}
-        >
-            <div
-                className={cn(
-                    'relative flex-1 px-5 pt-4 pb-5',
-                    state === 'down' ? 'bg-destructive/[0.07]' : '',
-                )}
-            >
-                <div className="flex items-center justify-between gap-2">
-                    <StateText device={device} state={state} />
-                    <div className="-mr-2">
-                        <LineMenu
-                            device={device}
-                            state={state}
-                            onEdit={onEdit}
-                            onRemove={onRemove}
-                            onGroups={onGroups}
-                            onConnection={onPair}
-                        />
-                    </div>
-                </div>
-                <h3 className="mt-3 truncate text-lg leading-tight font-semibold tracking-tight">
-                    {device.name}
-                </h3>
-                {device.phone || device.address ? (
-                    <>
-                        <p
-                            className={cn(
-                                'mt-1 truncate text-[0.9375rem] font-medium tabular-nums',
-                                state === 'connected'
-                                    ? 'text-foreground'
-                                    : 'text-foreground/70',
-                            )}
-                        >
-                            {device.address ?? formatPhone(device.phone)}
-                        </p>
-                        <p
-                            className={cn(
-                                'text-xs text-muted-foreground',
-                                state !== 'down' && 'truncate',
-                            )}
-                        >
-                            {(state === 'down' && device.last_error) ||
-                                (device.channel === 'email'
-                                    ? t('Email')
-                                    : device.channel === 'whatsapp_cloud'
-                                      ? [t('Official WhatsApp'), device.wa_name]
-                                            .filter(Boolean)
-                                            .join(', ')
-                                      : (device.wa_name ??
-                                        t('No WhatsApp name')))}
-                        </p>
-                    </>
-                ) : (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        {state === 'waiting'
-                            ? t('Waiting for the phone to scan')
-                            : t('No number linked yet')}
-                    </p>
-                )}
-            </div>
-
-            <dl className="grid grid-cols-3 divide-x border-y">
-                {[
-                    {
-                        label: t('Open chats'),
-                        value: open,
-                        href: open > 0 ? `/inbox?line=${device.id}` : null,
-                    },
-                    { label: t('Today'), value: today, href: null },
-                    { label: t('Last 14 days'), value: fortnight, href: null },
-                ].map((stat) => {
-                    const body = (
-                        <>
-                            <dd
-                                className={cn(
-                                    'text-xl font-semibold tracking-tight tabular-nums',
-                                    stat.value === 0 &&
-                                        'text-muted-foreground/60',
-                                )}
-                            >
-                                {stat.value}
-                            </dd>
-                            <dt className="text-2xs text-muted-foreground">
-                                {stat.label}
-                            </dt>
-                        </>
-                    );
-
-                    return stat.href ? (
-                        <Link
-                            key={stat.label}
-                            href={stat.href}
-                            className="flex flex-col-reverse px-4 py-3 transition-colors hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
-                        >
-                            {body}
-                        </Link>
-                    ) : (
-                        <div
-                            key={stat.label}
-                            className="flex flex-col-reverse px-4 py-3"
-                        >
-                            {body}
-                        </div>
-                    );
-                })}
-            </dl>
-
-            <div className="flex items-center justify-between gap-2 border-b px-5 py-2.5 text-xs">
-                <span className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground">
-                    <Sparkles className="size-3.5 shrink-0" />
-                    <span className="truncate">
-                        {device.ticket_rule_name ?? t('No auto-ticket rule')}
-                    </span>
-                </span>
-                <AutoTicketToggle
-                    device={device}
-                    ticketRules={ticketRules}
-                    onEdit={onEdit}
-                />
-            </div>
-
-            <div className="flex items-center justify-between gap-3 px-5 py-3">
-                <div className="min-w-0 text-2xs text-muted-foreground">
-                    <CopyId
-                        label={t('Line ID')}
-                        value={device.id}
-                        className="-ml-1.5"
-                    />
-                    <p className="tabular-nums">
-                        {device.last_message_at
-                            ? t('Last message :time', {
-                                  time: listTime(device.last_message_at),
-                              })
-                            : t('No messages yet')}
-                    </p>
-                </div>
-                <LineAction device={device} state={state} onPair={onPair} />
-            </div>
-        </motion.li>
-    );
-}
-
-/** All lines as a table, for when there are many to scan. */
-function LineTable({
-    devices,
-    ticketRules,
-    onPair,
-    onEdit,
-    onRemove,
-    onGroups,
-}: {
-    devices: Device[];
-    ticketRules: TicketRuleOption[];
-    onPair: (d: Device) => void;
-    onEdit: (d: Device) => void;
-    onRemove: (d: Device) => void;
-    onGroups: (d: Device) => void;
-}) {
-    const th =
-        'px-4 py-2.5 text-left text-2xs font-medium text-muted-foreground';
-
-    return (
-        <div className="mt-3 overflow-x-auto rounded-2xl border bg-card">
-            <table className="w-full min-w-[54rem] text-sm">
-                <thead className="border-b">
-                    <tr>
-                        <th className={cn(th, 'pl-5')}>{t('Line')}</th>
-                        <th className={th}>{t('Number or address')}</th>
-                        <th className={cn(th, 'text-right')}>
-                            {t('Open chats')}
-                        </th>
-                        <th className={cn(th, 'text-right')}>{t('Today')}</th>
-                        <th className={cn(th, 'text-right')}>
-                            {t('Last 14 days')}
-                        </th>
-                        <th className={th}>{t('Auto-tickets')}</th>
-                        <th className={th}>{t('Last message')}</th>
-                        <th className={th}>
-                            <span className="sr-only">{t('Actions')}</span>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y">
-                    {devices.map((device) => {
-                        const state = lineState(device);
-                        const open = device.open_count ?? 0;
-                        const { today, fortnight } = traffic(device);
-                        const num = (n: number) => (
-                            <span
-                                className={cn(
-                                    'tabular-nums',
-                                    n === 0 && 'text-muted-foreground/60',
-                                )}
-                            >
-                                {n}
-                            </span>
-                        );
-
-                        return (
-                            <tr
-                                key={device.id}
-                                data-line={device.color}
-                                className={cn(
-                                    'transition-colors hover:bg-foreground/[0.02]',
-                                    state === 'down' &&
-                                        'bg-destructive/[0.04] hover:bg-destructive/[0.06]',
-                                )}
-                            >
-                                <td className="py-3 pr-4 pl-5">
-                                    <p className="font-semibold">
-                                        {device.name}
-                                    </p>
-                                    <StateText device={device} state={state} />
-                                </td>
-                                <td className="px-4 py-3">
-                                    {device.phone || device.address ? (
-                                        <>
-                                            <p
-                                                className={cn(
-                                                    'font-medium tabular-nums',
-                                                    state === 'connected'
-                                                        ? 'text-foreground'
-                                                        : 'text-foreground/70',
-                                                )}
-                                            >
-                                                {device.address ??
-                                                    formatPhone(device.phone)}
-                                            </p>
-                                            {(device.wa_name ||
-                                                device.channel === 'email') && (
-                                                <p className="text-xs text-muted-foreground">
-                                                    {device.wa_name ??
-                                                        t('Email')}
-                                                </p>
-                                            )}
-                                        </>
-                                    ) : (
-                                        <p className="text-xs text-muted-foreground">
-                                            {state === 'waiting'
-                                                ? t(
-                                                      'Waiting for the phone to scan',
-                                                  )
-                                                : t('No number linked yet')}
-                                        </p>
-                                    )}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {open > 0 ? (
-                                        <Link
-                                            href={`/inbox?line=${device.id}`}
-                                            className="rounded-md px-1.5 py-0.5 font-medium tabular-nums hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                                        >
-                                            {open}
-                                        </Link>
-                                    ) : (
-                                        num(0)
-                                    )}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {num(today)}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                    {num(fortnight)}
-                                </td>
-                                <td className="px-4 py-3">
-                                    <div className="flex items-center gap-2">
-                                        <AutoTicketToggle
-                                            device={device}
-                                            ticketRules={ticketRules}
-                                            onEdit={() => onEdit(device)}
-                                        />
-                                        {device.ticket_rule_name && (
-                                            <span className="max-w-28 truncate text-xs text-muted-foreground">
-                                                {device.ticket_rule_name}
-                                            </span>
-                                        )}
-                                    </div>
-                                </td>
-                                <td className="px-4 py-3 text-xs text-muted-foreground tabular-nums">
-                                    {device.last_message_at
-                                        ? listTime(device.last_message_at)
-                                        : '—'}
-                                </td>
-                                <td className="py-3 pr-3 pl-4">
-                                    <div className="flex items-center justify-end gap-1">
-                                        <LineAction
-                                            device={device}
-                                            state={state}
-                                            onPair={() => onPair(device)}
-                                        />
-                                        <LineMenu
-                                            device={device}
-                                            state={state}
-                                            onEdit={() => onEdit(device)}
-                                            onRemove={() => onRemove(device)}
-                                            onGroups={() => onGroups(device)}
-                                            onConnection={() => onPair(device)}
-                                        />
-                                    </div>
-                                </td>
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
-        </div>
-    );
-}
-
-/** A small light: lit in the line's colour while it takes messages. */
-function Lamp({ state }: { state: LineState }) {
-    return (
-        <span
-            aria-hidden
-            className={cn(
-                'size-2 shrink-0 rounded-full',
-                state === 'connected' &&
-                    'bg-(--line) ring-3 ring-(--line-soft)',
-                state === 'down' && 'bg-destructive ring-3 ring-destructive/20',
-                state === 'waiting' && 'bg-lamp motion-safe:animate-pulse',
-                state === 'unlinked' && 'border-2 border-muted-foreground/40',
-            )}
-        />
-    );
-}
-
-function LineMenu({
-    device,
-    state,
-    onEdit,
-    onRemove,
-    onGroups,
-    onConnection,
-}: {
-    device: Device;
-    state: LineState;
-    onConnection: () => void;
-    onEdit: () => void;
-    onRemove: () => void;
-    onGroups: () => void;
-}) {
-    if (!useManager()) {
-        return null;
-    }
-
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 text-muted-foreground"
-                    aria-label={t('Options for :name', { name: device.name })}
-                >
-                    <MoreHorizontal />
-                </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-52">
-                <DropdownMenuItem onSelect={onEdit}>
-                    <Pencil />
-                    {t('Rename or recolour')}
-                </DropdownMenuItem>
-                {device.channel === 'whatsapp' ? (
-                    <DropdownMenuItem
-                        onSelect={onGroups}
-                        disabled={state !== 'connected'}
-                    >
-                        <Users />
-                        {t('Groups and their IDs')}
-                    </DropdownMenuItem>
-                ) : (
-                    <DropdownMenuItem onSelect={onConnection}>
-                        <Plug />
-                        {t('Connection')}
-                    </DropdownMenuItem>
-                )}
-                {device.channel === 'whatsapp' && device.phone && (
-                    <DropdownMenuItem
-                        onSelect={() =>
-                            router.post(
-                                `/lines/${device.id}/logout`,
-                                {},
-                                { preserveScroll: true },
-                            )
-                        }
-                    >
-                        <Unlink />
-                        {t('Unlink number')}
-                    </DropdownMenuItem>
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" onSelect={onRemove}>
-                    <Trash2 />
-                    {t('Remove line')}
-                </DropdownMenuItem>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
-}
-
-/** The one thing to do next on a line, if anything. */
-function LineAction({
-    device,
-    state,
-    onPair,
-}: {
-    device: Device;
-    state: LineState;
-    onPair: () => void;
-}) {
-    const manager = useManager();
-
-    if (state === 'connected') {
-        return (
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <span
-                        className="inline-flex size-7 items-center justify-center rounded-full bg-ok/12 text-ok"
-                        aria-label={t('Messages are arriving in the Inbox')}
-                    >
-                        <Check className="size-4" />
-                    </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                    {t('Messages are arriving in the Inbox')}
-                </TooltipContent>
-            </Tooltip>
-        );
-    }
-
-    if (!manager) {
-        return null;
-    }
-
-    if (state === 'down') {
-        return (
-            <Button size="sm" onClick={onPair}>
-                <RefreshCw />{' '}
-                {device.channel === 'whatsapp'
-                    ? t('Reconnect')
-                    : t('Fix connection')}
-            </Button>
-        );
-    }
-
-    if (state === 'waiting') {
-        return (
-            <Button size="sm" variant="outline" onClick={onPair}>
-                <QrCode />
-                {t('Show QR code')}
-            </Button>
-        );
-    }
-
-    return (
-        <Button size="sm" variant="outline" onClick={onPair}>
-            <QrCode />
-            {t('Link number')}
-        </Button>
-    );
-}
-
-function AutoTicketToggle({
-    device,
-    ticketRules,
-    onEdit,
-}: {
-    device: Device;
-    ticketRules: TicketRuleOption[];
-    onEdit: () => void;
-}) {
-    const linked = device.ticket_rule_id !== null;
-    const on = linked && device.auto_ticket_enabled;
-    const manager = useManager();
-
-    const handleClick = () => {
-        if (!linked) {
-            if (ticketRules.length === 1) {
-                router.patch(
-                    `/lines/${device.id}/auto-ticket`,
-                    {
-                        ticket_rule_id: ticketRules[0].id,
-                        auto_ticket_enabled: true,
-                    },
-                    { preserveScroll: true },
-                );
-            } else {
-                onEdit();
-            }
-
-            return;
-        }
-
-        router.patch(
-            `/lines/${device.id}/auto-ticket`,
-            { auto_ticket_enabled: !device.auto_ticket_enabled },
-            { preserveScroll: true },
-        );
-    };
-
-    return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-label={
-                on
-                    ? t('Turn off auto-tickets for :name', {
-                          name: device.name,
-                      })
-                    : t('Turn on auto-tickets for :name', { name: device.name })
-            }
-            disabled={!manager}
-            onClick={handleClick}
-            className={cn(
-                'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                on
-                    ? 'border-(--ok)/30 bg-(--ok)/12 text-(--ok)'
-                    : 'bg-foreground/[0.04] text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground',
-            )}
-        >
-            <span
-                className={cn(
-                    'size-1.5 rounded-full',
-                    on ? 'bg-(--ok)' : 'bg-muted-foreground/50',
-                )}
-            />
-            {on ? t('On') : t('Off')}
-        </button>
     );
 }
 
@@ -1582,17 +845,6 @@ function Summary({
         ].filter(Boolean) as string[],
     );
 
-    const openTotal = devices.reduce((k, d) => k + (d.open_count ?? 0), 0);
-    const today = devices
-        .map((d) => dailyActivity(d.activity).at(-1)!)
-        .reduce(
-            (t, d) => ({
-                received: t.received + d.received,
-                sent: t.sent + d.sent,
-            }),
-            { received: 0, sent: 0 },
-        );
-
     const routes = [
         alerts.it_whatsapp &&
             (alerts.it_whatsapp.includes('@')
@@ -1600,9 +852,6 @@ function Summary({
                 : formatPhone(alerts.it_whatsapp)),
         alerts.telegram && t('Telegram'),
     ].filter(Boolean) as string[];
-
-    const fact =
-        'inline-flex items-center gap-2 rounded-md text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
 
     return (
         <section className="mt-1">
@@ -1616,62 +865,27 @@ function Summary({
                 )}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-2">
-                <Link href="/inbox" className={cn(fact, 'hover:underline')}>
-                    <MessagesSquare className="size-4 text-muted-foreground" />
-                    <span className="tabular-nums">
-                        {tn(openTotal, ':count open chat', ':count open chats')}
-                    </span>
-                </Link>
-                <span className={fact}>
-                    <Inbox className="size-4 text-muted-foreground" />
-                    <span className="tabular-nums">
-                        {tn(
-                            today.received + today.sent,
-                            ':count message today',
-                            ':count messages today',
-                        )}
-                    </span>
-                    {today.received + today.sent > 0 && (
-                        <span className="text-muted-foreground tabular-nums">
-                            {t('(:received received, :sent sent)', {
-                                received: today.received,
-                                sent: today.sent,
-                            })}
-                        </span>
-                    )}
-                </span>
-                {manager && (
+            {manager &&
+                (routes.length > 0 ? (
+                    <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+                        {t('Drop alerts go to :places after :count min', {
+                            places: spoken(routes),
+                            count: alerts.grace_minutes,
+                        })}
+                    </p>
+                ) : (
                     <Link
                         href="/settings/system"
-                        className={cn(
-                            fact,
-                            'hover:underline',
-                            routes.length === 0 && 'text-destructive',
-                        )}
+                        className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-lamp/[0.14] px-4 py-3 text-[0.9375rem] font-medium transition-colors hover:bg-lamp/[0.2] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        {routes.length > 0 ? (
-                            <>
-                                <BellRing className="size-4 text-muted-foreground" />
-                                {t(
-                                    'Drop alerts go to :places after :count min',
-                                    {
-                                        places: spoken(routes),
-                                        count: alerts.grace_minutes,
-                                    },
-                                )}
-                            </>
-                        ) : (
-                            <>
-                                <TriangleAlert className="size-4" />
-                                {t(
-                                    'Nobody is alerted when a line drops. Set up alerts',
-                                )}
-                            </>
-                        )}
+                        <span className="flex-1">
+                            {t(
+                                'Nobody is alerted when a line drops. Set up alerts',
+                            )}
+                        </span>
+                        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                     </Link>
-                )}
-            </div>
+                ))}
         </section>
     );
 }

@@ -19,25 +19,21 @@ export default function AppearanceToggleTab({
     ];
 
     return (
-        <div
-            className={cn(
-                'inline-flex gap-1 rounded-lg bg-muted p-1',
-                className,
-            )}
-            {...props}
-        >
+        <div className={cn('segment inline-flex', className)} {...props}>
             {tabs.map(({ value, icon: Icon, label }) => (
                 <button
                     key={value}
+                    type="button"
+                    aria-pressed={appearance === value}
                     onClick={() => updateAppearance(value)}
                     className={cn(
-                        'flex items-center rounded-md px-3.5 py-1.5 transition-colors',
+                        'flex h-9 flex-auto items-center justify-center rounded-lg px-2 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset min-[22.5rem]:px-3.5',
                         appearance === value
-                            ? 'bg-card shadow-xs dark:bg-foreground/10'
+                            ? 'bg-card shadow-[0_1px_2px_rgb(20_30_28/0.14)] dark:bg-foreground/10'
                             : 'text-muted-foreground hover:text-foreground',
                     )}
                 >
-                    <Icon className="-ml-1 h-4 w-4" />
+                    <Icon className="size-4" />
                     <span className="ml-1.5 text-sm">{label}</span>
                 </button>
             ))}

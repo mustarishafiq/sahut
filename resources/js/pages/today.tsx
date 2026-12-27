@@ -2,7 +2,7 @@ import { Head, Link, router, usePage, usePoll } from '@inertiajs/react';
 import { ChevronRight, Inbox, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { Avatar, CustomerAvatar } from '@/components/avatar';
+import { Avatar, CustomerAvatar, StaffAvatar } from '@/components/avatar';
 import { PriorityBadge } from '@/components/chat/ticket';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
@@ -50,7 +50,7 @@ type Props = {
         id: number;
         body: string;
         at: string;
-        author: string | null;
+        author: Person | null;
         conversation_id: number;
         name: string;
     }[];
@@ -282,9 +282,12 @@ export default function Today(props: Props) {
                                                 href={`/inbox/${m.conversation_id}`}
                                                 className="flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                             >
-                                                <Avatar
-                                                    name={
-                                                        m.author ?? t('Someone')
+                                                <StaffAvatar
+                                                    person={
+                                                        m.author ?? {
+                                                            id: 0,
+                                                            name: t('Someone'),
+                                                        }
                                                     }
                                                     className="size-10 text-sm"
                                                 />
@@ -297,7 +300,8 @@ export default function Today(props: Props) {
                                                             ':author about :name',
                                                             {
                                                                 author:
-                                                                    m.author ??
+                                                                    m.author
+                                                                        ?.name ??
                                                                     t(
                                                                         'Someone',
                                                                     ),
@@ -396,8 +400,8 @@ export default function Today(props: Props) {
                                             key={p.id}
                                             className="flex items-center gap-3"
                                         >
-                                            <Avatar
-                                                name={p.name}
+                                            <StaffAvatar
+                                                person={p}
                                                 className="size-10 text-sm"
                                             />
                                             <span className="min-w-0 flex-1">
@@ -490,7 +494,7 @@ function WaitingRow({
                             ? t('You')
                             : chat.assignee.name.split(' ')[0]}
                     </span>
-                    <Avatar name={chat.assignee.name} className="size-8" />
+                    <StaffAvatar person={chat.assignee} className="size-8" />
                 </span>
             ) : (
                 <Button
