@@ -1,6 +1,8 @@
 import { Users } from 'lucide-react';
+import { LineDot } from '@/components/chat/line';
 import { hue, initials } from '@/lib/chat';
 import { cn } from '@/lib/utils';
+import type { LineColor } from '@/types/chat';
 
 /** A person's picture, or their initials on their own soft colour. Size and text size come from className. */
 export function Avatar({
@@ -31,6 +33,35 @@ export function Avatar({
                 <Users className="size-1/2" />
             ) : (
                 initials(name)
+            )}
+        </span>
+    );
+}
+
+/** A customer in a list: their picture, with a dot in the colour of the line they wrote to. */
+export function CustomerAvatar({
+    line,
+    className,
+    ...who
+}: {
+    name: string;
+    photo: string | null;
+    group?: boolean;
+    /** Leave out when there is only one line to tell apart. */
+    line?: LineColor;
+    className?: string;
+}) {
+    return (
+        <span className="relative shrink-0">
+            <Avatar
+                {...who}
+                className={cn('size-12 text-[0.9375rem]', className)}
+            />
+            {line && (
+                <LineDot
+                    color={line}
+                    className="absolute right-0 bottom-0 size-3 ring-2 ring-card"
+                />
             )}
         </span>
     );

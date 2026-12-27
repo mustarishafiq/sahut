@@ -44,7 +44,7 @@ class CustomerController extends Controller
             ->withQueryString();
 
         $chats = Conversation::whereIn(DB::raw(self::KEY), collect($customers->items())->pluck('person'))
-            ->where('is_group', false)->with(['labels', 'openTicket'])->orderByDesc('last_message_at')->get()
+            ->where('is_group', false)->with('labels')->orderByDesc('last_message_at')->get()
             ->groupBy(fn (Conversation $c) => (string) ($c->phone ?: $c->email));
         $known = Requester::whereIn('phone', $chats->keys())->orWhereIn('email', $chats->keys())->get()
             ->keyBy(fn (Requester $r) => (string) ($r->phone ?: $r->email));
@@ -59,16 +59,15 @@ class CustomerController extends Controller
                 return [
                     'id' => $latest->id,
                     'name' => $profile?->name ?: $latest->displayName(),
+                    'photo' => $profile?->photoUrl(),
                     'company' => $profile?->company,
                     'phone' => $latest->phone,
                     'email' => $latest->email,
                     'first_at' => CarbonImmutable::parse($row->first_at, 'UTC')->toIso8601String(),
                     'last_at' => $row->last_at ? CarbonImmutable::parse($row->last_at, 'UTC')->toIso8601String() : null,
                     'preview' => $latest->last_message_preview,
-                    'open' => $theirs->contains('status', 'open'),
                     'lines' => $theirs->pluck('device_id')->unique()->values(),
                     'labels' => $theirs->flatMap->labels->unique('id')->sortBy('name')->map->toChip()->values(),
-                    'ticket' => $theirs->map->openTicket->filter()->first()?->toChip(),
                 ];
             }),
             'counts' => ['all' => $count('all'), 'open' => $count('open'), 'new' => $count('new')],

@@ -13,13 +13,13 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Avatar } from '@/components/avatar';
 import { LabelChip } from '@/components/chat/labels';
 import { CopyId } from '@/components/chat/copy-id';
 import { LineChip } from '@/components/chat/line';
 import { PriorityBadge } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
 import { CustomerForm } from '@/components/customers/form';
+import { CustomerBanner } from '@/components/customers/photo';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -108,36 +108,46 @@ export default function Customer(props: Props) {
                     {t('Customers')}
                 </Link>
 
-                <header className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-4">
-                    <Avatar
+                <header className="@container mt-2 overflow-hidden rounded-2xl border bg-card">
+                    <CustomerBanner
+                        wide
+                        conversationId={customer.id}
                         name={name}
-                        className="size-16 text-xl md:size-20 md:text-2xl"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <h1 className="text-2xl leading-tight font-semibold tracking-tight break-words md:text-[1.75rem]">
-                            {name}
-                        </h1>
-                        <p className="mt-1 text-[0.9375rem] text-muted-foreground">
-                            {t('Customer since :date', {
-                                date: new Date(
-                                    customer.first_at,
-                                ).toLocaleDateString(dateLocale, {
-                                    day: 'numeric',
-                                    month: 'long',
-                                    year: 'numeric',
-                                }),
-                            })}
-                        </p>
-                    </div>
-                    <Button asChild size="lg" className="max-sm:w-full">
-                        <Link href={`/inbox/${talk.id}`}>
-                            <MessageCircle className="size-4" />
-                            {t('Open the chat')}
-                        </Link>
-                    </Button>
+                        photo={profile?.photo ?? null}
+                        only={['customer']}
+                        action={
+                            <Button
+                                asChild
+                                size="lg"
+                                className="mt-3 h-12 w-full sm:w-auto @3xl:order-2 @3xl:mt-0 @3xl:h-10"
+                            >
+                                <Link href={`/inbox/${talk.id}`}>
+                                    <MessageCircle className="size-4" />
+                                    {t('Open the chat')}
+                                </Link>
+                            </Button>
+                        }
+                    >
+                        <div className="min-w-0 text-center @3xl:flex-1 @3xl:text-left">
+                            <h1 className="text-2xl leading-tight font-semibold tracking-tight break-words md:text-[1.75rem]">
+                                {name}
+                            </h1>
+                            <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+                                {t('Customer since :date', {
+                                    date: new Date(
+                                        customer.first_at,
+                                    ).toLocaleDateString(dateLocale, {
+                                        day: 'numeric',
+                                        month: 'long',
+                                        year: 'numeric',
+                                    }),
+                                })}
+                            </p>
+                        </div>
+                    </CustomerBanner>
                 </header>
 
-                <div className="mt-7 grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)] lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-8">
+                <div className="mt-5 grid items-start gap-6 md:grid-cols-[18rem_minmax(0,1fr)] lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-8">
                     <div className="grid grid-cols-1 gap-4">
                         <section className="rounded-2xl border bg-card p-5">
                             <div className="flex items-center justify-between gap-3">
@@ -154,14 +164,14 @@ export default function Customer(props: Props) {
                                     {t('Edit')}
                                 </Button>
                             </div>
-                            <ul className="mt-3 space-y-2.5 text-sm">
+                            <ul className="mt-3 space-y-3 text-[0.9375rem]">
                                 {customer.phone && (
                                     <Detail icon={Phone}>
                                         <CopyId
                                             label={t('Phone')}
                                             bare
                                             value={formatPhone(customer.phone)}
-                                            className="-ml-1.5 text-sm"
+                                            className="-ml-1.5 text-[0.9375rem]"
                                         />
                                     </Detail>
                                 )}
@@ -171,7 +181,7 @@ export default function Customer(props: Props) {
                                             label={t('Email')}
                                             bare
                                             value={customer.email}
-                                            className="-ml-1.5 text-sm"
+                                            className="-ml-1.5 text-[0.9375rem]"
                                         />
                                     </Detail>
                                 )}
@@ -187,8 +197,8 @@ export default function Customer(props: Props) {
                                 )}
                             </ul>
                             {profile?.note && (
-                                <div className="mt-4 rounded-xl bg-lamp/[0.12] px-3.5 py-3 text-sm">
-                                    <p className="text-xs text-muted-foreground">
+                                <div className="mt-4 rounded-xl bg-lamp/[0.12] px-3.5 py-3 text-[0.9375rem]">
+                                    <p className="text-sm text-muted-foreground">
                                         {t('Keep in mind')}
                                     </p>
                                     <p className="mt-0.5 leading-relaxed whitespace-pre-wrap">
@@ -205,7 +215,7 @@ export default function Customer(props: Props) {
                                         <li key={l.id} className="flex min-w-0">
                                             <LabelChip
                                                 label={l}
-                                                className="py-0.5 text-xs"
+                                                className="text-sm"
                                             />
                                         </li>
                                     ))}
@@ -223,7 +233,7 @@ export default function Customer(props: Props) {
                                         key={what}
                                         className="flex flex-col-reverse"
                                     >
-                                        <dt className="text-xs text-muted-foreground">
+                                        <dt className="text-sm text-muted-foreground">
                                             {what}
                                         </dt>
                                         <dd className="text-lg font-semibold tabular-nums">
@@ -252,10 +262,10 @@ export default function Customer(props: Props) {
                                                     {line && (
                                                         <LineChip
                                                             device={line}
-                                                            className="text-sm text-foreground"
+                                                            className="text-[0.9375rem] text-foreground"
                                                         />
                                                     )}
-                                                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                                                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                                                         {listTime(c.last_at)}
                                                     </span>
                                                 </span>
@@ -384,7 +394,7 @@ function Happened({
             >
                 <Icon className="size-4" strokeWidth={1.8} />
             </span>
-            <div className="min-w-0 flex-1 pt-1.5 text-sm">
+            <div className="min-w-0 flex-1 pt-1.5 text-[0.9375rem]">
                 <p className="flex flex-wrap items-baseline gap-x-2">
                     <span>
                         {e.kind === 'wrote' &&
@@ -412,7 +422,7 @@ function Happened({
                                   })
                                 : t('Ticket #:id resolved', { id: e.id }))}
                     </span>
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="text-sm text-muted-foreground tabular-nums">
                         {clockTime(e.at)}
                     </span>
                 </p>
@@ -429,7 +439,7 @@ function Happened({
                             <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                                 <span className="font-medium">{e.subject}</span>
                                 {e.type && (
-                                    <span className="text-xs text-muted-foreground">
+                                    <span className="text-sm text-muted-foreground">
                                         {types[e.type]}
                                     </span>
                                 )}

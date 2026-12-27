@@ -46,7 +46,8 @@ export function Segmented<K extends string>({
                         onClick={() => onChange(o.key)}
                         className={cn(
                             'relative isolate flex h-9 flex-auto items-center justify-center gap-1 rounded-lg px-1 text-[0.8125rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset lg:h-8 lg:px-1.5',
-                            large && 'h-10 text-[0.9375rem] lg:h-9 lg:text-sm',
+                            large &&
+                                'h-10 text-sm min-[22.5rem]:text-[0.9375rem] lg:h-9 lg:text-sm',
                             on && 'text-foreground',
                         )}
                     >

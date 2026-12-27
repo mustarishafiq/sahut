@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Conversation;
 use App\Models\Device;
+use App\Models\Requester;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,15 +54,16 @@ class TicketController extends Controller
             $rows = $found()->where('status', $status)
                 ->when($status === 'resolved' && $q === '', fn ($w) => $w->where('resolved_at', '>=', now()->subDays(self::RESOLVED_DAYS)));
             $counts[$status] = (clone $rows)->count();
-            $columns[$status] = $rows
+            $tickets = $rows
                 ->with(['conversation:id,device_id,title,phone,email,is_group,assigned_user_id,unread_count,last_message_from_me', 'conversation.assignee:id,name'])
                 // Most urgent and longest waiting on top while in hand; last resolved on top after.
                 ->when($status === 'resolved', fn ($w) => $w->orderByDesc('resolved_at'), fn ($w) => $w
                     ->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")
                     ->orderBy('id'))
                 ->limit(self::LIMIT)
-                ->get()
-                ->map(fn (Ticket $t) => $this->card($t));
+                ->get();
+            Requester::addPhotos($tickets->toBase()->pluck('conversation'));
+            $columns[$status] = $tickets->map(fn (Ticket $t) => $this->card($t));
         }
 
         return Inertia::render('tickets', [
@@ -91,6 +93,8 @@ class TicketController extends Controller
                 'id' => $chat->id,
                 'device_id' => $chat->device_id,
                 'name' => $chat->displayName(),
+                'photo' => $chat->photo,
+                'is_group' => $chat->is_group,
                 // They wrote last: the ball is with us.
                 'unanswered' => ! $chat->last_message_from_me,
                 'assignee' => $chat->assignee ? ['id' => $chat->assignee->id, 'name' => $chat->assignee->name] : null,

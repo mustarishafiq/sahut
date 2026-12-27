@@ -113,15 +113,6 @@
     --line-saffron-ink: #8a5a00;
     --ok-ink: #08754c;
 
-    /* Ground of the ticket board's columns. */
-    --status-open: color-mix(
-        in oklab,
-        var(--line-cobalt) 9%,
-        var(--background)
-    );
-    --status-waiting: color-mix(in oklab, var(--lamp) 15%, var(--card));
-    --status-resolved: color-mix(in oklab, var(--ok) 10%, var(--card));
-
     /* Glass */
     --glass-tint: #ffffff;
     --glass-tint-strong: #ffffff;

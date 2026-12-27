@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Conversation;
 use App\Models\Device;
 use App\Models\Note;
+use App\Models\Requester;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\Reports;
@@ -24,17 +25,25 @@ class TodayController extends Controller
         $report = Reports::for('today', null)->summary();
 
         $waiting = Conversation::waitingForReply()->with(['assignee:id,name', 'openTicket'])->orderBy('waiting_since')->get();
+        Requester::addPhotos($waiting->take(self::LIMIT));
         $open = Conversation::where('status', 'open')->whereNotNull('assigned_user_id')
             ->selectRaw('assigned_user_id, count(*) as n')->groupBy('assigned_user_id')->pluck('n', 'assigned_user_id');
 
         $tickets = fn () => Ticket::unresolved()->whereHas('conversation', fn ($c) => $c->where('assigned_user_id', $me));
         $mentions = fn () => Note::whereHas('mentioned', fn ($u) => $u->where('users.id', $me)->whereNull('note_mentions.seen_at'));
 
+        $yours = $tickets()->with('conversation:id,title,phone,email,is_group')
+            ->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")
+            ->orderBy('id')->limit(5)->get();
+        Requester::addPhotos($yours->toBase()->pluck('conversation'));
+
         return Inertia::render('today', [
             'waiting' => $waiting->take(self::LIMIT)->map(fn (Conversation $c) => [
                 'id' => $c->id,
                 'device_id' => $c->device_id,
                 'name' => $c->displayName(),
+                'photo' => $c->photo,
+                'is_group' => $c->is_group,
                 'preview' => $c->last_message_preview,
                 'unread' => $c->unread_count,
                 'since' => CarbonImmutable::parse($c->getAttribute('waiting_since'), 'UTC')->toIso8601String(),
@@ -56,16 +65,14 @@ class TodayController extends Controller
             ],
             'tickets' => [
                 'total' => $tickets()->count(),
-                'items' => $tickets()->with('conversation:id,title,phone,email,is_group')
-                    ->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")
-                    ->orderBy('id')->limit(5)->get()
-                    ->map(fn (Ticket $t) => [
-                        ...$t->toChip(),
-                        'subject' => $t->subject,
-                        'conversation_id' => $t->conversation_id,
-                        'name' => $t->conversation->displayName(),
-                        'opened_at' => $t->created_at->toIso8601String(),
-                    ]),
+                'items' => $yours->map(fn (Ticket $t) => [
+                    ...$t->toChip(),
+                    'subject' => $t->subject,
+                    'conversation_id' => $t->conversation_id,
+                    'name' => $t->conversation->displayName(),
+                    'photo' => $t->conversation->photo,
+                    'is_group' => $t->conversation->is_group,
+                ]),
             ],
             'mentions' => $mentions()->with(['user:id,name', 'conversation'])->latest('id')->limit(5)->get()
                 ->map(fn (Note $n) => [

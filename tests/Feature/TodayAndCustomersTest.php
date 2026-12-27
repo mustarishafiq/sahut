@@ -66,7 +66,6 @@ test('a customer is one entry however many lines they wrote to, and can be found
         ->has('customers.data', 2)
         ->where('customers.data.0.name', 'Farah Aziz')
         ->where('customers.data.0.id', $b->id)
-        ->where('customers.data.0.open', true)
         ->has('customers.data.0.lines', 2)
         ->where('counts', ['all' => 2, 'open' => 1, 'new' => 1]));
 

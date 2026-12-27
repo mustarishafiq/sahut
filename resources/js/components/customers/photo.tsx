@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Avatar } from '@/components/avatar';
 import { hue } from '@/lib/chat';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 /** Cut the middle square out of a picture and make it small enough to load at once. */
 async function square(file: File): Promise<File> {
@@ -46,12 +47,20 @@ export function CustomerBanner({
     name,
     photo,
     only,
+    wide,
+    action,
+    children,
 }: {
     /** Any of their chats. */
     conversationId: number;
     name: string;
     photo: string | null;
     only?: string[];
+    /** Their own page: a taller banner, and on wide screens everything in one row under it. */
+    wide?: boolean;
+    action?: React.ReactNode;
+    /** Their name, and what goes with it. */
+    children: React.ReactNode;
 }) {
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
@@ -89,7 +98,10 @@ export function CustomerBanner({
                 data-who
                 aria-hidden
                 style={{ '--who': hue(name) } as React.CSSProperties}
-                className="relative h-24 overflow-hidden bg-(--who-soft)"
+                className={cn(
+                    'relative h-24 overflow-hidden bg-(--who-soft)',
+                    wide && 'h-28 @3xl:h-40',
+                )}
             >
                 {photo && (
                     <img
@@ -99,11 +111,20 @@ export function CustomerBanner({
                     />
                 )}
             </div>
-            <div className="relative -mt-12 grid justify-items-center gap-1.5">
+            <div
+                className={cn(
+                    'relative -mt-12 grid justify-items-center gap-1.5',
+                    wide &&
+                        'px-5 pb-5 @3xl:-mt-10 @3xl:flex @3xl:items-end @3xl:gap-5 @3xl:px-7 @3xl:pb-6',
+                )}
+            >
                 <Avatar
                     name={name}
                     photo={photo}
-                    className="size-24 text-3xl ring-4 ring-card"
+                    className={cn(
+                        'size-24 text-3xl ring-4 ring-card',
+                        wide && '@3xl:size-32 @3xl:text-4xl',
+                    )}
                 />
                 <input
                     ref={input}
@@ -121,7 +142,12 @@ export function CustomerBanner({
                         }
                     }}
                 />
-                <div className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
+                <div
+                    className={cn(
+                        'flex items-center gap-1 text-sm font-medium text-muted-foreground',
+                        wide && '@3xl:order-1',
+                    )}
+                >
                     <button
                         type="button"
                         disabled={busy}
@@ -145,6 +171,8 @@ export function CustomerBanner({
                         </button>
                     )}
                 </div>
+                {children}
+                {action}
             </div>
         </div>
     );

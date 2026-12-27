@@ -39,7 +39,7 @@ import {
 } from '@/components/chat/channel';
 import { asEmails, EmailCard, Linkified } from '@/components/chat/email';
 import type { EmailItem } from '@/components/chat/email';
-import { Avatar } from '@/components/avatar';
+import { Avatar, CustomerAvatar } from '@/components/avatar';
 import { AssignButton } from '@/components/chat/assign';
 import { LabelChip } from '@/components/chat/labels';
 import { Lightbox, openPicture } from '@/components/chat/lightbox';
@@ -55,7 +55,7 @@ import {
 } from '@/components/chat/outbox';
 import { ActiveFilters, FilterButton } from '@/components/chat/list-filter';
 import type { Filters } from '@/components/chat/list-filter';
-import { LineChip, LineDot } from '@/components/chat/line';
+import { LineChip } from '@/components/chat/line';
 import { Reactions } from '@/components/chat/reactions';
 import {
     MicButton,
@@ -465,20 +465,16 @@ function ConversationList({
                                     selected && 'bg-accent hover:bg-accent',
                                 )}
                             >
-                                <span className="relative shrink-0">
-                                    <Avatar
-                                        name={c.name}
-                                        photo={c.photo}
-                                        group={c.is_group}
-                                        className="size-12 text-[0.9375rem]"
-                                    />
-                                    {device && byId.size > 1 && (
-                                        <LineDot
-                                            color={device.color}
-                                            className="absolute right-0 bottom-0 size-3 ring-2 ring-card"
-                                        />
-                                    )}
-                                </span>
+                                <CustomerAvatar
+                                    name={c.name}
+                                    photo={c.photo}
+                                    group={c.is_group}
+                                    line={
+                                        byId.size > 1
+                                            ? device?.color
+                                            : undefined
+                                    }
+                                />
                                 <div className="min-w-0 flex-1">
                                     <div className="flex items-baseline gap-2">
                                         <span

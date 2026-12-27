@@ -1,37 +1,29 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ChevronDown, ChevronLeft, ChevronRight, Tag } from 'lucide-react';
-import { Avatar } from '@/components/avatar';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CustomerAvatar } from '@/components/avatar';
 import { LabelChip } from '@/components/chat/labels';
 import { LineChip, LineDot } from '@/components/chat/line';
-import { TicketNumber } from '@/components/chat/ticket';
+import { Choices, FilterChips, FilterPanel } from '@/components/filter-panel';
 import { SearchBox } from '@/components/search-box';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { formatPhone, listTime } from '@/lib/chat';
-import { t } from '@/lib/i18n';
-import type { Device, Label, TicketChip } from '@/types/chat';
+import { t, tn } from '@/lib/i18n';
+import type { Device, Label } from '@/types/chat';
 
 type Customer = {
     /** Their latest chat, which also names their page. */
     id: number;
     name: string;
+    photo: string | null;
     company: string | null;
     phone: string | null;
     email: string | null;
     first_at: string;
     last_at: string | null;
     preview: string | null;
-    open: boolean;
     lines: number[];
     labels: Label[];
-    ticket: TicketChip | null;
 };
 
 type View = 'all' | 'open' | 'new';
@@ -90,82 +82,87 @@ export default function Customers(props: Props) {
             <Head title={t('Customers')} />
 
             <div className="mx-auto w-full max-w-[84rem] px-4 pt-5 pb-10 md:px-8 md:pt-8">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                <header className="flex flex-wrap items-center gap-3">
+                    <h1 className="mr-auto text-2xl font-semibold tracking-tight">
                         {t('Customers')}
                     </h1>
+                    {labels.length > 0 && (
+                        <FilterPanel
+                            hint={t('Choose which customers the list shows.')}
+                            active={label ? 1 : 0}
+                            done={
+                                customers.total === 0
+                                    ? t('Nobody found')
+                                    : tn(
+                                          customers.total,
+                                          'Show :count customer',
+                                          'Show :count customers',
+                                      )
+                            }
+                            onClear={() => go({ label: null })}
+                        >
+                            <Choices
+                                title={t('Label')}
+                                value={filters.label}
+                                options={[
+                                    [null, t('Any label')],
+                                    ...labels.map(
+                                        (l) =>
+                                            [
+                                                l.id,
+                                                <span className="truncate">
+                                                    {l.name}
+                                                </span>,
+                                            ] as const,
+                                    ),
+                                ]}
+                                onPick={(id) => go({ label: id })}
+                            />
+                        </FilterPanel>
+                    )}
                     <SearchBox
                         value={filters.q}
                         onChange={(q) => go({ q })}
                         label={t('Search customers')}
                         placeholder={t('Name, number, company or note')}
-                        className="w-full sm:w-80"
+                        className="w-full md:w-80"
                     />
-                </div>
+                </header>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <Segmented
-                        id="customers-view"
-                        label={t('Which customers')}
-                        className="max-sm:w-full sm:[&>button]:px-3"
-                        value={filters.view}
-                        options={[
-                            {
-                                key: 'all',
-                                label: t('Everyone'),
-                                count: counts.all,
-                            },
-                            {
-                                key: 'open',
-                                label: t('Talking now'),
-                                count: counts.open,
-                            },
-                            {
-                                key: 'new',
-                                label: t('New'),
-                                count: counts.new,
-                            },
-                        ]}
-                        onChange={(view) => go({ view })}
-                    />
-                    {labels.length > 0 && (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant={label ? 'secondary' : 'ghost'}
-                                    className="gap-2"
-                                >
-                                    <Tag className="size-4" />
-                                    {label?.name ?? t('Label')}
-                                    <ChevronDown className="size-4 opacity-60" />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="start"
-                                className="max-h-80 overflow-y-auto"
-                            >
-                                <DropdownMenuRadioGroup
-                                    value={String(filters.label ?? '')}
-                                    onValueChange={(v) =>
-                                        go({ label: v ? Number(v) : null })
-                                    }
-                                >
-                                    <DropdownMenuRadioItem value="">
-                                        {t('Any label')}
-                                    </DropdownMenuRadioItem>
-                                    {labels.map((l) => (
-                                        <DropdownMenuRadioItem
-                                            key={l.id}
-                                            value={String(l.id)}
-                                        >
-                                            {l.name}
-                                        </DropdownMenuRadioItem>
-                                    ))}
-                                </DropdownMenuRadioGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    )}
-                </div>
+                <Segmented
+                    id="customers-view"
+                    label={t('Which customers')}
+                    large
+                    className="mt-3 sm:w-fit sm:[&>button]:px-4"
+                    value={filters.view}
+                    options={[
+                        {
+                            key: 'all',
+                            label: t('Everyone'),
+                            count: counts.all,
+                        },
+                        {
+                            key: 'open',
+                            label: t('Talking now'),
+                            count: counts.open,
+                        },
+                        { key: 'new', label: t('New'), count: counts.new },
+                    ]}
+                    onChange={(view) => go({ view })}
+                />
+                <FilterChips
+                    className="mt-3"
+                    filters={
+                        label
+                            ? [
+                                  {
+                                      name: label.name,
+                                      onRemove: () => go({ label: null }),
+                                  },
+                              ]
+                            : []
+                    }
+                />
 
                 {customers.data.length === 0 ? (
                     <div className="mt-4 grid place-items-center rounded-2xl border bg-card px-6 py-16 text-center">
@@ -188,7 +185,7 @@ export default function Customers(props: Props) {
                     <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
                         <div
                             aria-hidden
-                            className={`hidden border-b px-5 py-2.5 text-xs text-muted-foreground ${tracks}`}
+                            className={`hidden border-b px-5 py-3 text-sm text-muted-foreground ${tracks}`}
                         >
                             <span>{t('Customer')}</span>
                             <span>{t('Last message')}</span>
@@ -254,43 +251,37 @@ function Row({
 
     return (
         <li
-            className={`relative px-4 py-3.5 transition-colors hover:bg-foreground/[0.025] lg:px-5 ${tracks}`}
+            className={`relative px-4 py-3 transition-colors hover:bg-foreground/[0.025] lg:px-5 ${tracks}`}
         >
             <div className="flex min-w-0 items-center gap-3">
-                <span className="relative">
-                    <Avatar name={c.name} className="size-10 text-sm" />
-                    {c.open && (
-                        <span
-                            title={t('Has an open chat')}
-                            className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-ok ring-2 ring-card"
-                        />
-                    )}
-                </span>
+                <CustomerAvatar name={c.name} photo={c.photo} />
                 <div className="min-w-0 flex-1">
-                    <Link
-                        href={`/customers/${c.id}`}
-                        prefetch
-                        className="block truncate font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-                    >
-                        {c.name}
-                    </Link>
-                    <p className="truncate text-sm text-muted-foreground tabular-nums">
+                    <div className="flex items-baseline gap-2">
+                        <Link
+                            href={`/customers/${c.id}`}
+                            prefetch
+                            className="min-w-0 flex-1 truncate text-base leading-snug font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                        >
+                            {c.name}
+                        </Link>
+                        <span className="shrink-0 text-sm text-muted-foreground tabular-nums lg:hidden">
+                            {listTime(c.last_at)}
+                        </span>
+                    </div>
+                    <p className="truncate text-[0.9375rem] text-muted-foreground tabular-nums">
                         {c.company ?? contact}
                     </p>
                 </div>
-                <span className="shrink-0 self-start pt-0.5 text-xs text-muted-foreground tabular-nums lg:hidden">
-                    {listTime(c.last_at)}
-                </span>
             </div>
-            <p className="truncate text-sm text-muted-foreground max-lg:mt-2 max-lg:pl-13">
+            <p className="truncate text-[0.9375rem] text-muted-foreground max-lg:hidden">
                 {c.preview}
             </p>
             <div className="flex min-w-0 items-center gap-2.5 max-lg:hidden">
                 {lines.length === 1 ? (
-                    <LineChip device={lines[0]} />
+                    <LineChip device={lines[0]} className="text-sm" />
                 ) : (
                     <span
-                        className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
+                        className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground"
                         title={lines.map((l) => l.name).join(', ')}
                     >
                         {lines.map((l) => (
@@ -302,15 +293,17 @@ function Row({
                     </span>
                 )}
             </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5 max-lg:mt-2 max-lg:pl-13 max-lg:empty:hidden">
-                {c.ticket && (
-                    <TicketNumber ticket={c.ticket} className="mr-1 text-xs" />
-                )}
-                {c.labels.slice(0, 3).map((l) => (
-                    <LabelChip key={l.id} label={l} className="text-xs" />
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 max-lg:mt-1.5 max-lg:pl-15 max-lg:empty:hidden">
+                {c.labels.slice(0, 2).map((l) => (
+                    <LabelChip key={l.id} label={l} />
                 ))}
+                {c.labels.length > 2 && (
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                        +{c.labels.length - 2}
+                    </span>
+                )}
             </div>
-            <span className="text-right text-xs text-muted-foreground tabular-nums max-lg:hidden">
+            <span className="text-right text-sm text-muted-foreground tabular-nums max-lg:hidden">
                 {listTime(c.last_at)}
             </span>
         </li>

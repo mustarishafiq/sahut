@@ -143,18 +143,6 @@ export function PriorityBadge({
     );
 }
 
-/** The small ticket mark on a list row: number, and priority when it is high or urgent. */
-export function TicketMark({ ticket }: { ticket: Chip }) {
-    return (
-        <span className="inline-flex shrink-0 items-center gap-1 text-2xs">
-            <TicketNumber ticket={ticket} />
-            {(ticket.priority === 'urgent' || ticket.priority === 'high') && (
-                <PriorityBadge priority={ticket.priority} />
-            )}
-        </span>
-    );
-}
-
 /** Change a ticket's priority; the trigger is the child. */
 export function PriorityMenu({
     value,

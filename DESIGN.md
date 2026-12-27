@@ -99,3 +99,12 @@ Bahasa Melayu and English, plain and short, in the user's words. Write English i
 - Toasts say what happened, in the past tense: "Line saved.", "Token revoked."
 - Errors say what went wrong and how to fix it: "This line is not connected to WhatsApp. Scan the QR code in Settings › Lines, then try again."
 - No jargon the staff would not use (session, webhook, JID) outside Settings › Connections and System.
+
+## Lists and boards of people
+
+Today, Tickets and Customers follow the Inbox: `CustomerAvatar` (48px, the line's dot on its edge when there is more than one line), the name at 16px, one or two lines of 14–15px text under it, and one `FilterPanel` with `FilterChips` for what is on.
+
+- Today: a row says "Waiting for 4 hr" in words, red past the reply target. No bars. The first 8 show, then "Show all".
+- Tickets: the columns are one quiet grey; the status colour is only on its sign. A card is the customer, the ticket, then who handles it.
+- Customers: on phones a row is name, contact and up to two labels; the last message is for wide screens.
+- A customer's page opens with `CustomerBanner wide`: banner, picture, name and "Open the chat" in one row where the card is wide enough (a container query), centred otherwise.

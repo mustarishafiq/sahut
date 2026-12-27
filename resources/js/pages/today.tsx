@@ -1,10 +1,9 @@
 import { Head, Link, router, usePage, usePoll } from '@inertiajs/react';
-import { AtSign, ChevronRight, Inbox, WifiOff } from 'lucide-react';
+import { ChevronRight, Inbox, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { Avatar } from '@/components/avatar';
-import { LineChip } from '@/components/chat/line';
-import { PriorityBadge, TicketNumber } from '@/components/chat/ticket';
+import { Avatar, CustomerAvatar } from '@/components/avatar';
+import { PriorityBadge } from '@/components/chat/ticket';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import { duration, listTime, minutesSince, minutesText } from '@/lib/chat';
@@ -16,6 +15,8 @@ type Waiting = {
     id: number;
     device_id: number;
     name: string;
+    photo: string | null;
+    is_group: boolean;
     preview: string | null;
     unread: number;
     /** Their first message we have not answered. */
@@ -41,7 +42,8 @@ type Props = {
             subject: string;
             conversation_id: number;
             name: string;
-            opened_at: string;
+            photo: string | null;
+            is_group: boolean;
         })[];
     };
     mentions: {
@@ -55,6 +57,9 @@ type Props = {
     team: (Person & { open: number; waiting: number })[];
     devices: Pick<Device, 'id' | 'name' | 'color' | 'channel'>[];
 };
+
+/** How many show before "Show all": the longest waits, and the rest of the page stays near. */
+const FIRST = 8;
 
 type View = 'waiting' | 'mine' | 'unassigned';
 
@@ -93,6 +98,7 @@ export default function Today(props: Props) {
     const { waiting, counts, target, today, tickets, mentions, team } = props;
     const { auth, linesDown } = usePage().props;
     const [view, setView] = useState<View>('waiting');
+    const [all, setAll] = useState(false);
     usePoll(15000, { only: LIVE });
 
     const devices = new Map(props.devices.map((d) => [d.id, d]));
@@ -105,8 +111,6 @@ export default function Today(props: Props) {
     );
     const longest = waiting[0];
     const yours = mentions.length + tickets.total;
-    const busiest = Math.max(1, ...team.map((p) => p.open));
-
     return (
         <>
             <Head title={t('Today')} />
@@ -145,6 +149,7 @@ export default function Today(props: Props) {
                                 <Segmented
                                     id="today-view"
                                     label={t('Who is waiting')}
+                                    large
                                     className="sm:w-fit sm:[&>button]:px-3"
                                     value={view}
                                     options={[
@@ -172,22 +177,28 @@ export default function Today(props: Props) {
                         {shown.length > 0 ? (
                             <ul className="divide-y">
                                 <AnimatePresence initial={false}>
-                                    {shown.map((w) => (
-                                        <motion.li
-                                            key={w.id}
-                                            layout="position"
-                                            exit={{ opacity: 0, height: 0 }}
-                                        >
-                                            <WaitingRow
-                                                chat={w}
-                                                target={target}
-                                                device={devices.get(
-                                                    w.device_id,
-                                                )}
-                                                me={auth.user.id}
-                                            />
-                                        </motion.li>
-                                    ))}
+                                    {(all ? shown : shown.slice(0, FIRST)).map(
+                                        (w) => (
+                                            <motion.li
+                                                key={w.id}
+                                                layout="position"
+                                                exit={{ opacity: 0, height: 0 }}
+                                            >
+                                                <WaitingRow
+                                                    chat={w}
+                                                    target={target}
+                                                    device={
+                                                        devices.size > 1
+                                                            ? devices.get(
+                                                                  w.device_id,
+                                                              )
+                                                            : undefined
+                                                    }
+                                                    me={auth.user.id}
+                                                />
+                                            </motion.li>
+                                        ),
+                                    )}
                                 </AnimatePresence>
                             </ul>
                         ) : (
@@ -197,7 +208,16 @@ export default function Today(props: Props) {
                                 all={counts.waiting === 0}
                             />
                         )}
-                        {counts.waiting > waiting.length && (
+                        {!all && shown.length > FIRST && (
+                            <button
+                                type="button"
+                                onClick={() => setAll(true)}
+                                className="h-12 w-full border-t text-[0.9375rem] font-medium text-primary transition-colors hover:bg-foreground/[0.025] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                            >
+                                {t('Show all :count', { count: shown.length })}
+                            </button>
+                        )}
+                        {all && counts.waiting > waiting.length && (
                             <Link
                                 href="/inbox"
                                 className="block border-t px-5 py-3 text-center text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -249,7 +269,7 @@ export default function Today(props: Props) {
                             }
                         >
                             {yours === 0 ? (
-                                <p className="px-5 pb-5 text-sm text-muted-foreground">
+                                <p className="px-5 pb-5 text-[0.9375rem] text-muted-foreground">
                                     {t(
                                         'No tickets of yours, and no notes that mention you.',
                                     )}
@@ -262,12 +282,17 @@ export default function Today(props: Props) {
                                                 href={`/inbox/${m.conversation_id}`}
                                                 className="flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                             >
-                                                <AtSign className="mt-0.5 size-4 shrink-0 text-primary" />
-                                                <span className="min-w-0 flex-1 text-sm">
+                                                <Avatar
+                                                    name={
+                                                        m.author ?? t('Someone')
+                                                    }
+                                                    className="size-10 text-sm"
+                                                />
+                                                <span className="min-w-0 flex-1 text-[0.9375rem]">
                                                     <span className="line-clamp-2">
                                                         {m.body}
                                                     </span>
-                                                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                                                    <span className="mt-0.5 block truncate text-sm text-muted-foreground">
                                                         {t(
                                                             ':author about :name',
                                                             {
@@ -289,32 +314,37 @@ export default function Today(props: Props) {
                                         <li key={`t${ticket.id}`}>
                                             <Link
                                                 href={`/inbox/${ticket.conversation_id}`}
-                                                className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                                className="flex gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                             >
-                                                <span className="min-w-0 flex-1 text-sm">
+                                                <Avatar
+                                                    name={ticket.name}
+                                                    photo={ticket.photo}
+                                                    group={ticket.is_group}
+                                                    className="size-10 text-sm"
+                                                />
+                                                <span className="min-w-0 flex-1 text-[0.9375rem]">
                                                     <span className="line-clamp-2 font-medium">
                                                         {ticket.subject}
                                                     </span>
-                                                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                                                        <TicketNumber
-                                                            ticket={ticket}
-                                                            className="shrink-0"
-                                                        />
+                                                    <span className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                                                         <span className="truncate">
                                                             {ticket.name}
                                                         </span>
+                                                        {[
+                                                            'urgent',
+                                                            'high',
+                                                        ].includes(
+                                                            ticket.priority,
+                                                        ) && (
+                                                            <PriorityBadge
+                                                                priority={
+                                                                    ticket.priority
+                                                                }
+                                                                className="shrink-0"
+                                                            />
+                                                        )}
                                                     </span>
                                                 </span>
-                                                {['urgent', 'high'].includes(
-                                                    ticket.priority,
-                                                ) && (
-                                                    <PriorityBadge
-                                                        priority={
-                                                            ticket.priority
-                                                        }
-                                                        className="mt-0.5 shrink-0"
-                                                    />
-                                                )}
                                             </Link>
                                         </li>
                                     ))}
@@ -360,7 +390,7 @@ export default function Today(props: Props) {
                                 title={t('Who has how much')}
                                 className="md:max-lg:col-span-2"
                             >
-                                <ul className="space-y-3 px-5 pb-5">
+                                <ul className="space-y-3.5 px-5 pb-5">
                                     {team.map((p) => (
                                         <li
                                             key={p.id}
@@ -368,43 +398,25 @@ export default function Today(props: Props) {
                                         >
                                             <Avatar
                                                 name={p.name}
-                                                className="size-8"
+                                                className="size-10 text-sm"
                                             />
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex justify-between gap-3 text-sm">
-                                                    <span className="truncate">
-                                                        {p.name}
-                                                    </span>
-                                                    <span className="shrink-0 text-muted-foreground tabular-nums">
-                                                        {p.waiting > 0
-                                                            ? t(
-                                                                  ':open open, :waiting waiting',
-                                                                  {
-                                                                      open: p.open,
-                                                                      waiting:
-                                                                          p.waiting,
-                                                                  },
-                                                              )
-                                                            : t(':open open', {
-                                                                  open: p.open,
-                                                              })}
-                                                    </span>
-                                                </div>
-                                                <div className="mt-1.5 flex h-1.5 gap-px overflow-hidden rounded-full bg-muted">
-                                                    <span
-                                                        className="bg-lamp"
-                                                        style={{
-                                                            width: `${(p.waiting / busiest) * 100}%`,
-                                                        }}
-                                                    />
-                                                    <span
-                                                        className="bg-primary/70"
-                                                        style={{
-                                                            width: `${((p.open - p.waiting) / busiest) * 100}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-[0.9375rem] leading-snug">
+                                                    {p.name}
+                                                </span>
+                                                <span className="block text-sm text-muted-foreground tabular-nums">
+                                                    {t(':open open', {
+                                                        open: p.open,
+                                                    })}
+                                                </span>
+                                            </span>
+                                            {p.waiting > 0 && (
+                                                <span className="shrink-0 text-sm font-medium tabular-nums">
+                                                    {t(':count waiting', {
+                                                        count: p.waiting,
+                                                    })}
+                                                </span>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
@@ -417,7 +429,7 @@ export default function Today(props: Props) {
     );
 }
 
-/** One person waiting: how long, who, what they said, and who has it. */
+/** One person waiting: who, what they said, how long, and who has it. */
 function WaitingRow({
     chat,
     target,
@@ -430,59 +442,40 @@ function WaitingRow({
     me: number;
 }) {
     const [taking, setTaking] = useState(false);
-    const minutes = minutesSince(chat.since);
-    const late = minutes > target;
-    // An hour past the target fills the bar.
-    const share = Math.min(1, minutes / (target + 60));
+    const late = minutesSince(chat.since) > target;
 
     return (
-        <div className="relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-foreground/[0.025] sm:gap-4 sm:px-5">
-            <div className="w-15 shrink-0 sm:w-20">
-                <p
-                    className={cn(
-                        'text-sm leading-tight font-semibold tabular-nums sm:text-[0.9375rem]',
-                        late && 'text-destructive',
-                    )}
-                >
-                    {duration(chat.since)}
-                </p>
-                <div
-                    aria-hidden
-                    className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted"
-                >
-                    <div
-                        className={cn(
-                            'h-full rounded-full',
-                            late ? 'bg-destructive' : 'bg-primary',
-                        )}
-                        style={{ width: `${Math.max(6, share * 100)}%` }}
-                    />
-                </div>
-            </div>
-            <Avatar name={chat.name} className="max-sm:hidden" />
+        <div className="relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-foreground/[0.025] sm:px-5">
+            <CustomerAvatar
+                name={chat.name}
+                photo={chat.photo}
+                group={chat.is_group}
+                line={device?.color}
+            />
             <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-2">
+                <p className="flex items-center gap-2.5">
                     <Link
                         href={`/inbox/${chat.id}`}
-                        className="truncate font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                        className="truncate text-base leading-snug font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                     >
                         {chat.name}
                     </Link>
                     {device && (
-                        <LineChip
-                            device={device}
-                            className="shrink-0 max-sm:hidden"
-                        />
-                    )}
-                    {chat.ticket && (
-                        <TicketNumber
-                            ticket={chat.ticket}
-                            className="shrink-0 text-xs"
-                        />
+                        <span className="shrink-0 text-sm text-muted-foreground max-sm:hidden">
+                            {device.name}
+                        </span>
                     )}
                 </p>
-                <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                <p className="truncate text-[0.9375rem] text-muted-foreground">
                     {chat.preview}
+                </p>
+                <p
+                    className={cn(
+                        'truncate text-sm font-medium',
+                        late ? 'text-destructive' : 'text-muted-foreground',
+                    )}
+                >
+                    {t('Waiting for :time', { time: duration(chat.since) })}
                 </p>
             </div>
             {chat.assignee ? (
@@ -497,16 +490,12 @@ function WaitingRow({
                             ? t('You')
                             : chat.assignee.name.split(' ')[0]}
                     </span>
-                    <Avatar
-                        name={chat.assignee.name}
-                        className="size-7 text-2xs"
-                    />
+                    <Avatar name={chat.assignee.name} className="size-8" />
                 </span>
             ) : (
                 <Button
                     variant="outline"
-                    size="sm"
-                    className="relative z-10 shrink-0"
+                    className="relative z-10 h-10 shrink-0 px-3 text-[0.9375rem] min-[22.5rem]:px-4"
                     disabled={taking}
                     onClick={() =>
                         router.patch(
@@ -611,10 +600,10 @@ function Card({
 function Fact({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex flex-col-reverse justify-end">
-            <dt className="mt-0.5 text-xs leading-snug text-muted-foreground">
+            <dt className="mt-0.5 text-sm leading-snug text-muted-foreground">
                 {label}
             </dt>
-            <dd className="text-xl font-semibold tracking-tight tabular-nums">
+            <dd className="text-2xl font-semibold tracking-tight tabular-nums">
                 {value}
             </dd>
         </div>

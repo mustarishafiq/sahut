@@ -75,16 +75,17 @@ export function RequesterDetails({
                     name={name}
                     photo={p?.photo ?? null}
                     only={only}
-                />
-                <h2 className="mt-1 px-5 text-xl leading-tight font-semibold tracking-tight break-words">
-                    {name}
-                </h2>
-                <Link
-                    href={`/customers/${conversationId}`}
-                    className="mt-1.5 inline-block rounded text-[0.9375rem] font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                    {t('Full history')}
-                </Link>
+                    <h2 className="px-5 text-xl leading-tight font-semibold tracking-tight break-words">
+                        {name}
+                    </h2>
+                    <Link
+                        href={`/customers/${conversationId}`}
+                        className="inline-block rounded text-[0.9375rem] font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                        {t('Full history')}
+                    </Link>
+                </CustomerBanner>
                 {onClose && (
                     <Button
                         variant="ghost"

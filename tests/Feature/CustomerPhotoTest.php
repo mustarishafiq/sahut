@@ -73,3 +73,18 @@ test('only pictures are taken, only for one person, and only staff see them', fu
     auth()->logout();
     $this->get('/customer-photos/'.Requester::sole()->id)->assertRedirect('/login');
 });
+
+test('the picture is on Today, on the ticket board and in the list of customers too', function () {
+    $me = User::factory()->create();
+    $chat = customerChat(['phone' => '60112223344', 'assigned_user_id' => $me->id]);
+    $chat->messages()->create(['message_id' => 'm1', 'from_me' => false, 'type' => 'text', 'body' => 'Hi', 'sent_at' => now()]);
+    $chat->tickets()->create(['subject' => 'Late parcel', 'priority' => 'high']);
+    $this->actingAs($me)->post("/conversations/{$chat->id}/photo", ['photo' => UploadedFile::fake()->image('a.jpg', 90, 90)]);
+    $url = Requester::sole()->photoUrl();
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page
+        ->where('waiting.0.photo', $url)->where('tickets.items.0.photo', $url));
+    $this->get('/tickets')->assertInertia(fn (Assert $page) => $page->where('columns.open.0.conversation.photo', $url));
+    $this->get('/customers')->assertInertia(fn (Assert $page) => $page->where('customers.data.0.photo', $url));
+    $this->get("/customers/{$chat->id}")->assertInertia(fn (Assert $page) => $page->where('customer.profile.photo', $url));
+});
