@@ -55,11 +55,11 @@ Official WhatsApp and email work without the WhatsApp Gateway; only numbers link
 
 ## Look after it
 
-| | |
-| --- | --- |
-| Update | `git pull && docker compose up -d --build` |
-| See what it says | `docker compose logs -f sahut` (or `demo`) |
-| Backups | A copy of the database every night in `/data/backups`, the last seven kept. They are on the same server, so take them elsewhere now and then: `docker compose cp sahut:/data ./sahut-data` (chats, pictures and the key that opens saved passwords: keep it private) |
+|                  |                                                                                                                                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Update           | `git pull && docker compose up -d --build`                                                                                                                                                                                                                           |
+| See what it says | `docker compose logs -f sahut` (or `demo`)                                                                                                                                                                                                                           |
+| Backups          | A copy of the database every night in `/data/backups`, the last seven kept. They are on the same server, so take them elsewhere now and then: `docker compose cp sahut:/data ./sahut-data` (chats, pictures and the key that opens saved passwords: keep it private) |
 
 `/data/app.key` is made at the first start. Without it, saved mailbox and Meta passwords cannot be read again, so keep it with the backups.
 
