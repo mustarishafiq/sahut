@@ -63,6 +63,14 @@ jobs:
           docker compose exec -T sahut php artisan db:backup
           docker compose exec -T sahut php artisan schedule:list
 
+      - name: Come in all at once
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -sS -k -L -c "jar$i" -b "jar$i" --resolve demo.sahut.localhost:443:127.0.0.1 -o "page$i" -w '%{http_code} %{url_effective}\n' https://demo.sahut.localhost/demo &
+          done
+          wait
+          test "$(grep -l 'Amir Hamzah' page? | wc -l)" = 6
+
       - name: What it said
         if: always()
         run: docker compose logs --tail 80

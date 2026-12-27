@@ -44,7 +44,8 @@ return [
             'busy_timeout' => 5000,
             'journal_mode' => env('DB_JOURNAL_MODE'),
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Take the write lock at the start: two people at once then wait for each other instead of failing.
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
