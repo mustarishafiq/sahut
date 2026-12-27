@@ -58,7 +58,7 @@ jobs:
           $curl https://demo.sahut.localhost/demo | grep -q 'Amir Hamzah'
           $curl https://demo.sahut.localhost/live | grep -q 'Siti Nurhaliza'
           $curl -X POST -H 'Sec-Fetch-Site: same-origin' https://demo.sahut.localhost/logout -o /dev/null --max-redirs 0 || true
-          $curl https://demo.sahut.localhost/login | grep -q 'auth/login'
+          $curl https://demo.sahut.localhost/login | grep -q '"component":"auth'
           $curl https://sahut.localhost/login | grep -q '"demo":false'
           docker compose exec -T sahut php artisan db:backup
           docker compose exec -T sahut php artisan schedule:list
