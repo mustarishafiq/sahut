@@ -1,7 +1,7 @@
 import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
-import { KeyRound } from 'lucide-react';
+import { Fingerprint } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -50,10 +50,14 @@ export default function PasskeyVerify({
                     onClick={verify}
                     disabled={isLoading}
                 >
-                    {isLoading ? <Spinner /> : <KeyRound className="h-4 w-4" />}
+                    {isLoading ? (
+                        <Spinner />
+                    ) : (
+                        <Fingerprint className="size-5" />
+                    )}
                     {isLoading
                         ? (loadingLabel ?? t('Authenticating...'))
-                        : (label ?? t('Use a passkey'))}
+                        : (label ?? t('Use fingerprint or face'))}
                 </Button>
                 {error && (
                     <InputError message={error} className="text-center" />

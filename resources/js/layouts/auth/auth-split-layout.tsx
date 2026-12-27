@@ -46,7 +46,7 @@ export default function AuthSplitLayout({
                 </div>
 
                 <div className="mx-auto flex w-full max-w-sm flex-1 flex-col px-5 pb-6 sm:px-0 lg:pb-0">
-                    <main className="flex flex-1 flex-col pt-8 pb-10 lg:justify-center">
+                    <main className="flex flex-1 flex-col pt-8 pb-10 sm:justify-center sm:pt-10">
                         <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance lg:text-3xl">
                             {title}
                         </h1>
@@ -122,7 +122,7 @@ function Line({
     return (
         <p
             className={cn(
-                'max-w-[85%] rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug lg:py-3 lg:text-[1.0625rem]',
+                'max-w-[85%] rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug text-balance lg:py-3 lg:text-[1.0625rem]',
                 mine
                     ? 'self-end bg-primary text-primary-foreground'
                     : 'self-start bg-card',

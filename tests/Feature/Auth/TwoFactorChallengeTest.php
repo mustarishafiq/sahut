@@ -46,4 +46,24 @@ class TwoFactorChallengeTest extends TestCase
                 ->component('auth/two-factor-challenge'),
             );
     }
+
+    public function test_too_many_wrong_codes_say_to_wait_under_the_field(): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+
+        $this->post(route('login'), ['email' => $user->email, 'password' => 'password']);
+
+        foreach (range(1, 5) as $try) {
+            $this->post(route('two-factor.login.store'), ['code' => '000000']);
+        }
+
+        $this->withHeader('Accept-Language', 'ms')
+            ->from(route('two-factor.login'))
+            ->post(route('two-factor.login.store'), ['code' => '000000'])
+            ->assertRedirect(route('two-factor.login'))
+            ->assertSessionHasErrors('code');
+
+        $this->assertStringStartsWith('Terlalu banyak percubaan', session('errors')->first('code'));
+        $this->assertGuest();
+    }
 }

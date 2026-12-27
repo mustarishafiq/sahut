@@ -1,15 +1,9 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useMemo, useState } from 'react';
+import { CodeInput } from '@/components/code-input';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-    InputOTP,
-    InputOTPGroup,
-    InputOTPSlot,
-} from '@/components/ui/input-otp';
-import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
 import { t } from '@/lib/i18n';
 
@@ -59,8 +53,9 @@ export default function TwoFactorChallenge() {
             <div className="space-y-6">
                 <Form
                     {...store.form()}
-                    className="space-y-5"
+                    className="grid gap-5"
                     resetOnError
+                    onError={() => setCode('')}
                     resetOnSuccess={!showRecoveryInput}
                 >
                     {({ errors, processing, clearErrors }) => (
@@ -80,29 +75,18 @@ export default function TwoFactorChallenge() {
                                 </>
                             ) : (
                                 <div className="space-y-3">
-                                    <div className="flex w-full">
-                                        <InputOTP
-                                            name="code"
-                                            maxLength={OTP_MAX_LENGTH}
-                                            value={code}
-                                            onChange={(value) => setCode(value)}
-                                            disabled={processing}
-                                            pattern={REGEXP_ONLY_DIGITS}
-                                            autoFocus
-                                        >
-                                            <InputOTPGroup>
-                                                {Array.from(
-                                                    { length: OTP_MAX_LENGTH },
-                                                    (_, index) => (
-                                                        <InputOTPSlot
-                                                            key={index}
-                                                            index={index}
-                                                        />
-                                                    ),
-                                                )}
-                                            </InputOTPGroup>
-                                        </InputOTP>
-                                    </div>
+                                    <CodeInput
+                                        label={t('Code from your phone')}
+                                        value={code}
+                                        wrong={Boolean(errors.code)}
+                                        onChange={(value) => {
+                                            setCode(value);
+
+                                            if (value) {
+                                                clearErrors();
+                                            }
+                                        }}
+                                    />
                                     <InputError message={errors.code} />
                                 </div>
                             )}
@@ -117,7 +101,7 @@ export default function TwoFactorChallenge() {
 
                             <button
                                 type="button"
-                                className="min-h-10 rounded-md text-[0.9375rem] font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                className="min-h-10 w-fit rounded-md text-[0.9375rem] font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                 onClick={() => toggleRecoveryMode(clearErrors)}
                             >
                                 {authConfigContent.toggleText}

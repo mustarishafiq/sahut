@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { KeyRound } from 'lucide-react';
+import { Fingerprint } from 'lucide-react';
 import { useState } from 'react';
 import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
 import PasskeyItem from '@/components/passkey-item';
@@ -34,8 +34,8 @@ export default function ManagePasskeys(props: Props) {
 
     return (
         <SecurityRow
-            icon={KeyRound}
-            title={t('Passkeys')}
+            icon={Fingerprint}
+            title={t('Fingerprint or face')}
             now={
                 passkeys.length > 0
                     ? tn(passkeys.length, ':count passkey', ':count passkeys')
@@ -43,7 +43,7 @@ export default function ManagePasskeys(props: Props) {
             }
             good={passkeys.length > 0}
             hint={t(
-                'Sign in with your fingerprint, face or screen lock instead of a password.',
+                'Sign in with your fingerprint, face or screen lock instead of a password. This is called a passkey.',
             )}
             open={open}
             onOpenChange={setOpen}

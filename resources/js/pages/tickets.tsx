@@ -275,7 +275,7 @@ export default function Tickets(props: Props) {
                     </FilterPanel>
                     <SearchBox
                         label={t('Search tickets')}
-                        placeholder={t('Subject, number or customer')}
+                        placeholder={t('Subject or customer')}
                         className="w-full md:w-64"
                         key={filters.q === '' ? 'empty' : 'set'}
                         value={filters.q}
@@ -459,7 +459,7 @@ function TicketCard({
                 dragging && 'opacity-40',
             )}
         >
-            <div className="flex items-center gap-3 pr-9">
+            <div className="flex items-center gap-3">
                 <CustomerAvatar
                     name={chat.name}
                     photo={chat.photo}
@@ -468,7 +468,7 @@ function TicketCard({
                     className="size-10 text-sm"
                 />
                 <div className="min-w-0">
-                    <p className="truncate text-[0.9375rem] leading-snug">
+                    <p className="truncate pr-7 text-[0.9375rem] leading-snug">
                         {chat.name}
                     </p>
                     <p className="truncate text-sm text-muted-foreground tabular-nums">
@@ -483,7 +483,7 @@ function TicketCard({
                         aria-label={t('Move ticket #:id', {
                             id: ticket.id,
                         })}
-                        className="absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="absolute top-1.5 right-1 z-10 grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
                         <Ellipsis className="size-4" />
                     </button>

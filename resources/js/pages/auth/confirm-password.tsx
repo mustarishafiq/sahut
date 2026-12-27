@@ -22,7 +22,7 @@ export default function ConfirmPassword() {
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label={t('Confirm with passkey')}
+                label={t('Confirm with fingerprint or face')}
                 loadingLabel={t('Confirming…')}
                 separator={t('Or confirm with password')}
             />

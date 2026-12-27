@@ -87,6 +87,8 @@ class AuthenticationTest extends TestCase
             'password' => 'wrong-password',
         ]);
 
-        $response->assertTooManyRequests();
+        $response->assertRedirect()->assertSessionHasErrors('email');
+        $this->assertStringStartsWith('Too many tries', session('errors')->first('email'));
+        $this->assertGuest();
     }
 }

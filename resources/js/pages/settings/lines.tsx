@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
+    BellOff,
     Check,
     ChevronRight,
     Plus,
@@ -145,9 +146,11 @@ export default function Devices({
                 {gatewayError && (
                     <div
                         role="alert"
-                        className="mt-4 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/[0.06] px-4 py-3 text-[0.9375rem]"
+                        className="mt-3 flex items-start gap-3 rounded-2xl border bg-card p-4 text-[0.9375rem]"
                     >
-                        <WifiOff className="mt-0.5 size-4 shrink-0 text-destructive" />
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-destructive/10 text-destructive">
+                            <WifiOff className="size-5" />
+                        </span>
                         <div>
                             <p className="font-medium">
                                 {t("Couldn't reach the WhatsApp gateway.")}
@@ -876,9 +879,12 @@ function Summary({
                 ) : (
                     <Link
                         href="/settings/system"
-                        className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl bg-lamp/[0.14] px-4 py-3 text-[0.9375rem] font-medium transition-colors hover:bg-lamp/[0.2] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="mt-4 flex items-center gap-3 rounded-2xl border bg-card p-4 text-[0.9375rem] font-medium transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                        <span className="flex-1">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-lamp/20 text-foreground">
+                            <BellOff className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
                             {t(
                                 'Nobody is alerted when a line drops. Set up alerts',
                             )}
