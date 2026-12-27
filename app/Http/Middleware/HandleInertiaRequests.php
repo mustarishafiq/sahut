@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Conversation;
 use App\Models\Device;
 use App\Models\User;
+use App\Services\Demo;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'demo' => Demo::on(),
             'locale' => app()->getLocale(),
             'locales' => SetLocale::LOCALES,
             'auth' => [

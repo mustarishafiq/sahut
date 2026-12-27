@@ -1,0 +1,57 @@
+# Sahut and its public demo on one server, with https. See DEPLOY.md.
+# COMPOSE_PROFILES in .env picks what runs: demo, app, or demo,app.
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SAHUT_DOMAIN: ${SAHUT_DOMAIN:-sahut.localhost}
+      DEMO_DOMAIN: ${DEMO_DOMAIN:-demo.sahut.localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    networks: [app, demo]
+
+  # Your own Sahut, with real chats.
+  sahut:
+    profiles: [app]
+    build: .
+    image: sahut
+    restart: unless-stopped
+    env_file:
+      - path: sahut.env
+        required: false
+    environment:
+      APP_URL: https://${SAHUT_DOMAIN:-sahut.localhost}
+      SESSION_SECURE_COOKIE: "true"
+      TRUSTED_PROXIES: "*"
+      BACKUP_PATH: /data/backups
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["sahut:/data"]
+    networks: [app]
+
+  # The demo anyone may open. It has its own data and network, and never sees the one above.
+  demo:
+    profiles: [demo]
+    build: .
+    image: sahut
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      APP_URL: https://${DEMO_DOMAIN:-demo.sahut.localhost}
+      SESSION_SECURE_COOKIE: "true"
+      TRUSTED_PROXIES: "*"
+      DEMO_MODE: "true"
+    volumes: ["demo:/data"]
+    networks: [demo]
+
+volumes:
+  caddy:
+  sahut:
+  demo:
+
+networks:
+  app:
+  demo:

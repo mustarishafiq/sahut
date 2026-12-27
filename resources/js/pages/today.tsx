@@ -96,7 +96,7 @@ function greeting(name: string): string {
 /** What needs doing now: who has waited longest, and what is on your own plate. */
 export default function Today(props: Props) {
     const { waiting, counts, target, today, tickets, mentions, team } = props;
-    const { auth, linesDown } = usePage().props;
+    const { auth, demo, linesDown } = usePage().props;
     const [view, setView] = useState<View>('waiting');
     const [all, setAll] = useState(false);
     usePoll(15000, { only: LIVE });
@@ -138,6 +138,17 @@ export default function Today(props: Props) {
                         </p>
                     )}
                 </header>
+
+                {demo && (
+                    <p className="mt-5 rounded-2xl bg-bubble-out px-4 py-3.5 text-[0.9375rem] leading-relaxed">
+                        <strong className="font-semibold">
+                            {t('This is a demo.')}
+                        </strong>{' '}
+                        {t(
+                            'The customers are made up and nothing is sent. Answer one of them: they write back.',
+                        )}
+                    </p>
+                )}
 
                 <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
                     <section

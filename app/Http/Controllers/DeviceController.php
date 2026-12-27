@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Device;
 use App\Models\TicketRule;
+use App\Services\Demo;
 use App\Services\GatewayException;
 use App\Services\Mcp\ChatService;
 use App\Services\WhatsAppGateway;
@@ -35,7 +36,7 @@ class DeviceController extends Controller
         $activity = $this->activity();
 
         foreach ($devices as $device) {
-            if ($gatewayError || ! $device->isGateway()) {
+            if ($gatewayError || ! $device->isGateway() || Demo::on()) {
                 continue;
             }
             try {

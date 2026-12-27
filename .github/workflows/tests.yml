@@ -36,3 +36,31 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+  # The server image builds, and the demo in it opens.
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and start the demo
+        run: |
+          printf 'COMPOSE_PROFILES=demo,app\n' > .env
+          docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Go in and look around
+        run: |
+          curl="curl -fsS -k -L -c jar -b jar --resolve demo.sahut.localhost:443:127.0.0.1 --resolve sahut.localhost:443:127.0.0.1"
+          $curl https://demo.sahut.localhost/demo | grep -q 'Amir Hamzah'
+          $curl https://demo.sahut.localhost/live | grep -q 'Siti Nurhaliza'
+          $curl https://sahut.localhost/login | grep -q '"demo":false'
+          docker compose exec -T sahut php artisan db:backup
+          docker compose exec -T sahut php artisan schedule:list
+
+      - name: What it said
+        if: always()
+        run: docker compose logs --tail 80

@@ -61,6 +61,8 @@ class ReplySender
         }
 
         $sent = match (true) {
+            // The public demo only pretends.
+            Demo::on() => ['id' => 'DEMO'.Str::upper(Str::random(16))],
             $device->isEmail() => $this->email->send($conversation, $text, $bytes, $name, $mime),
             $device->isCloud() => $file
                 ? $this->cloud->sendMedia($conversation, $type, (string) $bytes, $mime, (string) $name, $text ?: null, $quote?->wa_id, $ptt)

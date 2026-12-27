@@ -1,0 +1,10 @@
+# https for both sites; Caddy gets and renews the certificates by itself.
+{$SAHUT_DOMAIN:sahut.localhost} {
+	encode zstd gzip
+	reverse_proxy sahut:8080
+}
+
+{$DEMO_DOMAIN:demo.sahut.localhost} {
+	encode zstd gzip
+	reverse_proxy demo:8080
+}

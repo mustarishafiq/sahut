@@ -26,7 +26,7 @@ Herd serves it at http://sahut.test. Make the first account with `php artisan sa
 
 To look around with made-up chats: `php artisan db:seed --class=DemoSeeder`. Then `php artisan demo:live` makes that shop's customers write and its team reply for half an hour, to watch on the **Live** page. It writes only to the demo lines and sends nothing.
 
-Sample chats for looking at the interface: `php artisan db:seed --class=DemoSeeder` (their numbers are not linked, so replies to them fail).
+To put it on a server, with a public demo beside it: [DEPLOY.md](DEPLOY.md).
 
 ## Official WhatsApp (Meta Cloud API)
 
@@ -72,6 +72,9 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 | `MCP_API_KEY`                  |                         | Optional fixed key for the AI gateway, besides the one made in Settings › Connections    |
 | `MCP_API_KEYS`                 |                         | More accepted keys, comma-separated, for rotation                                        |
 | `MCP_RATE_LIMIT`               | `60`                    | API requests per minute per key or token                                                 |
+| `DEMO_MODE`                    | `false`                 | A public demo with made-up chats; see DEPLOY.md. Never where real chats are kept         |
+| `TRUSTED_PROXIES`              |                         | The web server in front that handles https, or `*` when only it can reach Sahut          |
+| `BACKUP_PATH`                  |                         | Folder for a nightly copy of the SQLite database                                         |
 | `CHAT_SEND_TO_NUMBER_PER_HOUR` | `30`                    | Messages each line may send to a phone number through the API per hour (no bulk sending) |
 
 ## Public pages

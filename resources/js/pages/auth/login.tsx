@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, setLayoutProps, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { demo } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
@@ -17,7 +18,36 @@ type Props = {
     canResetPassword: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login(props: Props) {
+    return usePage().props.demo ? <DemoDoor /> : <SignIn {...props} />;
+}
+
+/** The public demo has nobody to sign in: one button goes in. */
+function DemoDoor() {
+    setLayoutProps({
+        title: t('Look around Sahut'),
+        description: t(
+            'A made-up motorcycle shop, busy with customers. Answer them, open tickets, change what you like.',
+        ),
+    });
+
+    return (
+        <>
+            <Head title={t('Demo')} />
+            {/* A plain link: it sets a cookie and starts over in the visitor's own copy. */}
+            <Button asChild className="w-full">
+                <a href={demo.url()}>{t('Enter the demo')}</a>
+            </Button>
+            <p className="mt-5 text-[0.9375rem] text-balance text-muted-foreground">
+                {t(
+                    'You get your own copy, thrown away when you leave. No message is sent to anyone.',
+                )}
+            </p>
+        </>
+    );
+}
+
+function SignIn({ status, canResetPassword }: Props) {
     return (
         <>
             <Head title={t('Log in')} />

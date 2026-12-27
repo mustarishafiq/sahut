@@ -18,6 +18,8 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TodayController;
+use App\Services\Demo;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('locale', LocaleController::class)->middleware('throttle:30,1')->name('locale');
@@ -39,6 +41,14 @@ Route::middleware(['guest', 'throttle:30,1'])->group(function () {
     Route::get('invite/{token}', [InvitationController::class, 'show'])->name('invite.show');
     Route::post('invite/{token}', [InvitationController::class, 'accept'])->name('invite.accept');
 });
+
+// The door of the public demo (DEMO_MODE): makes a copy of the made-up shop for this visitor and goes in.
+Route::get('demo', function (Request $request, Demo $demo) {
+    abort_unless(Demo::on(), 404);
+    $shop = $request->attributes->get(Demo::COOKIE) ?? $demo->create();
+
+    return to_route('home')->withCookie(cookie(Demo::COOKIE, $shop, (int) config('demo.hours') * 60));
+})->middleware('throttle:10,1')->name('demo');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/', TodayController::class)->name('home');
