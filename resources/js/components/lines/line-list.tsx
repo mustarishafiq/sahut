@@ -12,6 +12,7 @@ import {
     Users,
 } from 'lucide-react';
 import { CopyId } from '@/components/chat/copy-id';
+import { Fact, panelAction, panelDanger } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -19,6 +20,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import { useManager } from '@/hooks/use-manager';
 import { dailyActivity, duration, formatPhone, listTime } from '@/lib/chat';
 import { t, tn } from '@/lib/i18n';
@@ -324,7 +326,10 @@ function Details({
 
             <div className="-mx-3 mt-3 grid">
                 {open > 0 && (
-                    <Link href={`/inbox?line=${device.id}`} className={action}>
+                    <Link
+                        href={`/inbox?line=${device.id}`}
+                        className={panelAction}
+                    >
                         <MessageCircle />
                         {t('See its chats')}
                     </Link>
@@ -333,7 +338,7 @@ function Details({
                     <>
                         <button
                             type="button"
-                            className={action}
+                            className={panelAction}
                             onClick={onEdit}
                         >
                             <Pencil />
@@ -343,7 +348,7 @@ function Details({
                             state === 'connected' && (
                                 <button
                                     type="button"
-                                    className={action}
+                                    className={panelAction}
                                     onClick={onGroups}
                                 >
                                     <Users />
@@ -353,7 +358,7 @@ function Details({
                         ) : (
                             <button
                                 type="button"
-                                className={action}
+                                className={panelAction}
                                 onClick={onConnect}
                             >
                                 <Plug />
@@ -363,7 +368,7 @@ function Details({
                         {device.channel === 'whatsapp' && device.phone && (
                             <button
                                 type="button"
-                                className={action}
+                                className={panelAction}
                                 onClick={() =>
                                     router.post(
                                         `/lines/${device.id}/logout`,
@@ -378,10 +383,7 @@ function Details({
                         )}
                         <button
                             type="button"
-                            className={cn(
-                                action,
-                                'text-destructive [&_svg]:text-destructive',
-                            )}
+                            className={panelDanger}
                             onClick={onRemove}
                         >
                             <Trash2 />
@@ -391,24 +393,6 @@ function Details({
                 )}
             </div>
         </>
-    );
-}
-
-const action =
-    'flex h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[0.9375rem] font-medium transition-colors hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:h-10 [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground';
-
-function Fact({
-    label,
-    children,
-}: {
-    label: string;
-    children: React.ReactNode;
-}) {
-    return (
-        <div className="flex min-h-12 items-center justify-between gap-4 py-1.5">
-            <dt className="shrink-0 text-muted-foreground">{label}</dt>
-            <dd className="min-w-0 text-right break-words">{children}</dd>
-        </div>
     );
 }
 
@@ -443,30 +427,17 @@ function AutoTicketSwitch({
     };
 
     return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-label={
+        <Switch
+            on={on}
+            onFlip={flip}
+            disabled={!manager}
+            label={
                 on
                     ? t('Turn off auto-tickets for :name', {
                           name: device.name,
                       })
                     : t('Turn on auto-tickets for :name', { name: device.name })
             }
-            disabled={!manager}
-            onClick={flip}
-            className={cn(
-                'relative h-7 w-12 shrink-0 rounded-full transition-colors after:absolute after:-inset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60',
-                on ? 'bg-primary' : 'bg-foreground/20',
-            )}
-        >
-            <span
-                className={cn(
-                    'absolute top-1 left-1 size-5 rounded-full bg-white shadow-sm transition-transform dark:bg-card',
-                    on && 'translate-x-5',
-                )}
-            />
-        </button>
+        />
     );
 }

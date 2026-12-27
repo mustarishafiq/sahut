@@ -1,9 +1,11 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { Trash2, UserPlus, X } from 'lucide-react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Check, ChevronRight, Mail, UserMinus, UserPlus } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { StaffAvatar } from '@/components/avatar';
+import { Banner } from '@/components/customers/photo';
 import InputError from '@/components/input-error';
+import { panelDanger } from '@/components/panel';
 import { SecretDialog, useFlashSecret } from '@/components/secret';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,16 +17,11 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { roleName } from '@/lib/roles';
-import type { Role } from '@/types/auth';
+import { Label } from '@/components/ui/label';
 import { dateLocale, t, tn } from '@/lib/i18n';
+import { roleName } from '@/lib/roles';
+import { cn } from '@/lib/utils';
+import type { Role } from '@/types/auth';
 
 type Member = {
     id: number;
@@ -64,87 +61,103 @@ export default function Team({
     days: number;
 }) {
     const [secret, clearSecret] = useFlashSecret();
+    const [inviting, setInviting] = useState(false);
+    const [openId, setOpenId] = useState<number | null>(null);
     const [removing, setRemoving] = useState<Member | null>(null);
-    const form = useForm<{ email: string; role: Role }>({
-        email: '',
-        role: 'agent',
-    });
+    const opened = members.find((m) => m.id === openId) ?? null;
 
     return (
         <>
             <Head title={t('Team')} />
 
-            <div className="space-y-6">
-                <p className="max-w-prose text-sm text-muted-foreground">
-                    {t(
-                        'Nobody can sign up by themselves. Make an invite link for each person and send it to them.',
-                    )}
-                </p>
+            <Button
+                className="absolute top-0 right-0"
+                onClick={() => setInviting(true)}
+            >
+                <UserPlus />
+                {t('Invite')}
+            </Button>
 
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault();
-                        form.post('/settings/team/invitations', {
-                            preserveScroll: true,
-                            onSuccess: () => form.reset(),
-                        });
-                    }}
-                    className="rounded-2xl border bg-card p-4"
-                >
-                    <div className="flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row">
-                        <Input
-                            type="email"
-                            required
-                            value={form.data.email}
-                            onChange={(e) =>
-                                form.setData('email', e.target.value)
-                            }
-                            placeholder="name@example.com"
-                            aria-label={t('Email address')}
-                            className="sm:flex-1 md:flex-none lg:flex-1"
-                        />
-                        <RoleSelect
-                            value={form.data.role}
-                            roles={roles}
-                            label={t('Role')}
-                            className="w-full sm:w-28 md:w-full lg:w-28"
-                            onChange={(role) => form.setData('role', role)}
-                        />
-                        <Button type="submit" disabled={form.processing}>
-                            <UserPlus />
-                            {t('Make invite link')}
-                        </Button>
-                    </div>
-                    <InputError message={form.errors.email} className="mt-2" />
-                    <InputError message={form.errors.role} className="mt-2" />
-                    <p className="mt-3 text-xs text-muted-foreground">
-                        {roleName[form.data.role]}: {roleHint[form.data.role]}{' '}
-                        {t('The link works once, for :count days.', {
-                            count: days,
-                        })}
-                    </p>
-                </form>
+            <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                <AnimatePresence initial={false}>
+                    {members.map((m) => (
+                        <motion.li
+                            key={m.id}
+                            layout
+                            exit={{ opacity: 0, height: 0 }}
+                            className={cn(
+                                'relative flex items-center gap-3 overflow-hidden px-4 py-3.5 sm:px-5',
+                                m.editable &&
+                                    'transition-colors hover:bg-foreground/[0.025]',
+                            )}
+                        >
+                            <StaffAvatar
+                                person={m}
+                                className="size-12 text-[0.9375rem]"
+                            />
+                            <div className="min-w-0 flex-1">
+                                <p className="text-base leading-snug font-medium break-words">
+                                    {m.editable ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenId(m.id)}
+                                            className="text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                                        >
+                                            {m.name}
+                                        </button>
+                                    ) : (
+                                        m.name
+                                    )}
+                                    {m.me && (
+                                        <span className="font-normal text-muted-foreground">
+                                            {' '}
+                                            {t('(you)')}
+                                        </span>
+                                    )}
+                                </p>
+                                <p className="truncate text-sm text-muted-foreground">
+                                    {m.email}
+                                </p>
+                            </div>
+                            <span className="shrink-0 text-sm text-muted-foreground">
+                                {roleName[m.role]}
+                            </span>
+                            {m.editable && (
+                                <ChevronRight
+                                    aria-hidden
+                                    className="-ml-1 size-4 shrink-0 text-muted-foreground"
+                                />
+                            )}
+                        </motion.li>
+                    ))}
+                </AnimatePresence>
+            </ul>
 
-                {invitations.length > 0 && (
-                    <section>
-                        <h2 className="text-sm font-medium">{t('Invited')}</h2>
-                        <ul className="mt-2 divide-y rounded-2xl border border-dashed">
-                            {invitations.map((i) => (
-                                <li
-                                    key={i.id}
-                                    className="flex items-center gap-3 px-4 py-3"
-                                >
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-sm">
-                                            {i.email}
-                                        </p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {roleName[i.role]} ·{' '}
-                                            {i.expired
-                                                ? t(
-                                                      'Link expired; invite again for a new one',
-                                                  )
-                                                : t('Until :date', {
+            {invitations.length > 0 && (
+                <section>
+                    <h2 className="font-semibold">{t('Invited')}</h2>
+                    <ul className="mt-3 divide-y overflow-hidden rounded-2xl border bg-card">
+                        {invitations.map((i) => (
+                            <li
+                                key={i.id}
+                                className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
+                            >
+                                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-foreground/[0.05] text-muted-foreground">
+                                    <Mail className="size-5" />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-base leading-snug font-medium">
+                                        {i.email}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">
+                                        {i.expired
+                                            ? t(
+                                                  'Link expired; invite again for a new one',
+                                              )
+                                            : t(
+                                                  ':role, link works until :date',
+                                                  {
+                                                      role: roleName[i.role],
                                                       date: new Date(
                                                           i.expires_at,
                                                       ).toLocaleDateString(
@@ -154,101 +167,63 @@ export default function Team({
                                                               month: 'short',
                                                           },
                                                       ),
-                                                  })}
-                                        </p>
-                                    </div>
-                                    {i.editable && (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-9 text-muted-foreground"
-                                            aria-label={t(
-                                                'Cancel the invitation for :email',
-                                                { email: i.email },
-                                            )}
-                                            onClick={() =>
-                                                router.delete(
-                                                    `/settings/team/invitations/${i.id}`,
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                        >
-                                            <X />
-                                        </Button>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-                )}
-
-                <ul className="divide-y rounded-2xl border bg-card">
-                    <AnimatePresence initial={false}>
-                        {members.map((m) => (
-                            <motion.li
-                                key={m.id}
-                                layout
-                                exit={{ opacity: 0, height: 0 }}
-                                className="flex flex-wrap items-center gap-x-3 gap-y-2 overflow-hidden px-4 py-3"
-                            >
-                                <StaffAvatar
-                                    person={m}
-                                    className="size-12 text-[0.9375rem]"
-                                />
-                                <div className="min-w-0 flex-1 basis-32">
-                                    <p className="truncate text-base font-medium">
-                                        {m.name}
-                                        {m.me && (
-                                            <span className="font-normal text-muted-foreground">
-                                                {' '}
-                                                {t('(you)')}
-                                            </span>
-                                        )}
-                                    </p>
-                                    <p className="truncate text-sm text-muted-foreground">
-                                        {m.email}
+                                                  },
+                                              )}
                                     </p>
                                 </div>
-                                {m.editable ? (
-                                    <div className="flex items-center gap-1">
-                                        <RoleSelect
-                                            value={m.role}
-                                            roles={roles}
-                                            label={t('Role of :name', {
-                                                name: m.name,
-                                            })}
-                                            onChange={(role) =>
-                                                router.patch(
-                                                    `/settings/team/${m.id}`,
-                                                    { role },
-                                                    { preserveScroll: true },
-                                                )
-                                            }
-                                        />
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            className="size-9 text-muted-foreground hover:text-destructive"
-                                            aria-label={t('Remove :name', {
-                                                name: m.name,
-                                            })}
-                                            onClick={() => setRemoving(m)}
-                                        >
-                                            <Trash2 />
-                                        </Button>
-                                    </div>
-                                ) : (
-                                    <span className="text-sm text-muted-foreground">
-                                        {roleName[m.role]}
-                                    </span>
+                                {i.editable && (
+                                    <Button
+                                        variant="ghost"
+                                        className="h-10 px-2.5 text-muted-foreground hover:text-destructive"
+                                        aria-label={t(
+                                            'Cancel the invitation for :email',
+                                            { email: i.email },
+                                        )}
+                                        onClick={() =>
+                                            router.delete(
+                                                `/settings/team/invitations/${i.id}`,
+                                                { preserveScroll: true },
+                                            )
+                                        }
+                                    >
+                                        {t('Cancel')}
+                                    </Button>
                                 )}
-                            </motion.li>
+                            </li>
                         ))}
-                    </AnimatePresence>
-                </ul>
-            </div>
+                    </ul>
+                </section>
+            )}
 
             <SecretDialog secret={secret} onClose={clearSecret} />
+
+            <Dialog open={inviting} onOpenChange={setInviting}>
+                <DialogContent className="lg:max-w-md">
+                    <InviteForm
+                        roles={roles}
+                        days={days}
+                        onDone={() => setInviting(false)}
+                    />
+                </DialogContent>
+            </Dialog>
+
+            <Dialog
+                open={opened !== null}
+                onOpenChange={(o) => !o && setOpenId(null)}
+            >
+                <DialogContent className="gap-0 overflow-x-hidden p-0 lg:max-w-md">
+                    {opened && (
+                        <MemberDetails
+                            member={opened}
+                            roles={roles}
+                            onRemove={() => {
+                                setOpenId(null);
+                                setRemoving(opened);
+                            }}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
 
             <Dialog
                 open={removing !== null}
@@ -297,31 +272,178 @@ export default function Team({
     );
 }
 
-function RoleSelect({
+/** Someone else's account: what they may do, and taking them off the team. */
+function MemberDetails({
+    member,
+    roles,
+    onRemove,
+}: {
+    member: Member;
+    roles: Role[];
+    onRemove: () => void;
+}) {
+    const { staffPhotos } = usePage().props;
+
+    return (
+        <>
+            <Banner
+                name={member.name}
+                photo={staffPhotos[member.id]}
+                className="h-24"
+            />
+            <div className="px-6 pb-6">
+                <StaffAvatar
+                    person={member}
+                    className="relative -mt-10 size-20 text-2xl ring-4 ring-card"
+                />
+                <DialogTitle className="mt-3 text-xl leading-snug">
+                    {member.name}
+                </DialogTitle>
+                <DialogDescription className="text-[0.9375rem] break-words">
+                    {member.email}
+                </DialogDescription>
+                {member.open_chats > 0 && (
+                    <p className="mt-1 text-[0.9375rem]">
+                        {tn(
+                            member.open_chats,
+                            ':count open chat',
+                            ':count open chats',
+                        )}
+                    </p>
+                )}
+                <div className="mt-5">
+                    <RoleChoices
+                        value={member.role}
+                        roles={roles}
+                        onPick={(role) =>
+                            router.patch(
+                                `/settings/team/${member.id}`,
+                                { role },
+                                { preserveScroll: true, preserveState: true },
+                            )
+                        }
+                    />
+                </div>
+                <button
+                    type="button"
+                    className={cn(panelDanger, '-mx-3 mt-4 w-auto')}
+                    onClick={onRemove}
+                >
+                    <UserMinus />
+                    {t('Remove from team')}
+                </button>
+            </div>
+        </>
+    );
+}
+
+function InviteForm({
+    roles,
+    days,
+    onDone,
+}: {
+    roles: Role[];
+    days: number;
+    onDone: () => void;
+}) {
+    const form = useForm<{ email: string; role: Role }>({
+        email: '',
+        role: 'agent',
+    });
+
+    return (
+        <form
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post('/settings/team/invitations', {
+                    preserveScroll: true,
+                    onSuccess: onDone,
+                });
+            }}
+            className="grid gap-5"
+        >
+            <div className="pr-8">
+                <DialogTitle>{t('Invite someone')}</DialogTitle>
+                <DialogDescription className="mt-1.5">
+                    {t(
+                        'You get a link to send them yourself. It works once, for :count days.',
+                        { count: days },
+                    )}
+                </DialogDescription>
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="invite-email">{t('Email address')}</Label>
+                <Input
+                    id="invite-email"
+                    type="email"
+                    required
+                    value={form.data.email}
+                    onChange={(e) => form.setData('email', e.target.value)}
+                    placeholder="name@example.com"
+                    className="h-12 lg:h-10"
+                />
+                <InputError message={form.errors.email} />
+            </div>
+            <div>
+                <RoleChoices
+                    value={form.data.role}
+                    roles={roles}
+                    onPick={(role) => form.setData('role', role)}
+                />
+                <InputError message={form.errors.role} />
+            </div>
+            <Button
+                type="submit"
+                className="h-12 lg:h-10"
+                disabled={form.processing}
+            >
+                {t('Make invite link')}
+            </Button>
+        </form>
+    );
+}
+
+/** What someone may do: every role with what it means. */
+function RoleChoices({
     value,
     roles,
-    label,
-    onChange,
-    className = 'w-28',
+    onPick,
 }: {
     value: Role;
     roles: Role[];
-    label: string;
-    onChange: (role: Role) => void;
-    className?: string;
+    onPick: (role: Role) => void;
 }) {
     return (
-        <Select value={value} onValueChange={(v) => onChange(v as Role)}>
-            <SelectTrigger className={className} aria-label={label}>
-                <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-                {roles.map((r) => (
-                    <SelectItem key={r} value={r}>
-                        {roleName[r]}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
+        <div role="radiogroup" aria-label={t('Role')} className="grid gap-2">
+            {roles.map((role) => {
+                const on = role === value;
+
+                return (
+                    <button
+                        key={role}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => !on && onPick(role)}
+                        className={cn(
+                            'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                            on
+                                ? 'border-primary bg-primary/[0.06]'
+                                : 'hover:bg-foreground/[0.025]',
+                        )}
+                    >
+                        <span className="min-w-0 flex-1">
+                            <span className="block font-medium">
+                                {roleName[role]}
+                            </span>
+                            <span className="block text-sm text-muted-foreground">
+                                {roleHint[role]}
+                            </span>
+                        </span>
+                        {on && <Check className="size-5 text-primary" />}
+                    </button>
+                );
+            })}
+        </div>
     );
 }

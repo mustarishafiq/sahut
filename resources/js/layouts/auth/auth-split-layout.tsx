@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { Avatar } from '@/components/avatar';
 import { LineDot } from '@/components/chat/line';
 import { LanguageSwitch } from '@/components/language';
 import { cn } from '@/lib/utils';
@@ -15,29 +16,46 @@ export default function AuthSplitLayout({
 }: AuthLayoutProps) {
     return (
         <div className="flex min-h-dvh bg-card">
-            <div className="flex w-full flex-col px-5 py-6 sm:px-10 lg:w-[47%] lg:py-10">
-                <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
-                    <div className="flex items-center justify-between gap-4">
-                        <Link
-                            href={home()}
-                            className="flex items-center gap-2.5 rounded-md text-xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            <div className="flex w-full flex-col lg:w-[47%] lg:px-10 lg:py-10">
+                {/* On phones and tablets the sample chat sits on top, as a banner. */}
+                <div className="rounded-b-3xl bg-bubble-out/60 px-5 pt-5 pb-7 sm:px-10 lg:mx-auto lg:w-full lg:max-w-sm lg:bg-transparent lg:p-0">
+                    <div className="mx-auto w-full max-w-sm">
+                        <div className="flex items-center justify-between gap-4">
+                            <Link
+                                href={home()}
+                                className="flex items-center gap-2.5 rounded-md text-xl font-semibold tracking-tight focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            >
+                                <AppLogoIcon className="size-8" />
+                                Sahut
+                            </Link>
+                            <LanguageSwitch short />
+                        </div>
+                        <div
+                            aria-hidden
+                            className="mt-6 flex items-end gap-2.5 lg:hidden"
                         >
-                            <AppLogoIcon className="size-8" />
-                            Sahut
-                        </Link>
-                        <LanguageSwitch short />
+                            <Face />
+                            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                                <Line>{t('Is my bike ready?')}</Line>
+                                <Line mine>
+                                    {t('It is. Come by any time before 7.')}
+                                </Line>
+                            </div>
+                        </div>
                     </div>
+                </div>
 
-                    <main className="flex flex-1 flex-col justify-center py-10">
-                        <h1 className="text-3xl font-semibold tracking-tight text-balance">
+                <div className="mx-auto flex w-full max-w-sm flex-1 flex-col px-5 pb-6 sm:px-0 lg:pb-0">
+                    <main className="flex flex-1 flex-col pt-8 pb-10 lg:justify-center">
+                        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-balance lg:text-3xl">
                             {title}
                         </h1>
                         {description && (
-                            <p className="mt-2 text-[0.9375rem] text-muted-foreground">
+                            <p className="mt-2 text-base text-muted-foreground">
                                 {description}
                             </p>
                         )}
-                        <div className="mt-8 [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:text-base [&_[data-slot=input]]:h-12">
+                        <div className="mt-7 [&_[data-slot=button]]:h-12 [&_[data-slot=button]]:text-base [&_[data-slot=input]]:h-12 [&_label]:text-[0.9375rem]">
                             {children}
                         </div>
                     </main>
@@ -60,9 +78,7 @@ export default function AuthSplitLayout({
             >
                 <div className="flex w-full max-w-lg flex-col gap-3">
                     <div className="mb-2 flex items-center gap-3">
-                        <span className="grid size-10 place-items-center rounded-full bg-card text-xs font-semibold">
-                            HR
-                        </span>
+                        <Face />
                         <span>
                             <span className="block leading-tight font-semibold">
                                 Hafiz Rosli
@@ -87,6 +103,15 @@ export default function AuthSplitLayout({
     );
 }
 
+function Face() {
+    return (
+        <Avatar
+            name="Hafiz Rosli"
+            className="size-10 self-start bg-card text-xs"
+        />
+    );
+}
+
 function Line({
     mine,
     children,
@@ -97,7 +122,7 @@ function Line({
     return (
         <p
             className={cn(
-                'max-w-[80%] rounded-2xl px-4 py-3 text-[1.0625rem] leading-snug',
+                'max-w-[85%] rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug lg:py-3 lg:text-[1.0625rem]',
                 mine
                     ? 'self-end bg-primary text-primary-foreground'
                     : 'self-start bg-card',

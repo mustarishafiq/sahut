@@ -38,7 +38,7 @@
         <p>Sahut can only be opened by staff with an account, and files you send are not public. No system is completely secure, but we work to prevent loss, misuse and unauthorised access.</p>
 
         <h2>Your choices</h2>
-        <p>You can ask to see or correct your personal data, limit how we use it, withdraw your consent, or have it deleted. See <a href="{{ route('legal.data-deletion') }}">how to delete your data</a>.</p>
+        <p>You can ask to see or correct your personal data, limit how we use it, withdraw your consent, or have it deleted. See <a href="{{ route('legal.data-deletion', request()->only('lang')) }}">how to delete your data</a>.</p>
 
         <h2>Contact us</h2>
         @if ($email)
@@ -50,16 +50,16 @@
     </x-slot>
 
     <x-slot:ms>
-        <p>Dasar ini menerangkan apa yang {{ $company }} ("kami") lakukan dengan data peribadi anda apabila anda menghubungi kami melalui WhatsApp atau emel. Kakitangan kami membaca dan membalas mesej tersebut dalam sistem kami sendiri, Sahut.</p>
+        <p>Dasar ini menerangkan apa yang {{ $company }} ("kami") lakukan dengan data peribadi anda apabila anda menghubungi kami melalui WhatsApp atau e-mel. Kakitangan kami membaca dan membalas mesej tersebut dalam sistem kami sendiri, Sahut.</p>
 
         <h2>Data yang kami kumpul</h2>
         <ul>
-            <li>Nombor telefon atau alamat emel anda, dan nama yang dipaparkan pada akaun WhatsApp atau emel anda.</li>
+            <li>Nombor telefon atau alamat e-mel anda, dan nama yang dipaparkan pada akaun WhatsApp atau e-mel anda.</li>
             <li>Mesej yang anda hantar dan balasan kami, berserta tarikh, reaksi dan status penghantaran.</li>
             <li>Gambar, nota suara, dokumen dan fail lain yang anda hantar.</li>
             <li>Butiran yang ditambah oleh kakitangan untuk membantu anda, seperti jabatan, jawatan atau lokasi, nota, label dan tiket sokongan.</li>
         </ul>
-        <p>Data ini datang daripada anda, daripada WhatsApp atau perkhidmatan emel anda semasa mesej dihantar, dan daripada kakitangan kami. Anda memilih apa yang hendak dihantar, tetapi kami tidak dapat membalas tanpa nombor atau alamat anda. Jangan hantar kata laluan atau butiran kad bank.</p>
+        <p>Data ini datang daripada anda, daripada WhatsApp atau perkhidmatan e-mel anda semasa mesej dihantar, dan daripada kakitangan kami. Anda memilih apa yang hendak dihantar, tetapi kami tidak dapat membalas tanpa nombor atau alamat anda. Jangan hantar kata laluan atau butiran kad bank.</p>
 
         <h2>Tujuan kami menggunakannya</h2>
         <ul>
@@ -73,7 +73,7 @@
         <h2>Siapa yang boleh melihatnya</h2>
         <ul>
             <li>Kakitangan kami yang log masuk ke Sahut.</li>
-            <li>Meta, yang mengendalikan WhatsApp, dan penyedia emel yang membawa mesej antara kita. Mereka mengendalikan data mengikut dasar privasi masing-masing.</li>
+            <li>Meta, yang mengendalikan WhatsApp, dan penyedia e-mel yang membawa mesej antara kita. Mereka mengendalikan data mengikut dasar privasi masing-masing.</li>
             <li>Sistem dalaman kami yang lain, yang mungkin termasuk pembantu AI yang membantu kakitangan membaca, menyusun atau membalas mesej, serta penyedia yang mengendalikannya untuk kami.</li>
             <li>Pihak berkuasa, apabila dikehendaki oleh undang-undang.</li>
         </ul>
@@ -86,13 +86,13 @@
         <p>Sahut hanya boleh dibuka oleh kakitangan yang mempunyai akaun, dan fail yang anda hantar tidak dibuka kepada umum. Tiada sistem yang selamat sepenuhnya, tetapi kami berusaha mencegah kehilangan, penyalahgunaan dan capaian tanpa kebenaran.</p>
 
         <h2>Pilihan anda</h2>
-        <p>Anda boleh meminta untuk melihat atau membetulkan data peribadi anda, mengehadkan cara kami menggunakannya, menarik balik persetujuan, atau memadamnya. Lihat <a href="{{ route('legal.data-deletion') }}#ms">cara memadam data anda</a>.</p>
+        <p>Anda boleh meminta untuk melihat atau membetulkan data peribadi anda, mengehadkan cara kami menggunakannya, menarik balik persetujuan, atau memadamnya. Lihat <a href="{{ route('legal.data-deletion', request()->only('lang')) }}">cara memadam data anda</a>.</p>
 
         <h2>Hubungi kami</h2>
         @if ($email)
             <p>Tulis kepada {{ $company }} di <a href="mailto:{{ $email }}">{{ $email }}</a>.</p>
         @else
-            <p>Hantar mesej ke nombor WhatsApp atau alamat emel yang anda gunakan untuk menghubungi {{ $company }}.</p>
+            <p>Hantar mesej ke nombor WhatsApp atau alamat e-mel yang anda gunakan untuk menghubungi {{ $company }}.</p>
         @endif
         <p>Jika dasar ini berubah, kami akan memaparkan versi baharu di sini berserta tarikhnya.</p>
     </x-slot>

@@ -41,7 +41,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="my-6 flex items-center justify-start">
+                            <div className="mt-5">
                                 <Button
                                     className="w-full"
                                     disabled={processing}
@@ -50,17 +50,16 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <LoaderCircle className="h-4 w-4 animate-spin" />
                                     )}
-                                    {t('Email password reset link')}
+                                    {t('Send the link')}
                                 </Button>
                             </div>
                         </>
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>{t('Or, return to')}</span>
-                    <TextLink href={login()}>{t('log in')}</TextLink>
-                </div>
+                <TextLink href={login()} className="text-[0.9375rem]">
+                    {t('Back to log in')}
+                </TextLink>
             </div>
         </>
     );
@@ -68,5 +67,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
 ForgotPassword.layout = {
     title: t('Forgot password'),
-    description: t('Enter your email to receive a password reset link'),
+    description: t(
+        'We send a link to your email. Open it to choose a new one.',
+    ),
 };

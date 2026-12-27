@@ -1,6 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { Check, Copy, ScanLine } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import InputError from '@/components/input-error';
@@ -23,32 +23,6 @@ import { useClipboard } from '@/hooks/use-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
 import { t } from '@/lib/i18n';
-
-function GridScanIcon() {
-    return (
-        <div className="mb-3 rounded-full border border-border bg-card p-0.5 shadow-sm">
-            <div className="relative overflow-hidden rounded-full border border-border bg-muted p-2.5">
-                <div className="absolute inset-0 grid grid-cols-5 opacity-50">
-                    {Array.from({ length: 5 }, (_, i) => (
-                        <div
-                            key={`col-${i + 1}`}
-                            className="border-r border-border last:border-r-0"
-                        />
-                    ))}
-                </div>
-                <div className="absolute inset-0 grid grid-rows-5 opacity-50">
-                    {Array.from({ length: 5 }, (_, i) => (
-                        <div
-                            key={`row-${i + 1}`}
-                            className="border-b border-border last:border-b-0"
-                        />
-                    ))}
-                </div>
-                <ScanLine className="relative z-20 size-6 text-foreground" />
-            </div>
-        </div>
-    );
-}
 
 function TwoFactorSetupStep({
     qrCodeSvg,
@@ -97,7 +71,10 @@ function TwoFactorSetupStep({
                     </div>
 
                     <div className="flex w-full space-x-5">
-                        <Button className="w-full" onClick={onNextStep}>
+                        <Button
+                            className="h-12 w-full lg:h-10"
+                            onClick={onNextStep}
+                        >
                             {buttonText}
                         </Button>
                     </div>
@@ -105,7 +82,7 @@ function TwoFactorSetupStep({
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
                         <span className="relative bg-card px-2 py-1">
-                            {t('or, enter the code manually')}
+                            {t('or type this key into the app')}
                         </span>
                     </div>
 
@@ -207,7 +184,7 @@ function TwoFactorVerificationStep({
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="flex-1"
+                                className="h-12 flex-1 lg:h-10"
                                 onClick={onBack}
                                 disabled={processing}
                             >
@@ -215,7 +192,7 @@ function TwoFactorVerificationStep({
                             </Button>
                             <Button
                                 type="submit"
-                                className="flex-1"
+                                className="h-12 flex-1 lg:h-10"
                                 disabled={
                                     processing || code.length < OTP_MAX_LENGTH
                                 }
@@ -263,9 +240,9 @@ export default function TwoFactorSetupModal({
     }>(() => {
         if (twoFactorEnabled) {
             return {
-                title: t('2FA is on'),
+                title: t('Two-step sign-in is on'),
                 description: t(
-                    '2FA is now active. Scan the QR code or enter the setup key in your authenticator app.',
+                    'Scan this with an authenticator app, such as Google Authenticator.',
                 ),
                 buttonText: t('Close'),
             };
@@ -282,9 +259,9 @@ export default function TwoFactorSetupModal({
         }
 
         return {
-            title: t('Turn on 2FA'),
+            title: t('Set up your phone'),
             description: t(
-                'To finish, scan the QR code or enter the setup key in your authenticator app',
+                'Scan this with an authenticator app, such as Google Authenticator.',
             ),
             buttonText: t('Continue'),
         };
@@ -329,10 +306,9 @@ export default function TwoFactorSetupModal({
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
             <DialogContent className="lg:max-w-md">
-                <DialogHeader className="flex items-center justify-center">
-                    <GridScanIcon />
+                <DialogHeader className="pr-8 text-left">
                     <DialogTitle>{modalConfig.title}</DialogTitle>
-                    <DialogDescription className="text-center">
+                    <DialogDescription className="text-[0.9375rem]">
                         {modalConfig.description}
                     </DialogDescription>
                 </DialogHeader>

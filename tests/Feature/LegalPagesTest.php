@@ -3,10 +3,13 @@
 use App\Services\SystemCheck;
 use Illuminate\Support\Facades\Http;
 
-test('the legal pages open without signing in, in English and Malay', function (string $path, string $en, string $ms) {
+test('the legal pages open without signing in, in the reader\'s language or the one in the link', function (string $path, string $en, string $ms) {
     config(['legal.company' => 'Acme Sdn Bhd']);
 
-    $this->get($path)->assertOk()->assertSee($en)->assertSee($ms)->assertSee('Acme Sdn Bhd');
+    $this->get($path)->assertOk()->assertSee('<h1', false)->assertSee($en)->assertDontSee($ms)->assertSee('Acme Sdn Bhd')->assertSee('lang=ms', false);
+    $this->get($path, ['Accept-Language' => 'ms-MY,ms;q=0.9'])->assertSee($ms)->assertDontSee($en);
+    $this->get("$path?lang=ms")->assertSee($ms)->assertDontSee($en);
+    $this->get("$path?lang=en", ['Accept-Language' => 'ms-MY'])->assertSee($en)->assertDontSee($ms);
 })->with([
     ['/privacy', 'Privacy policy', 'Dasar privasi'],
     ['/terms', 'Terms of service', 'Terma perkhidmatan'],

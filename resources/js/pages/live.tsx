@@ -1,9 +1,8 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Check, Clock, Maximize, Minimize, WifiOff } from 'lucide-react';
+import { Maximize, Minimize, WifiOff } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Avatar, StaffAvatar } from '@/components/avatar';
-import { LineChip } from '@/components/chat/line';
+import { CustomerAvatar, StaffAvatar } from '@/components/avatar';
 import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
 import { duration, minutesSince, minutesText } from '@/lib/chat';
@@ -15,6 +14,7 @@ type Chat = {
     id: number;
     device_id: number;
     name: string;
+    photo: string | null;
     is_group: boolean;
     /** Their first message we have not answered; null when nobody waits. */
     since: string | null;
@@ -225,7 +225,7 @@ export default function Live(props: Props) {
                                   })
                                 : t('Trying to reach the server')}
                         </p>
-                        <h1 className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-balance md:text-[2rem]">
+                        <h1 className="mt-1 text-[1.625rem] leading-tight font-semibold tracking-tight text-balance md:text-[2rem]">
                             {counts.waiting > 0
                                 ? tn(
                                       counts.waiting,
@@ -262,7 +262,8 @@ export default function Live(props: Props) {
                     <Segmented
                         id="live-view"
                         label={t('Which chats')}
-                        className="w-full sm:w-fit sm:[&>button]:px-3"
+                        large
+                        className="w-full sm:w-fit sm:[&>button]:px-3.5"
                         value={view}
                         options={[
                             { key: 'all', label: t('All') },
@@ -356,9 +357,14 @@ function Tile({
     return (
         <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-foreground/25">
             <header className="flex items-center gap-3 px-4 pt-4">
-                <Avatar name={chat.name} className="size-10" />
+                <CustomerAvatar
+                    name={chat.name}
+                    photo={chat.photo}
+                    group={chat.is_group}
+                    line={line?.color}
+                />
                 <div className="min-w-0 flex-1">
-                    <h2 className="truncate leading-snug font-semibold">
+                    <h2 className="truncate text-base leading-snug font-semibold">
                         <Link
                             href={`/inbox/${chat.id}`}
                             className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
@@ -366,30 +372,26 @@ function Tile({
                             {chat.name}
                         </Link>
                     </h2>
-                    {line && <LineChip device={line} />}
+                    {line && (
+                        <p className="truncate text-sm text-muted-foreground">
+                            {line.name}
+                        </p>
+                    )}
                 </div>
                 {waited !== null ? (
                     <span
                         title={t('Waiting for an answer')}
                         className={cn(
-                            'flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold tabular-nums transition-colors duration-500',
+                            'shrink-0 rounded-full px-3 py-1 text-[0.9375rem] font-semibold tabular-nums transition-colors duration-500',
                             late
-                                ? 'bg-destructive text-white dark:text-background'
-                                : 'bg-lamp text-[#3d2b00]',
+                                ? 'bg-destructive/10 text-destructive'
+                                : 'bg-lamp/35 text-foreground',
                         )}
                     >
-                        <Clock className="size-3.5" strokeWidth={2.4} />
                         {ticking(waited)}
                     </span>
                 ) : (
-                    <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground tabular-nums">
-                        {!chat.is_group && (
-                            <Check
-                                className="size-4 text-ok"
-                                strokeWidth={2.6}
-                                aria-label={t('Answered')}
-                            />
-                        )}
+                    <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                         {chat.last_at &&
                             (minutesSince(chat.last_at) < 1
                                 ? t('just now')
@@ -398,8 +400,8 @@ function Tile({
                 )}
             </header>
 
-            {/* The newest message sits at the bottom. The height fits three messages of two lines. */}
-            <div className="mt-3 flex flex-col justify-end gap-1.5 overflow-hidden px-4 sm:h-42">
+            {/* The newest message sits at the bottom. The height fits two messages of two lines. */}
+            <div className="mt-3 flex flex-col justify-end gap-1.5 overflow-hidden px-4 sm:h-30">
                 <AnimatePresence initial={false}>
                     {chat.messages.map((m) => (
                         <motion.p
@@ -412,7 +414,7 @@ function Tile({
                                 damping: 34,
                             }}
                             className={cn(
-                                'w-fit max-w-[88%] shrink-0 rounded-2xl px-3 py-1.5 text-sm leading-snug',
+                                'w-fit max-w-[88%] shrink-0 rounded-2xl px-3.5 py-2 text-[0.9375rem] leading-snug',
                                 m.mine
                                     ? 'ml-auto rounded-br-md bg-bubble-out'
                                     : 'rounded-bl-md bg-bubble-in',
@@ -427,12 +429,12 @@ function Tile({
                 </AnimatePresence>
             </div>
 
-            <footer className="mt-3 flex h-12 items-center gap-2 border-t px-4 text-sm text-muted-foreground">
+            <footer className="mt-4 flex h-13 items-center gap-2 border-t px-4 text-sm text-muted-foreground">
                 {chat.assignee ? (
                     <>
                         <StaffAvatar
                             person={chat.assignee}
-                            className="size-6 text-[0.5625rem]"
+                            className="size-7 text-[0.625rem]"
                         />
                         <span className="truncate">
                             {chat.assignee.id === auth.user.id
@@ -447,7 +449,7 @@ function Tile({
                             <Button
                                 variant="outline"
                                 size="sm"
-                                className="relative z-10 ml-auto"
+                                className="relative z-10 ml-auto h-9 px-4"
                                 disabled={taking}
                                 onClick={() =>
                                     router.patch(
@@ -495,7 +497,7 @@ function Teammate({ person, now }: { person: Props['team'][0]; now: number }) {
             <span className="sr-only">{label}</span>
             <StaffAvatar
                 person={person}
-                className={cn(!active && 'opacity-50')}
+                className={cn('size-10', !active && 'opacity-50')}
             />
             {active && (
                 <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-ok ring-2 ring-background" />

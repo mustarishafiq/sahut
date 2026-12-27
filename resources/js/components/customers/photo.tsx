@@ -41,7 +41,39 @@ async function square(file: File): Promise<File> {
     return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-/** The same for a customer, by any of their chats. */
+/** The strip behind someone's picture: the picture itself, out of focus, or their own soft colour. */
+export function Banner({
+    name,
+    photo,
+    className,
+}: {
+    name: string;
+    photo?: string | null;
+    /** Its height. */
+    className?: string;
+}) {
+    return (
+        <div
+            data-who
+            aria-hidden
+            style={{ '--who': hue(name) } as React.CSSProperties}
+            className={cn(
+                'relative overflow-hidden bg-(--who-soft)',
+                className,
+            )}
+        >
+            {photo && (
+                <img
+                    src={photo}
+                    alt=""
+                    className="size-full scale-125 object-cover opacity-70 blur-lg"
+                />
+            )}
+        </div>
+    );
+}
+
+/** The banner of a customer, by any of their chats. */
 export function CustomerBanner({
     conversationId,
     ...rest
@@ -106,23 +138,11 @@ export function PhotoBanner({
 
     return (
         <div>
-            <div
-                data-who
-                aria-hidden
-                style={{ '--who': hue(name) } as React.CSSProperties}
-                className={cn(
-                    'relative h-24 overflow-hidden bg-(--who-soft)',
-                    wide && 'h-28 @3xl:h-40',
-                )}
-            >
-                {photo && (
-                    <img
-                        src={photo}
-                        alt=""
-                        className="size-full scale-125 object-cover opacity-70 blur-lg"
-                    />
-                )}
-            </div>
+            <Banner
+                name={name}
+                photo={photo}
+                className={wide ? 'h-28 @3xl:h-40' : 'h-24'}
+            />
             <div
                 className={cn(
                     'relative -mt-12 grid justify-items-center gap-1.5',

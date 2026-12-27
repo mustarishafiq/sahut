@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Requester;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -8,6 +9,7 @@ test('Live shows who waits first, then chats answered lately, each with its last
     $aina = User::factory()->create(['name' => 'Aina']);
     chatWith('Answered', '60120000002', [[70, false], [65, false], [50, false], [40, true]]);
     chatWith('Short', '60120000003', [[5, false]]);
+    Requester::create(['phone' => '60120000003', 'photo_path' => 'customers/short.jpg']);
     chatWith('Long', '60120000001', [[90, false], [20, false]], ['assigned_user_id' => $aina->id]);
     chatWith('Old', '60120000004', [[400, false], [390, true]]);
 
@@ -17,8 +19,9 @@ test('Live shows who waits first, then chats answered lately, each with its last
         ->where('chats.0.since', now()->subMinutes(90)->toImmutable()->toIso8601String())
         ->where('chats.0.assignee.name', 'Aina')
         ->where('chats.1.name', 'Short')
+        ->where('chats.0.photo', null)->where('chats.1.photo', fn (?string $url) => str_starts_with((string) $url, '/customer-photos/'))
         ->where('chats.2.name', 'Answered')->where('chats.2.since', null)
-        ->has('chats.2.messages', 3)->where('chats.2.messages.2.mine', true)
+        ->has('chats.2.messages', 2)->where('chats.2.messages.1.mine', true)
         ->where('counts', ['waiting' => 2, 'late' => 1, 'talking' => 1])
         ->where('team.0.waiting', 1));
 });

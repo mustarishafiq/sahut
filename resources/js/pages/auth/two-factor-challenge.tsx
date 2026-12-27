@@ -26,18 +26,18 @@ export default function TwoFactorChallenge() {
             return {
                 title: t('Recovery code'),
                 description: t(
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
+                    'Type one of the codes you kept when you turned two-step sign-in on.',
                 ),
-                toggleText: t('log in with an authentication code'),
+                toggleText: t('Use a code from your phone'),
             };
         }
 
         return {
-            title: t('Authentication code'),
+            title: t('Code from your phone'),
             description: t(
-                'Enter the authentication code provided by your authenticator application.',
+                'Type the 6 digits from the authenticator app on your phone.',
             ),
-            toggleText: t('log in with a recovery code'),
+            toggleText: t('Use a recovery code'),
         };
     }, [showRecoveryInput]);
 
@@ -59,7 +59,7 @@ export default function TwoFactorChallenge() {
             <div className="space-y-6">
                 <Form
                     {...store.form()}
-                    className="space-y-4"
+                    className="space-y-5"
                     resetOnError
                     resetOnSuccess={!showRecoveryInput}
                 >
@@ -79,8 +79,8 @@ export default function TwoFactorChallenge() {
                                     />
                                 </>
                             ) : (
-                                <div className="flex flex-col items-center justify-center space-y-3 text-center">
-                                    <div className="flex w-full items-center justify-center">
+                                <div className="space-y-3">
+                                    <div className="flex w-full">
                                         <InputOTP
                                             name="code"
                                             maxLength={OTP_MAX_LENGTH}
@@ -115,18 +115,13 @@ export default function TwoFactorChallenge() {
                                 {t('Continue')}
                             </Button>
 
-                            <div className="text-center text-sm text-muted-foreground">
-                                <span>{t('or you can')} </span>
-                                <button
-                                    type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                    onClick={() =>
-                                        toggleRecoveryMode(clearErrors)
-                                    }
-                                >
-                                    {authConfigContent.toggleText}
-                                </button>
-                            </div>
+                            <button
+                                type="button"
+                                className="min-h-10 rounded-md text-[0.9375rem] font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                onClick={() => toggleRecoveryMode(clearErrors)}
+                            >
+                                {authConfigContent.toggleText}
+                            </button>
                         </>
                     )}
                 </Form>

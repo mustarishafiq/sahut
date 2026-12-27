@@ -77,23 +77,23 @@ class AutoTicketService
         $type = $rule->default_type ?: null;
 
         if (! $rule->enabled) {
-            return ['matched' => false, 'reason' => 'This rule is turned off.', 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
+            return ['matched' => false, 'reason' => __('This rule is turned off.'), 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
         }
 
         if ($isGroup) {
             if (! $rule->group_enabled) {
-                return ['matched' => false, 'reason' => 'Group chats are turned off for this rule.', 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
+                return ['matched' => false, 'reason' => __('Group chats are turned off for this rule.'), 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
             }
             if (! $this->isMentioned($device, $rule, $text, $payload)) {
-                return ['matched' => false, 'reason' => 'No mention of the line or alias was found in this group message.', 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
+                return ['matched' => false, 'reason' => __('No mention of the line or alias was found in this group message.'), 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
             }
         } elseif (! $rule->direct_enabled) {
-            return ['matched' => false, 'reason' => 'Personal chats are turned off for this rule.', 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
+            return ['matched' => false, 'reason' => __('Personal chats are turned off for this rule.'), 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
         }
 
         $keyword = $this->findKeyword($text, $rule->keywords ?? []);
         if ($keyword === null) {
-            return ['matched' => false, 'reason' => 'No trigger keyword matched this message.', 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
+            return ['matched' => false, 'reason' => __('No trigger keyword matched this message.'), 'keyword' => null, 'type' => $type, 'priority' => $priority, 'subject' => null];
         }
 
         if ($rule->auto_detect_type) {
@@ -105,7 +105,7 @@ class AutoTicketService
 
         return [
             'matched' => true,
-            'reason' => "Matched keyword \"{$keyword}\".",
+            'reason' => __('The word “:word” is one of its keywords.', ['word' => $keyword]),
             'keyword' => $keyword,
             'type' => $type,
             'priority' => $priority,

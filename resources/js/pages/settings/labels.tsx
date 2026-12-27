@@ -1,9 +1,10 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { ChevronRight, MessageCircle, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { LabelChip } from '@/components/chat/labels';
 import InputError from '@/components/input-error';
+import { panelAction, panelDanger } from '@/components/panel';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -22,19 +23,21 @@ type Row = Label & { chats: number };
 /** The labels staff put on chats: add, rename, remove. Putting them on chats happens in the Inbox. */
 export default function Labels({ labels }: { labels: Row[] }) {
     const add = useForm({ name: '' });
+    const [openId, setOpenId] = useState<number | null>(null);
     const [removing, setRemoving] = useState<Row | null>(null);
+    const opened = labels.find((l) => l.id === openId) ?? null;
 
     return (
         <>
             <Head title={t('Labels')} />
 
-            <div className="space-y-6">
-                <p className="max-w-prose text-sm text-muted-foreground">
-                    {t(
-                        'Labels sort chats by what they are about, such as Order, Complaint or Wholesale. Put them on a chat from the customer details in the Inbox, and filter the Inbox by them. Everyone shares the same labels.',
-                    )}
-                </p>
+            <p className="max-w-prose text-[0.9375rem] text-muted-foreground">
+                {t(
+                    'Labels say what a chat is about. Put them on in the Inbox; the whole team shares them.',
+                )}
+            </p>
 
+            <section className="overflow-hidden rounded-2xl border bg-card">
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -43,49 +46,101 @@ export default function Labels({ labels }: { labels: Row[] }) {
                             onSuccess: () => add.reset(),
                         });
                     }}
-                    className="flex items-start gap-2"
+                    className="flex items-start gap-2 p-4 sm:px-5"
                 >
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                         <Input
                             value={add.data.name}
                             onChange={(e) =>
                                 add.setData('name', e.target.value)
                             }
-                            placeholder={t('New label, such as Wholesale')}
+                            placeholder={t('New label')}
                             aria-label={t('New label')}
                             maxLength={40}
+                            className="h-11 lg:h-10"
                         />
                         <InputError message={add.errors.name} />
                     </div>
                     <Button
                         type="submit"
+                        className="h-11 lg:h-10"
                         disabled={add.processing || !add.data.name.trim()}
                     >
-                        <Plus />
-                        {t('Add label')}
+                        {t('Add')}
                     </Button>
                 </form>
 
                 {labels.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-                        {t(
-                            "No labels yet. Add one above, or type a name in a chat's label menu in the Inbox.",
-                        )}
+                    <p className="border-t px-6 py-10 text-center text-[0.9375rem] text-muted-foreground">
+                        {t('No labels yet. Try Order, Complaint or Wholesale.')}
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-2xl border bg-card">
+                    <ul className="divide-y border-t">
                         <AnimatePresence initial={false}>
                             {labels.map((label) => (
-                                <LabelRow
+                                <motion.li
                                     key={label.id}
-                                    label={label}
-                                    onRemove={() => setRemoving(label)}
-                                />
+                                    layout
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    transition={{ duration: 0.18 }}
+                                    className="overflow-hidden"
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenId(label.id)}
+                                        className="flex min-h-15 w-full items-center gap-3 px-4 text-left transition-colors hover:bg-foreground/[0.025] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5"
+                                    >
+                                        <span className="flex min-w-0 flex-1">
+                                            <LabelChip
+                                                label={label}
+                                                className="max-w-full rounded-lg px-3 py-1 text-[0.9375rem]"
+                                            />
+                                        </span>
+                                        <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                                            {label.chats > 0
+                                                ? tn(
+                                                      label.chats,
+                                                      ':count chat',
+                                                      ':count chats',
+                                                  )
+                                                : t('Not used')}
+                                        </span>
+                                        <ChevronRight
+                                            aria-hidden
+                                            className="size-4 shrink-0 text-muted-foreground"
+                                        />
+                                    </button>
+                                </motion.li>
                             ))}
                         </AnimatePresence>
                     </ul>
                 )}
-            </div>
+            </section>
+
+            <Dialog
+                open={opened !== null}
+                onOpenChange={(o) => !o && setOpenId(null)}
+            >
+                <DialogContent
+                    className="lg:max-w-md"
+                    // No keyboard over the panel before the name is tapped.
+                    onOpenAutoFocus={(e) => e.preventDefault()}
+                >
+                    {opened && (
+                        <LabelDetails
+                            key={opened.id}
+                            label={opened}
+                            onDone={() => setOpenId(null)}
+                            onRemove={() => {
+                                setOpenId(null);
+                                setRemoving(opened);
+                            }}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
 
             <Dialog
                 open={removing !== null}
@@ -133,120 +188,82 @@ export default function Labels({ labels }: { labels: Row[] }) {
     );
 }
 
-function LabelRow({ label, onRemove }: { label: Row; onRemove: () => void }) {
-    const [editing, setEditing] = useState(false);
+function LabelDetails({
+    label,
+    onDone,
+    onRemove,
+}: {
+    label: Row;
+    onDone: () => void;
+    onRemove: () => void;
+}) {
     const form = useForm({ name: label.name });
 
-    const save = () =>
-        form.patch(`/labels/${label.id}`, {
-            preserveScroll: true,
-            onSuccess: () => setEditing(false),
-        });
-
     return (
-        <motion.li
-            layout
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18, ease: [0.2, 0.8, 0.2, 1] }}
-            className="overflow-hidden"
-        >
-            <div className="flex items-center gap-3 px-4 py-3">
-                {editing ? (
-                    <form
-                        onSubmit={(e) => {
-                            e.preventDefault();
-                            save();
-                        }}
-                        className="flex flex-1 items-start gap-2"
-                    >
-                        <div className="flex-1">
-                            <Input
-                                autoFocus
-                                value={form.data.name}
-                                onChange={(e) =>
-                                    form.setData('name', e.target.value)
-                                }
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Escape') {
-                                        form.reset();
-                                        setEditing(false);
-                                    }
-                                }}
-                                aria-label={t('New name for :name', {
-                                    name: label.name,
-                                })}
-                                maxLength={40}
-                                className="h-8"
-                            />
-                            <InputError message={form.errors.name} />
-                        </div>
-                        <Button
-                            type="submit"
-                            size="icon"
-                            className="size-8"
-                            disabled={form.processing}
-                            aria-label={t('Save name')}
-                        >
-                            <Check />
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-8"
-                            onClick={() => {
-                                form.reset();
-                                setEditing(false);
-                            }}
-                            aria-label={t('Cancel')}
-                        >
-                            <X />
-                        </Button>
-                    </form>
-                ) : (
-                    <>
-                        <LabelChip label={label} className="text-xs" />
-                        {label.chats > 0 ? (
-                            <Link
-                                href={`/inbox?view=all&label=${label.id}`}
-                                className="shrink-0 text-xs text-muted-foreground tabular-nums hover:text-foreground hover:underline"
-                            >
-                                {tn(label.chats, ':count chat', ':count chats')}
-                            </Link>
-                        ) : (
-                            <span className="text-xs text-muted-foreground">
-                                {t('Not on any chat')}
-                            </span>
-                        )}
-                        <div className="ml-auto flex items-center gap-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-8 text-muted-foreground"
-                                onClick={() => setEditing(true)}
-                                aria-label={t('Rename :name', {
-                                    name: label.name,
-                                })}
-                            >
-                                <Pencil />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-8 text-muted-foreground hover:text-destructive"
-                                onClick={onRemove}
-                                aria-label={t('Remove :name', {
-                                    name: label.name,
-                                })}
-                            >
-                                <Trash2 />
-                            </Button>
-                        </div>
-                    </>
-                )}
+        <>
+            <div className="flex min-w-0 flex-col items-start gap-2 pr-8">
+                <DialogTitle>{t('Label')}</DialogTitle>
+                <DialogDescription className="sr-only">
+                    {t('Rename or remove this label')}
+                </DialogDescription>
+                <LabelChip
+                    label={{ name: form.data.name || label.name }}
+                    className="max-w-full rounded-lg px-3 py-1 text-base"
+                />
             </div>
-        </motion.li>
+            <form
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    form.patch(`/labels/${label.id}`, {
+                        preserveScroll: true,
+                        onSuccess: onDone,
+                    });
+                }}
+                className="flex items-start gap-2"
+            >
+                <div className="min-w-0 flex-1">
+                    <Input
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        aria-label={t('New name for :name', {
+                            name: label.name,
+                        })}
+                        maxLength={40}
+                        className="h-11 lg:h-10"
+                    />
+                    <InputError message={form.errors.name} />
+                </div>
+                <Button
+                    type="submit"
+                    className="h-11 lg:h-10"
+                    disabled={
+                        form.processing ||
+                        !form.isDirty ||
+                        !form.data.name.trim()
+                    }
+                >
+                    {t('Save')}
+                </Button>
+            </form>
+            <div className="-mx-3 grid">
+                {label.chats > 0 && (
+                    <Link
+                        href={`/inbox?view=all&label=${label.id}`}
+                        className={panelAction}
+                    >
+                        <MessageCircle />
+                        {t('See its chats')}
+                    </Link>
+                )}
+                <button
+                    type="button"
+                    className={panelDanger}
+                    onClick={onRemove}
+                >
+                    <Trash2 />
+                    {t('Remove label')}
+                </button>
+            </div>
+        </>
     );
 }

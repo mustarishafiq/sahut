@@ -93,9 +93,7 @@ export function SecretDialog({
                             ? t(
                                   'Copy it now and send it to them yourself. It works once, for 7 days, and will not be shown again.',
                               )
-                            : t(
-                                  'Copy it now. It will not be shown again; Sahut keeps only its hash.',
-                              )}
+                            : t('Copy it now. It will not be shown again.')}
                         {secret?.kind === 'mcp' &&
                             ` ${t('Paste it in your AI gateway or MCP client as the API key.')}`}
                     </DialogDescription>
@@ -109,7 +107,9 @@ export function SecretDialog({
                     )}
                 </div>
                 <DialogFooter>
-                    <Button onClick={onClose}>{t('I have copied it')}</Button>
+                    <Button className="h-12 lg:h-10" onClick={onClose}>
+                        {t('I have copied it')}
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

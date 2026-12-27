@@ -5,13 +5,18 @@ import { Toaster as Sonner, type ToasterProps } from 'sonner';
 function Toaster({ ...props }: ToasterProps) {
     const { appearance } = useAppearance();
 
+    const below =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(max-width: 1023px)').matches;
+
     useFlashToast();
 
     return (
         <Sonner
             theme={appearance}
             className="toaster group"
-            position="bottom-right"
+            // Below lg the bottom holds the menu and every panel's main button.
+            position={below ? 'top-center' : 'bottom-right'}
             style={
                 {
                     '--normal-bg': 'var(--glass-tint-strong)',

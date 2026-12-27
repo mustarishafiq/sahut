@@ -1,7 +1,8 @@
 import { Form } from '@inertiajs/react';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, ShieldOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import Heading from '@/components/heading';
+import { panelDanger } from '@/components/panel';
+import { SecurityRow } from '@/components/settings/security-row';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,7 @@ export default function ManageTwoFactor(props: Props) {
         fetchRecoveryCodes,
         errors,
     } = useTwoFactorAuth();
+    const [open, setOpen] = useState(false);
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
     const prevTwoFactorEnabled = useRef(twoFactorEnabled);
 
@@ -45,72 +47,69 @@ export default function ManageTwoFactor(props: Props) {
         return null;
     }
 
-    return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title={t('Two-factor authentication (2FA)')}
-                description={t(
-                    'Manage two-factor authentication for your account',
-                )}
-            />
-            {twoFactorEnabled ? (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        {t(
-                            'When you log in, you will be asked for a random code from the authenticator (TOTP) app on your phone.',
-                        )}
-                    </p>
+    const setUp = () => {
+        setOpen(false);
+        setShowSetupModal(true);
+    };
 
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
+    return (
+        <>
+            <SecurityRow
+                icon={ShieldCheck}
+                title={t('Two-step sign-in')}
+                now={
+                    twoFactorEnabled
+                        ? t('On: your phone gives a code each time')
+                        : t('Off')
+                }
+                good={twoFactorEnabled}
+                hint={t(
+                    'After your password, Sahut asks for a code from an authenticator app on your phone. A stolen password alone is then no use.',
+                )}
+                open={open}
+                onOpenChange={setOpen}
+            >
+                {twoFactorEnabled ? (
+                    <>
+                        <TwoFactorRecoveryCodes
+                            recoveryCodesList={recoveryCodesList}
+                            fetchRecoveryCodes={fetchRecoveryCodes}
+                            errors={errors}
+                        />
+                        <Form
+                            {...disable.form()}
+                            className="-mx-3 border-t pt-2"
+                        >
                             {({ processing }) => (
-                                <Button
-                                    variant="destructive"
+                                <button
                                     type="submit"
                                     disabled={processing}
+                                    className={panelDanger}
                                 >
-                                    {t('Turn off 2FA')}
-                                </Button>
+                                    <ShieldOff />
+                                    {t('Turn off two-step sign-in')}
+                                </button>
                             )}
                         </Form>
-                    </div>
-
-                    <TwoFactorRecoveryCodes
-                        recoveryCodesList={recoveryCodesList}
-                        fetchRecoveryCodes={fetchRecoveryCodes}
-                        errors={errors}
-                    />
-                </div>
-            ) : (
-                <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        {t(
-                            'Once 2FA is on, you will be asked for a security code when you log in. You get the code from the authenticator (TOTP) app on your phone.',
-                        )}
-                    </p>
-
-                    <div>
-                        {hasSetupData ? (
-                            <Button onClick={() => setShowSetupModal(true)}>
-                                <ShieldCheck />
-                                {t('Continue setup')}
-                            </Button>
-                        ) : (
-                            <Form
-                                {...enable.form()}
-                                onSuccess={() => setShowSetupModal(true)}
+                    </>
+                ) : hasSetupData ? (
+                    <Button className="h-12 lg:h-10" onClick={setUp}>
+                        {t('Continue setup')}
+                    </Button>
+                ) : (
+                    <Form {...enable.form()} onSuccess={setUp}>
+                        {({ processing }) => (
+                            <Button
+                                type="submit"
+                                className="h-12 w-full lg:h-10"
+                                disabled={processing}
                             >
-                                {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
-                                        {t('Turn on 2FA')}
-                                    </Button>
-                                )}
-                            </Form>
+                                {t('Turn on')}
+                            </Button>
                         )}
-                    </div>
-                </div>
-            )}
+                    </Form>
+                )}
+            </SecurityRow>
 
             <TwoFactorSetupModal
                 isOpen={showSetupModal}
@@ -123,6 +122,6 @@ export default function ManageTwoFactor(props: Props) {
                 fetchSetupData={fetchSetupData}
                 errors={errors}
             />
-        </div>
+        </>
     );
 }

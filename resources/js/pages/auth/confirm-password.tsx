@@ -50,7 +50,7 @@ export default function ConfirmPassword() {
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}
-                                {t('Confirm password')}
+                                {t('Continue')}
                             </Button>
                         </div>
                     </div>
@@ -61,8 +61,6 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: t('Confirm password'),
-    description: t(
-        'This is a secure area of the application. Please confirm your password before continuing.',
-    ),
+    title: t('Is it you?'),
+    description: t('Type your password once more to go on.'),
 };

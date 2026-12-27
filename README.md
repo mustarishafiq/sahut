@@ -76,7 +76,7 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 
 ## Public pages
 
-`/privacy`, `/terms` and `/data-deletion` open without signing in, in English and Bahasa Malaysia. Give their addresses to Meta (App settings › Basic) to take the app for official WhatsApp live. Set `LEGAL_COMPANY` and `LEGAL_EMAIL` in `.env`; the text is in `resources/views/legal`, and `updated` in `config/legal.php` is the date they show. Deletion requests are handled by hand: Sahut has no button for it yet.
+`/privacy`, `/terms` and `/data-deletion` open without signing in, in the reader's language or the one in the link (`?lang=en`, `?lang=ms`). Give the `?lang=en` addresses to Meta (App settings › Basic) to take the app for official WhatsApp live. Set `LEGAL_COMPANY` and `LEGAL_EMAIL` in `.env`; the text is in `resources/views/legal`, and `updated` in `config/legal.php` is the date they show. Deletion requests are handled by hand: Sahut has no button for it yet.
 
 ## How it fits together
 

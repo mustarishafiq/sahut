@@ -64,7 +64,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
-                                            className="ml-auto text-sm"
+                                            className="ml-auto text-[0.9375rem]"
                                             tabIndex={5}
                                         >
                                             {t('Forgot your password?')}
@@ -112,7 +112,7 @@ export default function Login({ status, canResetPassword }: Props) {
                 <PasskeyVerify />
             </div>
 
-            <p className="mt-8 text-sm text-muted-foreground">
+            <p className="mt-8 text-[0.9375rem] text-muted-foreground">
                 {t('No account yet? Ask the owner for an invite link.')}
             </p>
         </>

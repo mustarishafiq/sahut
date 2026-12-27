@@ -1,33 +1,21 @@
 import { router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
+import { useState } from 'react';
 import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
-import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
+import { SecurityRow } from '@/components/settings/security-row';
 import type { Passkey } from '@/types/auth';
-import { t } from '@/lib/i18n';
+import { t, tn } from '@/lib/i18n';
 
 export type Props = {
     canManagePasskeys?: boolean;
     passkeys?: Passkey[];
 };
 
-const EmptyState = () => {
-    return (
-        <div className="p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-                <KeyRound className="h-7 w-7 text-muted-foreground" />
-            </div>
-            <p className="font-medium">{t('No passkeys yet')}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-                {t('Add a passkey to log in without a password')}
-            </p>
-        </div>
-    );
-};
-
 export default function ManagePasskeys(props: Props) {
     const passkeys = props.passkeys ?? [];
+    const [open, setOpen] = useState(false);
 
     const handleDelete = (id: number, onError: () => void) => {
         router.delete(destroy.url(id), {
@@ -45,30 +33,33 @@ export default function ManagePasskeys(props: Props) {
     }
 
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title={t('Passkeys')}
-                description={t(
-                    'Manage passkeys for logging in without a password',
-                )}
-            />
-
-            <div className="overflow-hidden rounded-lg border border-border">
-                {passkeys.length > 0 ? (
-                    passkeys.map((passkey) => (
+        <SecurityRow
+            icon={KeyRound}
+            title={t('Passkeys')}
+            now={
+                passkeys.length > 0
+                    ? tn(passkeys.length, ':count passkey', ':count passkeys')
+                    : t('None yet')
+            }
+            good={passkeys.length > 0}
+            hint={t(
+                'Sign in with your fingerprint, face or screen lock instead of a password.',
+            )}
+            open={open}
+            onOpenChange={setOpen}
+        >
+            {passkeys.length > 0 && (
+                <ul className="divide-y border-y">
+                    {passkeys.map((passkey) => (
                         <PasskeyItem
                             key={passkey.id}
                             passkey={passkey}
                             onDelete={handleDelete}
                         />
-                    ))
-                ) : (
-                    <EmptyState />
-                )}
-            </div>
-
+                    ))}
+                </ul>
+            )}
             <PasskeyRegistration onSuccess={handleRegisterSuccess} />
-        </div>
+        </SecurityRow>
     );
 }

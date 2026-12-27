@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link, setLayoutProps } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -20,17 +20,33 @@ type Props = {
 };
 
 export default function Invite({ token, email, role, passwordRules }: Props) {
+    setLayoutProps(
+        email
+            ? {
+                  title: t('Join the team'),
+                  description:
+                      role === 'agent'
+                          ? t('You are joining as an agent.')
+                          : role === 'admin'
+                            ? t('You are joining as an admin.')
+                            : t('You are joining as an owner.'),
+              }
+            : {
+                  title: t('This invite link no longer works'),
+                  description: t(
+                      'It has been used or has expired. Ask the person who sent it for a new one.',
+                  ),
+              },
+    );
+
     if (!email) {
         return (
-            <div className="space-y-6 text-center">
+            <>
                 <Head title={t('Invite link')} />
-                <p className="text-sm text-muted-foreground">
-                    {t(
-                        'This invite link has been used or has expired. Ask the person who sent it for a new one.',
-                    )}
-                </p>
-                <TextLink href={login()}>{t('Go to log in')}</TextLink>
-            </div>
+                <Button asChild className="w-full">
+                    <Link href={login()}>{t('Go to log in')}</Link>
+                </Button>
+            </>
         );
     }
 
@@ -45,14 +61,7 @@ export default function Invite({ token, email, role, passwordRules }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <p className="text-center text-sm text-muted-foreground">
-                            {role === 'agent'
-                                ? t('You are joining as an agent.')
-                                : role === 'admin'
-                                  ? t('You are joining as an admin.')
-                                  : t('You are joining as an owner.')}
-                        </p>
-                        <div className="grid gap-6">
+                        <div className="grid gap-5">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">{t('Name')}</Label>
                                 <Input
@@ -63,7 +72,6 @@ export default function Invite({ token, email, role, passwordRules }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder={t('Full name')}
                                 />
                                 <InputError
                                     message={errors.name}
@@ -97,7 +105,6 @@ export default function Invite({ token, email, role, passwordRules }: Props) {
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder={t('Password')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -113,7 +120,6 @@ export default function Invite({ token, email, role, passwordRules }: Props) {
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder={t('Confirm password')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -132,7 +138,7 @@ export default function Invite({ token, email, role, passwordRules }: Props) {
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
+                        <div className="text-[0.9375rem] text-muted-foreground">
                             {t('Already have an account?')}{' '}
                             <TextLink href={login()} tabIndex={6}>
                                 {t('Log in')}
@@ -144,8 +150,3 @@ export default function Invite({ token, email, role, passwordRules }: Props) {
         </>
     );
 }
-
-Invite.layout = {
-    title: t('Join the team'),
-    description: t('Choose your name and a password'),
-};

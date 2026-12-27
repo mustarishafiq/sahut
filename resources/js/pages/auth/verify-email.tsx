@@ -20,17 +20,17 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 </div>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form {...send.form()} className="grid gap-5">
                 {({ processing }) => (
                     <>
-                        <Button disabled={processing} variant="secondary">
+                        <Button disabled={processing}>
                             {processing && <Spinner />}
                             {t('Resend verification email')}
                         </Button>
 
                         <TextLink
                             href={logout()}
-                            className="mx-auto block text-sm"
+                            className="w-fit text-[0.9375rem]"
                         >
                             {t('Log out')}
                         </TextLink>
@@ -42,8 +42,8 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: t('Email verification'),
+    title: t('Check your email'),
     description: t(
-        'Please verify your email address by clicking on the link we just emailed to you.',
+        'We sent you a link. Open it to finish setting up your account.',
     ),
 };

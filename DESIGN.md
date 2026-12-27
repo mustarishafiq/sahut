@@ -118,3 +118,14 @@ Account, Reports, Lines and System show one thing per block and keep the rest a 
 - Reports: each card is a question, its answer in one large figure with a few words, then one picture. The line is chosen in the `FilterPanel`; numbers per line are under "See each line".
 - Lines: one row each with name, number and state in words, and a button only when something must be done. Everything else about a line is in its panel (`LineDetails`).
 - System: what is broken shows in full; things to look at and things that are fine are folded. How to fix something opens under it.
+
+## Live, settings lists and signing in
+
+- Live: a tile is the customer's picture, name, line, the wait, their last two messages and who handles it. The wait turns soft red past the reply target.
+- Settings opens with the banner and picture of the person signed in. Team, Labels, Auto-tickets, Connections and Security are lists in one card: a name, how it stands in words, and an arrow. A tap opens a panel with everything else. A row holds at most one control (a switch, or one word such as "Cancel").
+- Parts for this: `components/panel.tsx` (`panelAction`, `panelDanger`, `Fact`, `Fold`), `components/ui/switch.tsx` (`Switch`, `SwitchRow`), `Banner` in `customers/photo.tsx`.
+- Adding is the last row of the list ("New rule", "New token"), or one button level with the title when the list is long (Team).
+- Technical things (addresses, headers) stay in Connections, inside the panel or a `Fold`.
+- Signing in: below `lg` the sample chat is a green banner on top of the form. Text is left-aligned; one main button.
+- Public pages show one language: `?lang=en|ms`, else the reader's own. Give Meta the `?lang=en` links.
+- Toasts come from the top below `lg`, so they never cover a panel's button.

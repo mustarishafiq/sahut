@@ -30,7 +30,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             { pattern: /Windows/, name: 'Windows' },
         ].find(({ pattern }) => pattern.test(ua))?.name;
 
-        return [browser, os].filter(Boolean).join(' on ') || '';
+        return [browser, os].filter(Boolean).join(', ') || '';
     });
 
     const [showForm, setShowForm] = useState(false);
@@ -59,25 +59,22 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
 
     if (!isSupported) {
         return (
-            <div className="text-sm text-muted-foreground">
+            <p className="text-[0.9375rem] text-muted-foreground">
                 {t('This browser does not support passkeys.')}
-            </div>
+            </p>
         );
     }
 
     if (!showForm) {
         return (
-            <Button variant="outline" onClick={() => setShowForm(true)}>
+            <Button className="h-12 lg:h-10" onClick={() => setShowForm(true)}>
                 {t('Add passkey')}
             </Button>
         );
     }
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
-        >
+        <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-2">
                 <Label htmlFor="passkey-name">{t('Passkey name')}</Label>
                 <Input
@@ -86,22 +83,28 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={t('For example: MacBook Pro, iPhone')}
-                    className="mt-1 block w-full border-foreground/20"
+                    className="h-12 lg:h-10"
                     autoFocus
                 />
-                <p className="text-xs text-muted-foreground">
-                    {t('A name helps you recognise this passkey later.')}
-                </p>
             </div>
 
             {error && <InputError message={error} />}
 
-            <div className="flex gap-2">
-                <Button type="submit" disabled={isLoading || !name.trim()}>
-                    {isLoading ? t('Adding…') : t('Add passkey')}
-                </Button>
-                <Button type="button" variant="ghost" onClick={handleCancel}>
+            <div className="grid grid-cols-2 gap-2">
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="h-12 lg:h-10"
+                    onClick={handleCancel}
+                >
                     {t('Cancel')}
+                </Button>
+                <Button
+                    type="submit"
+                    className="h-12 lg:h-10"
+                    disabled={isLoading || !name.trim()}
+                >
+                    {isLoading ? t('Adding…') : t('Add passkey')}
                 </Button>
             </div>
         </form>

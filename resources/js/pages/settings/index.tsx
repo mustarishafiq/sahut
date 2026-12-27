@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { StaffAvatar } from '@/components/avatar';
-import { LanguageSwitch } from '@/components/language';
+import { Banner } from '@/components/customers/photo';
 import { t, tn } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -42,7 +42,8 @@ type Row = {
 
 /** Every setting on one page, each with how it stands now. */
 export default function Settings({ lines, tokens, shared }: Props) {
-    const { user } = usePage().props.auth;
+    const { auth, staffPhotos } = usePage().props;
+    const { user } = auth;
     const rows: Row[] = [
         {
             title: t('Lines'),
@@ -142,29 +143,31 @@ export default function Settings({ lines, tokens, shared }: Props) {
 
                 <Link
                     href="/settings/account"
-                    className="group mt-6 flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-5"
+                    className="group mt-5 block overflow-hidden rounded-2xl border bg-card transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
-                    <StaffAvatar person={user} className="size-14 text-lg" />
-                    <span className="min-w-0 flex-1">
-                        <span className="block truncate text-lg font-semibold tracking-tight">
-                            {user.name}
+                    <Banner
+                        name={user.name}
+                        photo={staffPhotos[user.id]}
+                        className="h-20 sm:h-24"
+                    />
+                    <span className="flex items-center gap-4 px-4 pb-4 sm:px-5">
+                        <StaffAvatar
+                            person={user}
+                            className="relative -mt-7 size-16 self-start text-2xl ring-4 ring-card min-[22.5rem]:size-20"
+                        />
+                        <span className="min-w-0 flex-1 pt-3">
+                            <span className="block truncate text-lg leading-snug font-semibold tracking-tight">
+                                {user.name}
+                            </span>
+                            <span className="block text-[0.9375rem] leading-snug text-muted-foreground">
+                                {t('Picture, name, language')}
+                            </span>
                         </span>
-                        <span className="block truncate text-sm text-muted-foreground">
-                            {user.email}
-                        </span>
+                        <Go />
                     </span>
-                    <span className="hidden text-sm font-medium text-muted-foreground sm:block">
-                        {t('Account')}
-                    </span>
-                    <Go />
                 </Link>
 
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 sm:px-5">
-                    <span className="font-medium">{t('Language')}</span>
-                    <LanguageSwitch className="max-sm:w-full" />
-                </div>
-
-                <ul className="mt-8 divide-y overflow-hidden rounded-2xl border bg-card">
+                <ul className="mt-5 divide-y overflow-hidden rounded-2xl border bg-card">
                     {rows.map((row) => (
                         <li key={row.href}>
                             <Link
@@ -174,20 +177,20 @@ export default function Settings({ lines, tokens, shared }: Props) {
                             >
                                 <span
                                     data-line={row.color}
-                                    className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--line-soft) text-(--line)"
+                                    className="grid size-12 shrink-0 place-items-center rounded-full bg-(--line-soft) text-(--line)"
                                 >
                                     <row.icon
-                                        className="size-5"
+                                        className="size-5.5"
                                         strokeWidth={1.8}
                                     />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    <span className="block font-medium">
+                                    <span className="block text-base font-medium">
                                         {row.title}
                                     </span>
                                     <span
                                         className={cn(
-                                            'mt-0.5 block text-sm text-muted-foreground',
+                                            'block text-[0.9375rem] leading-snug text-muted-foreground',
                                             row.wrong && 'text-destructive',
                                         )}
                                     >

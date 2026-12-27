@@ -1,29 +1,23 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
-    AtSign,
     Check,
     CheckCircle2,
+    ChevronRight,
     FlaskConical,
-    Hash,
-    MessageSquare,
     Pencil,
     Plus,
-    RotateCcw,
-    Search,
-    SlidersHorizontal,
-    Sparkles,
     Trash2,
-    Users,
     X,
     XCircle,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { LineDot } from '@/components/chat/line';
 import { PRIORITY } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
 import InputError from '@/components/input-error';
+import { Fact, panelAction, panelDanger } from '@/components/panel';
+import { Segmented } from '@/components/segmented';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogContent,
@@ -34,6 +28,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch, SwitchRow } from '@/components/ui/switch';
 import { api } from '@/lib/chat';
 import { cn } from '@/lib/utils';
 import type { Device, TicketPriority, TicketRule } from '@/types/chat';
@@ -58,6 +53,8 @@ type TestResult = {
 
 type RuleTab = 'triggers' | 'keywords' | 'classification';
 
+const keep = { preserveScroll: true, preserveState: true } as const;
+
 function parseList(raw: string, stripAt = false): string[] {
     return Array.from(
         new Set(
@@ -71,7 +68,17 @@ function parseList(raw: string, stripAt = false): string[] {
     );
 }
 
-/** Multi-configuration auto-ticket rules: keywords, group mentions, and linked lines. */
+/** What a rule works with, in a few words. */
+function summary(rule: TicketRule): string {
+    return [
+        rule.device_ids.length > 0
+            ? tn(rule.device_ids.length, ':count line', ':count lines')
+            : t('No line uses it yet'),
+        tn(rule.keywords.length, ':count keyword', ':count keywords'),
+    ].join(', ');
+}
+
+/** The rules that open tickets by themselves, one row each; everything else is in the rule. */
 export default function AutoTickets({
     rules,
     devices,
@@ -82,428 +89,123 @@ export default function AutoTickets({
     const [editing, setEditing] = useState<TicketRule | 'new' | null>(null);
     const [testing, setTesting] = useState<TicketRule | null>(null);
     const [removing, setRemoving] = useState<TicketRule | null>(null);
+    const [openId, setOpenId] = useState<number | null>(null);
+    const opened = rules.find((r) => r.id === openId) ?? null;
 
-    const deviceById = new Map(devices.map((d) => [d.id, d]));
-    const activeRulesCount = rules.filter((r) => r.enabled).length;
-    const activeLinesCount = devices.filter(
-        (d) => d.ticket_rule_id !== null && d.auto_ticket_enabled,
-    ).length;
-    const totalAutoTickets = rules.reduce((sum, r) => sum + r.tickets_count, 0);
+    /** Close the rule and go on in the next panel. */
+    const next = (go: (rule: TicketRule) => void) => () => {
+        setOpenId(null);
 
-    const toggleLine = (line: Device) => {
-        router.patch(
-            `/lines/${line.id}/auto-ticket`,
-            { auto_ticket_enabled: !line.auto_ticket_enabled },
-            { preserveScroll: true },
-        );
+        if (opened) {
+            go(opened);
+        }
     };
 
     return (
         <>
             <Head title={t('Auto-tickets')} />
 
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4 max-sm:flex-col">
-                    <div className="min-w-0 flex-1">
-                        <p className="max-w-prose text-sm text-muted-foreground">
-                            {t(
-                                'A message with one of your keywords opens a ticket by itself. In groups, the line has to be mentioned too. The customer sees nothing.',
-                            )}
-                        </p>
-                    </div>
+            <p className="max-w-prose text-[0.9375rem] text-muted-foreground">
+                {t(
+                    'A message with one of your keywords opens a ticket by itself. The customer sees nothing.',
+                )}
+            </p>
+
+            {rules.length === 0 ? (
+                <div className="rounded-2xl border bg-card px-6 py-12 text-center">
+                    <p className="font-medium">
+                        {t('No auto-ticket rules yet')}
+                    </p>
+                    <p className="mt-1 text-[0.9375rem] text-muted-foreground">
+                        {t('The first one comes with keywords ready to use.')}
+                    </p>
                     <Button
-                        className="shrink-0 max-sm:w-full"
+                        className="mt-5 h-12 lg:h-10"
                         onClick={() => setEditing('new')}
                     >
                         <Plus />
                         {t('New rule')}
                     </Button>
                 </div>
-
-                {/* Compact status strip */}
-                <div className="grid grid-cols-3 divide-x rounded-2xl border bg-card">
-                    <div className="px-4 py-3">
-                        <p className="text-[11px] text-muted-foreground">
-                            {t('Active rules')}
-                        </p>
-                        <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
-                            {activeRulesCount}
-                            <span className="ml-1 text-xs font-normal text-muted-foreground">
-                                / {rules.length}
-                            </span>
-                        </p>
-                    </div>
-                    <div className="px-4 py-3">
-                        <p className="text-[11px] text-muted-foreground">
-                            {t('Lines turned on')}
-                        </p>
-                        <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
-                            {activeLinesCount}
-                            <span className="ml-1 text-xs font-normal text-muted-foreground">
-                                / {devices.length}
-                            </span>
-                        </p>
-                    </div>
-                    <div className="px-4 py-3">
-                        <p className="text-[11px] text-muted-foreground">
-                            {t('Tickets opened')}
-                        </p>
-                        <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
-                            {totalAutoTickets}
-                        </p>
-                    </div>
-                </div>
-
-                {rules.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed bg-card/60 px-6 py-12 text-center">
-                        <Sparkles className="mx-auto size-6 text-muted-foreground/60" />
-                        <p className="mt-3 text-sm font-medium">
-                            {t('No auto-ticket rules yet')}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                            {t(
-                                'Create a rule with pre-populated keywords, then link it to any line, WhatsApp or email.',
-                            )}
-                        </p>
-                        <Button
-                            className="mt-4"
-                            size="sm"
-                            onClick={() => setEditing('new')}
-                        >
-                            <Plus />
-                            {t('New rule')}
-                        </Button>
-                    </div>
-                ) : (
-                    <ul className="space-y-4">
-                        {rules.map((rule) => {
-                            const linked = rule.device_ids
-                                .map((id) => deviceById.get(id))
-                                .filter((d): d is Device => Boolean(d));
-                            const previewKeywords = rule.keywords.slice(0, 6);
-                            const moreKeywords = Math.max(
-                                0,
-                                rule.keywords.length - previewKeywords.length,
-                            );
-
-                            return (
-                                <li
-                                    key={rule.id}
-                                    className="overflow-hidden rounded-2xl border bg-card"
-                                >
-                                    {/* Card header */}
-                                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                                        <div className="flex min-w-0 items-center gap-2.5">
-                                            <span
-                                                className={cn(
-                                                    'grid size-8 shrink-0 place-items-center rounded-xl',
-                                                    rule.enabled
-                                                        ? 'bg-primary/10 text-primary'
-                                                        : 'bg-foreground/[0.05] text-muted-foreground',
-                                                )}
-                                            >
-                                                <Sparkles className="size-4" />
-                                            </span>
-                                            <div className="min-w-0">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <h2 className="truncate text-sm font-semibold">
-                                                        {rule.name}
-                                                    </h2>
-                                                    <span
-                                                        className={cn(
-                                                            'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium',
-                                                            rule.enabled
-                                                                ? 'bg-(--ok)/12 text-(--ok)'
-                                                                : 'bg-foreground/[0.06] text-muted-foreground',
-                                                        )}
-                                                    >
-                                                        <span
-                                                            className={cn(
-                                                                'size-1.5 rounded-full',
-                                                                rule.enabled
-                                                                    ? 'bg-(--ok)'
-                                                                    : 'bg-muted-foreground/50',
-                                                            )}
-                                                        />
-                                                        {rule.enabled
-                                                            ? t('Active')
-                                                            : t('Paused')}
-                                                    </span>
-                                                    {rule.tickets_count > 0 && (
-                                                        <span className="text-xs text-muted-foreground tabular-nums">
-                                                            ·{' '}
-                                                            {tn(
-                                                                rule.tickets_count,
-                                                                ':count ticket',
-                                                                ':count tickets',
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex shrink-0 items-center gap-1.5">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => setTesting(rule)}
-                                            >
-                                                <FlaskConical />
-                                                {t('Test')}
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => setEditing(rule)}
-                                            >
-                                                <Pencil />
-                                                {t('Edit')}
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="size-8 text-muted-foreground hover:text-destructive"
-                                                aria-label={t('Remove :name', {
-                                                    name: rule.name,
-                                                })}
-                                                onClick={() =>
-                                                    setRemoving(rule)
-                                                }
-                                            >
-                                                <Trash2 className="size-4" />
-                                            </Button>
-                                        </div>
-                                    </div>
-
-                                    {/* Card details */}
-                                    <div className="grid gap-4 border-t px-5 py-4 sm:grid-cols-2">
-                                        <div className="space-y-2">
-                                            <p className="text-[11px] font-medium text-muted-foreground">
-                                                {t('Triggers & mentions')}
-                                            </p>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                <span
-                                                    className={cn(
-                                                        'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs',
-                                                        rule.direct_enabled
-                                                            ? 'bg-background text-foreground'
-                                                            : 'bg-foreground/[0.03] text-muted-foreground line-through',
-                                                    )}
-                                                >
-                                                    <MessageSquare className="size-3.5 text-muted-foreground" />
-                                                    {t('Personal')}
-                                                </span>
-                                                <span
-                                                    className={cn(
-                                                        'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs',
-                                                        rule.group_enabled
-                                                            ? 'bg-background text-foreground'
-                                                            : 'bg-foreground/[0.03] text-muted-foreground line-through',
-                                                    )}
-                                                >
-                                                    <Users className="size-3.5 text-muted-foreground" />
-                                                    {t('Group mentions')}
-                                                </span>
-                                            </div>
-                                            {rule.group_enabled &&
-                                                rule.mention_aliases.length >
-                                                    0 && (
-                                                    <div className="flex flex-wrap gap-1 pt-0.5">
-                                                        {rule.mention_aliases.map(
-                                                            (alias) => (
-                                                                <span
-                                                                    key={alias}
-                                                                    className="rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11px] text-muted-foreground"
-                                                                >
-                                                                    @{alias}
-                                                                </span>
-                                                            ),
-                                                        )}
-                                                    </div>
-                                                )}
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <p className="text-[11px] font-medium text-muted-foreground">
-                                                    {t(
-                                                        'Keywords & classification',
-                                                    )}
-                                                </p>
-                                                <span className="text-[11px] text-muted-foreground tabular-nums">
-                                                    {tn(
-                                                        rule.keywords.length,
-                                                        ':count keyword',
-                                                        ':count keywords',
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="flex flex-wrap gap-1">
-                                                {previewKeywords.map((word) => (
-                                                    <span
-                                                        key={word}
-                                                        className="rounded-full border bg-background px-2 py-0.5 text-[11px] text-foreground/85"
-                                                    >
-                                                        {word}
-                                                    </span>
-                                                ))}
-                                                {moreKeywords > 0 && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setEditing(rule)
-                                                        }
-                                                        className="rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-foreground/[0.1] hover:text-foreground"
-                                                    >
-                                                        {t(
-                                                            '+:morekeywords more',
-                                                            {
-                                                                morekeywords:
-                                                                    moreKeywords,
-                                                            },
-                                                        )}
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <p className="text-[11px] text-muted-foreground">
-                                                {rule.auto_detect_type
-                                                    ? t('Auto type')
-                                                    : rule.default_type
-                                                      ? (types[
-                                                            rule.default_type
-                                                        ] ?? rule.default_type)
-                                                      : t('No default type')}
-                                                {' · '}
-                                                {rule.auto_detect_priority
-                                                    ? t(
-                                                          'Auto priority (:label fallback)',
-                                                          {
-                                                              label: PRIORITY[
-                                                                  rule
-                                                                      .default_priority
-                                                              ].label,
-                                                          },
-                                                      )
-                                                    : t(':label priority', {
-                                                          label: PRIORITY[
-                                                              rule
-                                                                  .default_priority
-                                                          ].label,
-                                                      })}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Card footer: linked lines */}
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-t bg-background/50 px-5 py-3">
-                                        {linked.length === 0 ? (
-                                            <>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {t(
-                                                        'Not linked to any line yet.',
-                                                    )}
-                                                </span>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="h-7 px-2.5 text-xs"
-                                                    onClick={() =>
-                                                        setEditing(rule)
-                                                    }
-                                                >
-                                                    <Plus className="size-3.5" />
-                                                    {t('Link lines')}
-                                                </Button>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <div className="flex flex-wrap items-center gap-1.5">
-                                                    {linked.map((line) => {
-                                                        const on =
-                                                            line.auto_ticket_enabled &&
-                                                            rule.enabled;
-                                                        return (
-                                                            <button
-                                                                key={line.id}
-                                                                type="button"
-                                                                role="switch"
-                                                                aria-checked={
-                                                                    line.auto_ticket_enabled
-                                                                }
-                                                                data-line={
-                                                                    line.color
-                                                                }
-                                                                onClick={() =>
-                                                                    toggleLine(
-                                                                        line,
-                                                                    )
-                                                                }
-                                                                title={
-                                                                    line.auto_ticket_enabled
-                                                                        ? t(
-                                                                              'Turn auto-tickets off for :name',
-                                                                              {
-                                                                                  name: line.name,
-                                                                              },
-                                                                          )
-                                                                        : t(
-                                                                              'Turn auto-tickets on for :name',
-                                                                              {
-                                                                                  name: line.name,
-                                                                              },
-                                                                          )
-                                                                }
-                                                                className={cn(
-                                                                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                                                    on
-                                                                        ? 'border-(--line)/35 bg-(--line-soft) text-foreground'
-                                                                        : 'bg-card text-muted-foreground hover:text-foreground',
-                                                                )}
-                                                            >
-                                                                <LineDot
-                                                                    color={
-                                                                        line.color
-                                                                    }
-                                                                />
-                                                                <span className="font-medium">
-                                                                    {line.name}
-                                                                </span>
-                                                                <span
-                                                                    className={cn(
-                                                                        'rounded-full px-1.5 py-0.5 text-[10px] font-medium',
-                                                                        line.auto_ticket_enabled
-                                                                            ? 'bg-(--ok)/15 text-(--ok)'
-                                                                            : 'bg-foreground/[0.06] text-muted-foreground',
-                                                                    )}
-                                                                >
-                                                                    {line.auto_ticket_enabled
-                                                                        ? t(
-                                                                              'On',
-                                                                          )
-                                                                        : t(
-                                                                              'Off',
-                                                                          )}
-                                                                </span>
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                                <Link
-                                                    href="/settings/lines"
-                                                    className="text-xs text-muted-foreground hover:text-foreground hover:underline"
-                                                >
-                                                    {t('Manage lines')}
-                                                </Link>
-                                            </>
-                                        )}
-                                    </div>
-                                </li>
-                            );
-                        })}
+            ) : (
+                <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                    <ul className="divide-y">
+                        {rules.map((rule) => (
+                            <li
+                                key={rule.id}
+                                className="relative flex min-h-20 items-center gap-4 px-4 py-3.5 transition-colors hover:bg-foreground/[0.025] sm:px-5"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenId(rule.id)}
+                                        className="block w-full truncate text-left text-base leading-snug font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+                                    >
+                                        {rule.name}
+                                    </button>
+                                    <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">
+                                        {summary(rule)}
+                                    </p>
+                                </div>
+                                <span className="relative z-10">
+                                    <Switch
+                                        on={rule.enabled}
+                                        label={
+                                            rule.enabled
+                                                ? t('Turn off :name', {
+                                                      name: rule.name,
+                                                  })
+                                                : t('Turn on :name', {
+                                                      name: rule.name,
+                                                  })
+                                        }
+                                        onFlip={() =>
+                                            router.patch(
+                                                `/settings/auto-tickets/${rule.id}`,
+                                                {
+                                                    ...rule,
+                                                    enabled: !rule.enabled,
+                                                },
+                                                keep,
+                                            )
+                                        }
+                                    />
+                                </span>
+                                <ChevronRight
+                                    aria-hidden
+                                    className="-ml-1 size-4 shrink-0 text-muted-foreground"
+                                />
+                            </li>
+                        ))}
                     </ul>
-                )}
-            </div>
+                    <button
+                        type="button"
+                        onClick={() => setEditing('new')}
+                        className="flex h-14 w-full items-center gap-2.5 px-4 text-[0.9375rem] font-medium transition-colors hover:bg-foreground/[0.025] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5"
+                    >
+                        <Plus className="size-5 text-muted-foreground" />
+                        {t('New rule')}
+                    </button>
+                </div>
+            )}
+
+            <Dialog
+                open={opened !== null}
+                onOpenChange={(o) => !o && setOpenId(null)}
+            >
+                <DialogContent className="lg:max-w-md">
+                    {opened && (
+                        <RuleDetails
+                            rule={opened}
+                            devices={devices}
+                            types={types}
+                            onEdit={next(setEditing)}
+                            onTest={next(setTesting)}
+                            onRemove={next(setRemoving)}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
 
             {editing !== null && (
                 <RuleDialog
@@ -568,6 +270,138 @@ export default function AutoTickets({
     );
 }
 
+/** One rule: what it does, the lines it works on, and what can be done with it. */
+function RuleDetails({
+    rule,
+    devices,
+    types,
+    onEdit,
+    onTest,
+    onRemove,
+}: {
+    rule: TicketRule;
+    devices: Device[];
+    types: TicketTypes;
+    onEdit: () => void;
+    onTest: () => void;
+    onRemove: () => void;
+}) {
+    const linked = devices.filter((d) => rule.device_ids.includes(d.id));
+    const type = rule.default_type
+        ? (types[rule.default_type] ?? rule.default_type)
+        : t('None');
+
+    return (
+        <>
+            <div className="pr-8">
+                <DialogTitle className="text-xl leading-snug">
+                    {rule.name}
+                </DialogTitle>
+                <DialogDescription className="mt-1 text-[0.9375rem]">
+                    {rule.enabled ? t('On') : t('Off')}
+                    {', '}
+                    {tn(
+                        rule.tickets_count,
+                        ':count ticket opened so far',
+                        ':count tickets opened so far',
+                    )}
+                </DialogDescription>
+            </div>
+
+            {linked.length > 0 && (
+                <section>
+                    <h3 className="font-semibold">{t('Lines')}</h3>
+                    <div className="mt-1 divide-y">
+                        {linked.map((line) => (
+                            <SwitchRow
+                                key={line.id}
+                                title={
+                                    <span className="flex items-center gap-2.5">
+                                        <LineDot
+                                            color={line.color}
+                                            className="size-3"
+                                        />
+                                        {line.name}
+                                    </span>
+                                }
+                                on={line.auto_ticket_enabled}
+                                onFlip={() =>
+                                    router.patch(
+                                        `/lines/${line.id}/auto-ticket`,
+                                        {
+                                            auto_ticket_enabled:
+                                                !line.auto_ticket_enabled,
+                                        },
+                                        keep,
+                                    )
+                                }
+                            />
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            <dl className="divide-y border-t text-[0.9375rem]">
+                <Fact label={t('Personal messages')}>
+                    {rule.direct_enabled ? t('Yes') : t('No')}
+                </Fact>
+                <Fact label={t('Group messages')}>
+                    {rule.group_enabled ? t('When mentioned') : t('No')}
+                </Fact>
+                <Fact label={t('Keywords')}>{rule.keywords.length}</Fact>
+                <Fact label={t('Ticket type')}>
+                    {rule.auto_detect_type ? t('From the message') : type}
+                </Fact>
+                <Fact label={t('Priority')}>
+                    {rule.auto_detect_priority
+                        ? t('From the message')
+                        : PRIORITY[rule.default_priority].label}
+                </Fact>
+            </dl>
+
+            <div className="-mx-3 grid">
+                <button type="button" className={panelAction} onClick={onEdit}>
+                    <Pencil />
+                    {linked.length > 0 ? t('Edit') : t('Edit and choose lines')}
+                </button>
+                <button type="button" className={panelAction} onClick={onTest}>
+                    <FlaskConical />
+                    {t('Try it with a message')}
+                </button>
+                <button
+                    type="button"
+                    className={panelDanger}
+                    onClick={onRemove}
+                >
+                    <Trash2 />
+                    {t('Remove rule')}
+                </button>
+            </div>
+        </>
+    );
+}
+
+const box =
+    'w-full rounded-xl border border-input bg-background/50 px-3 py-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:text-[0.9375rem]';
+
+const quiet =
+    'inline-flex min-h-10 items-center rounded-lg text-[0.9375rem] font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none';
+
+/** A word that a tap takes away. */
+function Word({ word, onRemove }: { word: string; onRemove: () => void }) {
+    return (
+        <button
+            type="button"
+            aria-label={t('Remove :word', { word })}
+            onClick={onRemove}
+            className="group/word inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full bg-foreground/[0.05] py-1 pr-2.5 pl-3.5 text-left text-[0.9375rem] transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+            <span className="min-w-0 break-words">{word}</span>
+            <X className="size-3.5 shrink-0 text-muted-foreground group-hover/word:text-destructive" />
+        </button>
+    );
+}
+
 function RuleDialog({
     rule,
     devices,
@@ -592,7 +426,6 @@ function RuleDialog({
     );
     const [aliasDraft, setAliasDraft] = useState('');
     const [keywordDraft, setKeywordDraft] = useState('');
-    const [keywordQuery, setKeywordQuery] = useState('');
     const [bulkEdit, setBulkEdit] = useState(false);
     const [bulkText, setBulkText] = useState('');
 
@@ -611,14 +444,8 @@ function RuleDialog({
         device_ids: rule?.device_ids ?? ([] as number[]),
     });
 
-    const filteredKeywords = useMemo(() => {
-        const q = keywordQuery.trim().toLowerCase();
-        if (!q) {
-            return keywords;
-        }
-
-        return keywords.filter((k) => k.toLowerCase().includes(q));
-    }, [keywords, keywordQuery]);
+    const query = keywordDraft.trim().toLowerCase();
+    const found = keywords.filter((k) => k.includes(query));
 
     const toggleDevice = (id: number) => {
         const next = form.data.device_ids.includes(id)
@@ -682,703 +509,329 @@ function RuleDialog({
         ? parseList(bulkText).length
         : keywords.length;
 
-    const tabs: {
-        id: RuleTab;
-        label: string;
-        count?: number;
-        icon: typeof MessageSquare;
-    }[] = [
-        {
-            id: 'triggers',
-            label: t('Triggers & lines'),
-            count: form.data.device_ids.length,
-            icon: MessageSquare,
-        },
-        {
-            id: 'keywords',
-            label: t('Keywords'),
-            count: activeKeywordCount,
-            icon: Hash,
-        },
-        {
-            id: 'classification',
-            label: t('Classification'),
-            icon: SlidersHorizontal,
-        },
-    ];
-
     return (
         <Dialog open onOpenChange={(o) => !o && onClose()}>
-            <DialogContent className="flex max-h-[88vh] flex-col gap-0 overflow-hidden p-0 lg:max-w-2xl">
+            <DialogContent
+                className="flex h-[92dvh] flex-col gap-0 overflow-hidden p-0 lg:h-[min(46rem,88dvh)] lg:max-w-xl"
+                onOpenAutoFocus={(e) => rule && e.preventDefault()}
+            >
                 <form
                     onSubmit={submit}
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    {/* Fixed header */}
-                    <div className="shrink-0 border-b px-6 pt-6 pb-4">
-                        <DialogHeader className="pr-8">
-                            <DialogTitle>
-                                {rule
-                                    ? t('Edit :name', { name: rule.name })
-                                    : t('New auto-ticket rule')}
-                            </DialogTitle>
-                            <DialogDescription>
-                                {t(
-                                    'Configure triggers, linked lines, keywords, and automatic ticket classification.',
-                                )}
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <div className="mt-4 flex flex-wrap items-center gap-3">
-                            <div className="min-w-0 flex-1">
-                                <Label htmlFor="rule-name" className="sr-only">
-                                    {t('Rule name')}
-                                </Label>
-                                <Input
-                                    id="rule-name"
-                                    value={form.data.name}
-                                    onChange={(e) =>
-                                        form.setData('name', e.target.value)
-                                    }
-                                    placeholder={t(
-                                        'Rule name, such as Delivery questions',
-                                    )}
-                                    maxLength={60}
-                                    required
-                                />
-                                <InputError message={form.errors.name} />
-                            </div>
-                            <button
-                                type="button"
-                                role="switch"
-                                aria-checked={form.data.enabled}
-                                onClick={() =>
-                                    form.setData('enabled', !form.data.enabled)
-                                }
-                                className={cn(
-                                    'inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                    form.data.enabled
-                                        ? 'border-(--ok)/30 bg-(--ok)/12 text-(--ok)'
-                                        : 'bg-foreground/[0.04] text-muted-foreground hover:bg-foreground/[0.08]',
-                                )}
-                            >
-                                <span
-                                    className={cn(
-                                        'size-2 rounded-full',
-                                        form.data.enabled
-                                            ? 'bg-(--ok)'
-                                            : 'bg-muted-foreground/50',
-                                    )}
-                                />
-                                {form.data.enabled ? t('Active') : t('Paused')}
-                            </button>
-                        </div>
-
-                        {/* Segmented tab bar */}
-                        <div
-                            role="tablist"
-                            className="mt-4 flex gap-1 rounded-xl bg-foreground/[0.04] p-1"
-                        >
-                            {tabs.map((t) => {
-                                const active = tab === t.id;
-                                return (
-                                    <button
-                                        key={t.id}
-                                        type="button"
-                                        role="tab"
-                                        aria-selected={active}
-                                        onClick={() => setTab(t.id)}
-                                        className={cn(
-                                            'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                            active
-                                                ? 'bg-card text-foreground shadow-xs'
-                                                : 'text-muted-foreground hover:text-foreground',
-                                        )}
-                                    >
-                                        <t.icon className="size-3.5 shrink-0" />
-                                        <span className="truncate">
-                                            {t.label}
-                                        </span>
-                                        {t.count !== undefined && (
-                                            <span
-                                                className={cn(
-                                                    'rounded-full px-1.5 py-0.5 text-[10px] tabular-nums',
-                                                    active
-                                                        ? 'bg-foreground/[0.07] text-foreground'
-                                                        : 'bg-foreground/[0.05] text-muted-foreground',
-                                                )}
-                                            >
-                                                {t.count}
-                                            </span>
-                                        )}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                    <div className="shrink-0 px-5 pt-6 pb-4 sm:px-6">
+                        <DialogTitle className="pr-8">
+                            {rule ? t('Edit rule') : t('New rule')}
+                        </DialogTitle>
+                        <DialogDescription className="sr-only">
+                            {t('When a message opens a ticket, and what kind')}
+                        </DialogDescription>
+                        <Input
+                            id="rule-name"
+                            aria-label={t('Rule name')}
+                            value={form.data.name}
+                            onChange={(e) =>
+                                form.setData('name', e.target.value)
+                            }
+                            placeholder={t('Rule name')}
+                            maxLength={60}
+                            required
+                            className="mt-4 h-12 text-base lg:h-10"
+                        />
+                        <InputError message={form.errors.name} />
+                        <Segmented
+                            id="rule-tab"
+                            label={t('Parts of the rule')}
+                            large
+                            className="mt-3 w-full"
+                            value={tab}
+                            options={[
+                                { key: 'triggers', label: t('When') },
+                                {
+                                    key: 'keywords',
+                                    label: t('Keywords'),
+                                    count: activeKeywordCount,
+                                },
+                                {
+                                    key: 'classification',
+                                    label: t('Ticket'),
+                                },
+                            ]}
+                            onChange={setTab}
+                        />
                     </div>
 
-                    {/* Scrollable body */}
-                    <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                    <div className="min-h-0 flex-1 overflow-y-auto border-t px-5 py-4 sm:px-6">
                         {tab === 'triggers' && (
-                            <div className="space-y-5">
-                                <div className="grid gap-2">
-                                    <Label>{t('When to open a ticket')}</Label>
-                                    <div className="grid gap-2.5 sm:grid-cols-2">
-                                        <TriggerCard
-                                            icon={MessageSquare}
-                                            title={t('Personal messages')}
-                                            description={t(
-                                                'Any direct message with a trigger keyword.',
-                                            )}
-                                            checked={form.data.direct_enabled}
-                                            onToggle={() =>
-                                                form.setData(
-                                                    'direct_enabled',
-                                                    !form.data.direct_enabled,
-                                                )
-                                            }
-                                        />
-                                        <TriggerCard
-                                            icon={Users}
-                                            title={t('Group messages')}
-                                            description={t(
-                                                'Only when mentioned together with a keyword.',
-                                            )}
-                                            checked={form.data.group_enabled}
-                                            onToggle={() =>
-                                                form.setData(
-                                                    'group_enabled',
-                                                    !form.data.group_enabled,
-                                                )
-                                            }
-                                        />
-                                    </div>
-                                </div>
-
-                                {form.data.group_enabled && (
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="rule-alias-input">
-                                            {t('Group mention aliases')}
-                                        </Label>
-                                        <div className="rounded-xl border bg-background/50 p-3">
-                                            <div className="flex gap-2">
-                                                <div className="relative flex-1">
-                                                    <AtSign className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                                                    <Input
-                                                        id="rule-alias-input"
-                                                        value={aliasDraft}
-                                                        onChange={(e) =>
-                                                            setAliasDraft(
-                                                                e.target.value,
-                                                            )
-                                                        }
-                                                        onKeyDown={(e) => {
-                                                            if (
-                                                                e.key ===
-                                                                    'Enter' ||
-                                                                e.key === ','
-                                                            ) {
-                                                                e.preventDefault();
-                                                                addAliases();
-                                                            }
-                                                        }}
-                                                        placeholder={t(
-                                                            'Add alias (e.g. admin, support, amir)',
-                                                        )}
-                                                        className="h-8 pl-8 text-sm"
-                                                    />
-                                                </div>
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-8"
-                                                    onClick={addAliases}
-                                                    disabled={
-                                                        !aliasDraft.trim()
-                                                    }
-                                                >
-                                                    <Plus className="size-3.5" />
-                                                    {t('Add')}
-                                                </Button>
-                                            </div>
-                                            {aliases.length > 0 && (
-                                                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                                                    {aliases.map((alias) => (
-                                                        <span
-                                                            key={alias}
-                                                            className="inline-flex items-center gap-1 rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium"
-                                                        >
-                                                            @{alias}
-                                                            <button
-                                                                type="button"
-                                                                aria-label={t(
-                                                                    'Remove @:alias',
-                                                                    { alias },
-                                                                )}
-                                                                onClick={() =>
-                                                                    setAliases(
-                                                                        (
-                                                                            prev,
-                                                                        ) =>
-                                                                            prev.filter(
-                                                                                (
-                                                                                    a,
-                                                                                ) =>
-                                                                                    a !==
-                                                                                    alias,
-                                                                            ),
-                                                                    )
-                                                                }
-                                                                className="rounded-full p-0.5 text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground"
-                                                            >
-                                                                <X className="size-3" />
-                                                            </button>
-                                                        </span>
-                                                    ))}
-                                                </div>
-                                            )}
-                                            <p className="mt-2 text-[11px] text-muted-foreground">
-                                                {t(
-                                                    'Official WhatsApp tags and @<line number> always count as a mention.',
+                            <>
+                                <h3 className="font-semibold">{t('Lines')}</h3>
+                                {devices.length === 0 ? (
+                                    <p className="mt-2 text-[0.9375rem] text-muted-foreground">
+                                        {t('No lines yet.')}{' '}
+                                        <Link
+                                            href="/settings/lines"
+                                            className="font-medium text-foreground underline underline-offset-4"
+                                        >
+                                            {t('Add a line')}
+                                        </Link>
+                                    </p>
+                                ) : (
+                                    <div className="mt-2 grid gap-2">
+                                        {devices.map((line) => (
+                                            <LineChoice
+                                                key={line.id}
+                                                line={line}
+                                                on={form.data.device_ids.includes(
+                                                    line.id,
                                                 )}
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-
-                                <div className="grid gap-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <Label>{t('Linked lines')}</Label>
-                                        <span className="text-xs text-muted-foreground tabular-nums">
-                                            {t(':count of :counta selected', {
-                                                count: form.data.device_ids
-                                                    .length,
-                                                counta: devices.length,
-                                            })}
-                                        </span>
-                                    </div>
-                                    {devices.length === 0 ? (
-                                        <p className="rounded-xl border border-dashed px-4 py-6 text-center text-xs text-muted-foreground">
-                                            {t(
-                                                'No lines added yet. Add a WhatsApp line in Settings › Lines first.',
-                                            )}
-                                        </p>
-                                    ) : (
-                                        <div className="grid gap-2 sm:grid-cols-2">
-                                            {devices.map((line) => {
-                                                const checked =
-                                                    form.data.device_ids.includes(
-                                                        line.id,
-                                                    );
-                                                const otherRule =
+                                                other={
                                                     line.ticket_rule_id &&
                                                     line.ticket_rule_id !==
                                                         rule?.id
                                                         ? line.ticket_rule_name
-                                                        : null;
+                                                        : null
+                                                }
+                                                onPick={() =>
+                                                    toggleDevice(line.id)
+                                                }
+                                            />
+                                        ))}
+                                    </div>
+                                )}
 
-                                                return (
-                                                    <button
-                                                        key={line.id}
-                                                        type="button"
-                                                        data-line={line.color}
-                                                        onClick={() =>
-                                                            toggleDevice(
-                                                                line.id,
-                                                            )
-                                                        }
-                                                        className={cn(
-                                                            'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                                                            checked
-                                                                ? 'border-(--line)/40 bg-(--line-soft)'
-                                                                : 'bg-card hover:bg-foreground/[0.02]',
-                                                        )}
-                                                    >
-                                                        <span
-                                                            className={cn(
-                                                                'mt-0.5 grid size-4 shrink-0 place-items-center rounded border transition-colors',
-                                                                checked
-                                                                    ? 'border-(--line) bg-(--line) text-white'
-                                                                    : 'border-input bg-background',
-                                                            )}
-                                                        >
-                                                            {checked && (
-                                                                <Check className="size-3" />
-                                                            )}
-                                                        </span>
-                                                        <span className="min-w-0 flex-1">
-                                                            <span className="flex items-center gap-1.5 text-sm font-medium">
-                                                                <LineDot
-                                                                    color={
-                                                                        line.color
-                                                                    }
-                                                                />
-                                                                <span className="truncate">
-                                                                    {line.name}
-                                                                </span>
-                                                            </span>
-                                                            <span className="mt-0.5 block truncate text-xs text-muted-foreground tabular-nums">
-                                                                {line.phone
-                                                                    ? `+${line.phone}`
-                                                                    : t(
-                                                                          'Not linked yet',
-                                                                      )}
-                                                            </span>
-                                                            {otherRule && (
-                                                                <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
-                                                                    {t(
-                                                                        'Currently on :otherrule',
-                                                                        {
-                                                                            otherrule:
-                                                                                otherRule,
-                                                                        },
-                                                                    )}
-                                                                </span>
-                                                            )}
-                                                        </span>
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
+                                <h3 className="mt-6 font-semibold">
+                                    {t('Which messages')}
+                                </h3>
+                                <SwitchRow
+                                    title={t('Personal messages')}
+                                    hint={t('Any message with a keyword')}
+                                    on={form.data.direct_enabled}
+                                    onFlip={() =>
+                                        form.setData(
+                                            'direct_enabled',
+                                            !form.data.direct_enabled,
+                                        )
+                                    }
+                                />
+                                <SwitchRow
+                                    title={t('Group messages')}
+                                    hint={t(
+                                        'Only when the message also mentions you',
                                     )}
-                                </div>
-                            </div>
+                                    className="border-t"
+                                    on={form.data.group_enabled}
+                                    onFlip={() =>
+                                        form.setData(
+                                            'group_enabled',
+                                            !form.data.group_enabled,
+                                        )
+                                    }
+                                />
+                                {form.data.group_enabled && (
+                                    <div className="border-t pt-4">
+                                        <Label
+                                            htmlFor="rule-alias"
+                                            className="text-[0.9375rem]"
+                                        >
+                                            {t('Names that count as you')}
+                                        </Label>
+                                        <p className="mt-1 text-sm text-muted-foreground">
+                                            {t(
+                                                'Your number and a real WhatsApp mention always count.',
+                                            )}
+                                        </p>
+                                        <AddWord
+                                            id="rule-alias"
+                                            value={aliasDraft}
+                                            placeholder={t(
+                                                'For example: admin',
+                                            )}
+                                            onChange={setAliasDraft}
+                                            onAdd={addAliases}
+                                        />
+                                        <div className="mt-3 flex flex-wrap gap-2">
+                                            {aliases.map((alias) => (
+                                                <Word
+                                                    key={alias}
+                                                    word={`@${alias}`}
+                                                    onRemove={() =>
+                                                        setAliases((prev) =>
+                                                            prev.filter(
+                                                                (a) =>
+                                                                    a !== alias,
+                                                            ),
+                                                        )
+                                                    }
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </>
                         )}
 
                         {tab === 'keywords' && (
-                            <div className="space-y-3.5">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <p className="text-xs text-muted-foreground">
-                                        {t(
-                                            'Whole-word matching is used so words like “resitasi” do not trigger “resit”.',
-                                        )}
-                                    </p>
-                                    <div className="flex items-center gap-1.5">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-7 px-2 text-xs"
-                                            onClick={toggleBulkMode}
-                                        >
-                                            {bulkEdit
-                                                ? t('Chip view')
-                                                : t('Bulk edit')}
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-7 px-2 text-xs"
-                                            onClick={() => {
-                                                setKeywords(defaultKeywords);
-                                                if (bulkEdit) {
-                                                    setBulkText(
-                                                        defaultKeywords.join(
-                                                            ', ',
-                                                        ),
-                                                    );
-                                                }
-                                            }}
-                                        >
-                                            <RotateCcw className="size-3.5" />
-                                            {t('Restore defaults')}
-                                        </Button>
-                                    </div>
-                                </div>
-
+                            <>
                                 {bulkEdit ? (
-                                    <div className="grid gap-1.5">
+                                    <>
+                                        <Label
+                                            htmlFor="rule-keywords"
+                                            className="text-[0.9375rem]"
+                                        >
+                                            {t(
+                                                'One keyword on each line, or commas between them',
+                                            )}
+                                        </Label>
                                         <textarea
                                             id="rule-keywords"
-                                            rows={10}
+                                            rows={12}
                                             value={bulkText}
                                             onChange={(e) =>
                                                 setBulkText(e.target.value)
                                             }
-                                            placeholder={t(
-                                                'bila sampai, belum terima, resit, rosak, ...',
-                                            )}
-                                            className="w-full rounded-xl border border-input bg-background/50 px-3 py-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                            className={cn(box, 'mt-2')}
                                         />
-                                        <p className="text-xs text-muted-foreground tabular-nums">
-                                            {t(
-                                                'Separate with commas or new lines (:count keywords).',
-                                                {
-                                                    count: parseList(bulkText)
-                                                        .length,
-                                                },
-                                            )}
-                                        </p>
-                                    </div>
+                                    </>
                                 ) : (
                                     <>
-                                        <div className="grid gap-2 sm:grid-cols-2">
-                                            <div className="flex gap-1.5">
-                                                <Input
-                                                    value={keywordDraft}
-                                                    onChange={(e) =>
-                                                        setKeywordDraft(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    onKeyDown={(e) => {
-                                                        if (e.key === 'Enter') {
-                                                            e.preventDefault();
-                                                            addKeywords();
-                                                        }
-                                                    }}
-                                                    placeholder={t(
-                                                        'Add keyword or phrase…',
-                                                    )}
-                                                    className="h-8 text-sm"
-                                                />
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="h-8 shrink-0"
-                                                    onClick={addKeywords}
-                                                    disabled={
-                                                        !keywordDraft.trim()
-                                                    }
-                                                >
-                                                    <Plus className="size-3.5" />
-                                                    {t('Add')}
-                                                </Button>
-                                            </div>
-                                            <div className="relative">
-                                                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                                                <Input
-                                                    value={keywordQuery}
-                                                    onChange={(e) =>
-                                                        setKeywordQuery(
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    placeholder={t(
-                                                        'Filter keywords…',
-                                                    )}
-                                                    className="h-8 pr-7 pl-8 text-sm"
-                                                />
-                                                {keywordQuery && (
-                                                    <button
-                                                        type="button"
-                                                        aria-label={t(
-                                                            'Clear filter',
-                                                        )}
-                                                        onClick={() =>
-                                                            setKeywordQuery('')
-                                                        }
-                                                        className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                                                    >
-                                                        <X className="size-3.5" />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        <div className="max-h-60 overflow-y-auto rounded-xl border bg-background/50 p-3">
-                                            {filteredKeywords.length === 0 ? (
-                                                <p className="py-6 text-center text-xs text-muted-foreground">
-                                                    {keywords.length === 0
-                                                        ? t(
-                                                              'No keywords yet. Add one above or restore defaults.',
-                                                          )
-                                                        : t(
-                                                              'No keywords matching ":keywordquery".',
-                                                              {
-                                                                  keywordquery:
-                                                                      keywordQuery,
-                                                              },
-                                                          )}
-                                                </p>
-                                            ) : (
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {filteredKeywords.map(
-                                                        (word) => (
-                                                            <span
-                                                                key={word}
-                                                                className="inline-flex items-center gap-1 rounded-full border bg-card px-2.5 py-0.5 text-xs"
-                                                            >
-                                                                {word}
-                                                                <button
-                                                                    type="button"
-                                                                    aria-label={t(
-                                                                        'Remove :word',
-                                                                        {
+                                        <AddWord
+                                            label={t('Search or add a keyword')}
+                                            value={keywordDraft}
+                                            placeholder={t(
+                                                'Search or add a keyword',
+                                            )}
+                                            onChange={setKeywordDraft}
+                                            onAdd={addKeywords}
+                                        />
+                                        {found.length > 0 ? (
+                                            <div className="mt-4 flex flex-wrap gap-2">
+                                                {found.map((word) => (
+                                                    <Word
+                                                        key={word}
+                                                        word={word}
+                                                        onRemove={() =>
+                                                            setKeywords(
+                                                                (prev) =>
+                                                                    prev.filter(
+                                                                        (k) =>
+                                                                            k !==
                                                                             word,
-                                                                        },
-                                                                    )}
-                                                                    onClick={() =>
-                                                                        setKeywords(
-                                                                            (
-                                                                                prev,
-                                                                            ) =>
-                                                                                prev.filter(
-                                                                                    (
-                                                                                        k,
-                                                                                    ) =>
-                                                                                        k !==
-                                                                                        word,
-                                                                                ),
-                                                                        )
-                                                                    }
-                                                                    className="rounded-full p-0.5 text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground"
-                                                                >
-                                                                    <X className="size-3" />
-                                                                </button>
-                                                            </span>
-                                                        ),
-                                                    )}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <p className="text-[11px] text-muted-foreground tabular-nums">
-                                            {t(
-                                                'Showing :count of :counta keywords',
-                                                {
-                                                    count: filteredKeywords.length,
-                                                    counta: keywords.length,
-                                                },
-                                            )}
-                                        </p>
+                                                                    ),
+                                                            )
+                                                        }
+                                                    />
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="py-8 text-center text-[0.9375rem] text-muted-foreground">
+                                                {query
+                                                    ? t(
+                                                          'Not in the list yet. Press Add to put it in.',
+                                                      )
+                                                    : t('No keywords yet')}
+                                            </p>
+                                        )}
                                     </>
                                 )}
                                 <InputError message={form.errors.keywords} />
-                            </div>
+                                <div className="mt-4 flex flex-wrap gap-x-6 border-t pt-2">
+                                    <button
+                                        type="button"
+                                        className={quiet}
+                                        onClick={toggleBulkMode}
+                                    >
+                                        {bulkEdit
+                                            ? t('Back to the list')
+                                            : t('Edit as text')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={quiet}
+                                        onClick={() => {
+                                            setKeywords(defaultKeywords);
+                                            setBulkText(
+                                                defaultKeywords.join(', '),
+                                            );
+                                        }}
+                                    >
+                                        {t('Restore defaults')}
+                                    </button>
+                                </div>
+                            </>
                         )}
 
                         {tab === 'classification' && (
-                            <div className="space-y-5">
-                                <div className="grid gap-2.5">
-                                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-background/50 p-3.5 transition-colors hover:bg-foreground/[0.02]">
-                                        <Checkbox
-                                            checked={form.data.auto_detect_type}
-                                            onCheckedChange={(v) =>
-                                                form.setData(
-                                                    'auto_detect_type',
-                                                    Boolean(v),
-                                                )
-                                            }
-                                            className="mt-0.5"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block text-sm font-medium">
-                                                {t('Auto-detect ticket type')}
-                                            </span>
-                                            <span className="mt-0.5 block text-xs text-muted-foreground">
-                                                {t(
-                                                    'Categorize the ticket from domain words in the message.',
-                                                )}
-                                            </span>
-                                            <span className="mt-2 flex flex-wrap gap-1">
-                                                {Object.entries(types)
-                                                    .filter(
-                                                        ([k]) => k !== 'other',
-                                                    )
-                                                    .map(([k, label]) => (
-                                                        <span
-                                                            key={k}
-                                                            className="rounded-full bg-foreground/[0.05] px-2 py-0.5 text-[11px] text-muted-foreground"
-                                                        >
-                                                            {label}
-                                                        </span>
-                                                    ))}
-                                            </span>
-                                        </span>
-                                    </label>
-
-                                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border bg-background/50 p-3.5 transition-colors hover:bg-foreground/[0.02]">
-                                        <Checkbox
-                                            checked={
-                                                form.data.auto_detect_priority
-                                            }
-                                            onCheckedChange={(v) =>
-                                                form.setData(
-                                                    'auto_detect_priority',
-                                                    Boolean(v),
-                                                )
-                                            }
-                                            className="mt-0.5"
-                                        />
-                                        <span className="min-w-0 flex-1">
-                                            <span className="block text-sm font-medium">
-                                                {t('Auto-detect priority')}
-                                            </span>
-                                            <span className="mt-0.5 block text-xs text-muted-foreground">
-                                                {t(
-                                                    'Escalate to Urgent or High when words like urgent, segera, kecemasan or hari ini juga appear.',
-                                                )}
-                                            </span>
-                                        </span>
-                                    </label>
-                                </div>
-
-                                <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="rule-priority">
-                                            {t('Fallback priority')}
-                                        </Label>
-                                        <select
-                                            id="rule-priority"
-                                            value={form.data.default_priority}
-                                            onChange={(e) =>
-                                                form.setData(
-                                                    'default_priority',
-                                                    e.target
-                                                        .value as TicketPriority,
-                                                )
-                                            }
-                                            className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
-                                        >
-                                            {priorities.map((p) => (
-                                                <option key={p} value={p}>
-                                                    {PRIORITY[p].label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                    <div className="grid gap-1.5">
-                                        <Label htmlFor="rule-type">
-                                            {t('Fallback type')}
-                                        </Label>
-                                        <select
-                                            id="rule-type"
-                                            value={form.data.default_type}
-                                            onChange={(e) =>
-                                                form.setData(
-                                                    'default_type',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="h-9 rounded-lg border border-input bg-background px-2.5 text-sm"
-                                        >
-                                            <option value="">
-                                                {t('None')}
-                                            </option>
-                                            {Object.entries(types).map(
-                                                ([k, label]) => (
-                                                    <option key={k} value={k}>
-                                                        {label}
-                                                    </option>
-                                                ),
-                                            )}
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
+                            <>
+                                <SwitchRow
+                                    className="pt-0"
+                                    title={t('Find the type from the message')}
+                                    on={form.data.auto_detect_type}
+                                    onFlip={() =>
+                                        form.setData(
+                                            'auto_detect_type',
+                                            !form.data.auto_detect_type,
+                                        )
+                                    }
+                                />
+                                <Pick
+                                    id="rule-type"
+                                    label={
+                                        form.data.auto_detect_type
+                                            ? t('Type when none is found')
+                                            : t('Ticket type')
+                                    }
+                                    value={form.data.default_type}
+                                    options={[
+                                        ['', t('None')],
+                                        ...Object.entries(types),
+                                    ]}
+                                    onPick={(v) =>
+                                        form.setData('default_type', v)
+                                    }
+                                />
+                                <SwitchRow
+                                    className="mt-6 border-t pt-5"
+                                    title={t(
+                                        'Raise the priority of urgent messages',
+                                    )}
+                                    hint={t(
+                                        'For words like urgent, segera or kecemasan',
+                                    )}
+                                    on={form.data.auto_detect_priority}
+                                    onFlip={() =>
+                                        form.setData(
+                                            'auto_detect_priority',
+                                            !form.data.auto_detect_priority,
+                                        )
+                                    }
+                                />
+                                <Pick
+                                    id="rule-priority"
+                                    label={
+                                        form.data.auto_detect_priority
+                                            ? t('Priority of the others')
+                                            : t('Priority')
+                                    }
+                                    value={form.data.default_priority}
+                                    options={priorities.map((p) => [
+                                        p,
+                                        PRIORITY[p].label,
+                                    ])}
+                                    onPick={(v) =>
+                                        form.setData(
+                                            'default_priority',
+                                            v as TicketPriority,
+                                        )
+                                    }
+                                />
+                            </>
                         )}
                     </div>
 
-                    {/* Fixed footer */}
-                    <DialogFooter className="shrink-0 border-t bg-card px-6 py-4">
-                        <Button type="button" variant="ghost" onClick={onClose}>
-                            {t('Cancel')}
-                        </Button>
+                    <div className="shrink-0 border-t px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
                         <Button
                             type="submit"
+                            className="h-12 w-full lg:h-10"
                             disabled={
                                 form.processing ||
                                 !form.data.name.trim() ||
@@ -1387,71 +840,134 @@ function RuleDialog({
                         >
                             {rule ? t('Save changes') : t('Create rule')}
                         </Button>
-                    </DialogFooter>
+                    </div>
                 </form>
             </DialogContent>
         </Dialog>
     );
 }
 
-function TriggerCard({
-    icon: Icon,
-    title,
-    description,
-    checked,
-    onToggle,
+function AddWord({
+    id,
+    label,
+    value,
+    placeholder,
+    onChange,
+    onAdd,
 }: {
-    icon: typeof MessageSquare;
-    title: string;
-    description: string;
-    checked: boolean;
-    onToggle: () => void;
+    id?: string;
+    label?: string;
+    value: string;
+    placeholder: string;
+    onChange: (value: string) => void;
+    onAdd: () => void;
+}) {
+    return (
+        <div className={cn('flex gap-2', id && 'mt-3')}>
+            <Input
+                id={id}
+                aria-label={label}
+                value={value}
+                placeholder={placeholder}
+                onChange={(e) => onChange(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        onAdd();
+                    }
+                }}
+                className="h-11 min-w-0 flex-1 lg:h-10"
+            />
+            <Button
+                type="button"
+                variant="outline"
+                className="h-11 lg:h-10"
+                onClick={onAdd}
+                disabled={!value.trim()}
+            >
+                {t('Add')}
+            </Button>
+        </div>
+    );
+}
+
+function LineChoice({
+    line,
+    on,
+    other,
+    onPick,
+}: {
+    line: Device;
+    on: boolean;
+    /** Another rule this line would leave. */
+    other?: string | null;
+    onPick: () => void;
 }) {
     return (
         <button
             type="button"
-            role="switch"
-            aria-checked={checked}
-            onClick={onToggle}
+            role="checkbox"
+            aria-checked={on}
+            onClick={onPick}
             className={cn(
-                'flex items-start gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                checked
-                    ? 'border-primary/35 bg-primary/[0.05]'
-                    : 'bg-card hover:bg-foreground/[0.02]',
+                'flex min-h-14 items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                on
+                    ? 'border-primary bg-primary/[0.06]'
+                    : 'hover:bg-foreground/[0.025]',
             )}
         >
-            <span
-                className={cn(
-                    'mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg',
-                    checked
-                        ? 'bg-primary/12 text-primary'
-                        : 'bg-foreground/[0.05] text-muted-foreground',
-                )}
-            >
-                <Icon className="size-4" />
-            </span>
+            <LineDot color={line.color} className="size-3" />
             <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium">{title}</span>
-                    <span
-                        className={cn(
-                            'rounded-full px-2 py-0.5 text-[10px] font-medium',
-                            checked
-                                ? 'bg-(--ok)/12 text-(--ok)'
-                                : 'bg-foreground/[0.06] text-muted-foreground',
-                        )}
-                    >
-                        {checked ? t('On') : t('Off')}
+                <span className="block truncate font-medium">{line.name}</span>
+                {other && (
+                    <span className="block text-sm text-muted-foreground">
+                        {t('Uses :rule now', { rule: other })}
                     </span>
-                </span>
-                <span className="mt-1 block text-xs text-muted-foreground">
-                    {description}
-                </span>
+                )}
             </span>
+            {on && <Check className="size-5 text-primary" />}
         </button>
     );
 }
 
+function Pick({
+    id,
+    label,
+    value,
+    options,
+    onPick,
+}: {
+    id: string;
+    label: string;
+    value: string;
+    options: [string, string][];
+    onPick: (value: string) => void;
+}) {
+    return (
+        <div className="grid gap-2">
+            <Label
+                htmlFor={id}
+                className="text-[0.9375rem] text-muted-foreground"
+            >
+                {label}
+            </Label>
+            <select
+                id={id}
+                value={value}
+                onChange={(e) => onPick(e.target.value)}
+                className="h-12 rounded-xl border border-input bg-card px-3 text-base lg:h-10 lg:text-[0.9375rem]"
+            >
+                {options.map(([key, name]) => (
+                    <option key={key} value={key}>
+                        {name}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+}
+
+/** Try a message on a rule: nothing is saved or sent. */
 function TestRuleDialog({
     rule,
     types,
@@ -1494,7 +1010,7 @@ function TestRuleDialog({
             <DialogContent className="lg:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
-                        {t('Test :name', { name: rule.name })}
+                        {t('Try :name', { name: rule.name })}
                     </DialogTitle>
                     <DialogDescription>
                         {t(
@@ -1504,37 +1020,29 @@ function TestRuleDialog({
                 </DialogHeader>
 
                 <form onSubmit={runTest} className="space-y-4">
-                    <div className="flex gap-2">
-                        <Button
-                            type="button"
-                            variant={!isGroup ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setIsGroup(false)}
-                        >
-                            <MessageSquare className="size-3.5" />
-                            {t('Personal chat')}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant={isGroup ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setIsGroup(true)}
-                        >
-                            <Users className="size-3.5" />
-                            {t('Group chat')}
-                        </Button>
-                    </div>
+                    <Segmented
+                        id="test-where"
+                        label={t('Where the message is')}
+                        large
+                        className="w-full"
+                        value={isGroup ? 'group' : 'personal'}
+                        options={[
+                            { key: 'personal', label: t('Personal') },
+                            { key: 'group', label: t('Group') },
+                        ]}
+                        onChange={(key) => {
+                            setIsGroup(key === 'group');
+                            setResult(null);
+                        }}
+                    />
 
                     {isGroup && (
-                        <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <Checkbox
-                                checked={mentionedByGateway}
-                                onCheckedChange={(v) =>
-                                    setMentionedByGateway(Boolean(v))
-                                }
-                            />
-                            {t('Simulate WhatsApp @tag metadata from gateway')}
-                        </label>
+                        <SwitchRow
+                            className="min-h-0 py-0"
+                            title={t('With a real WhatsApp mention')}
+                            on={mentionedByGateway}
+                            onFlip={() => setMentionedByGateway((on) => !on)}
+                        />
                     )}
 
                     <div className="grid gap-1.5">
@@ -1555,37 +1063,37 @@ function TestRuleDialog({
                                           'Hi, I have paid but there is no receipt yet',
                                       )
                             }
-                            className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            className={box}
                         />
                     </div>
 
                     {result && (
                         <div
                             className={cn(
-                                'rounded-xl border p-3.5 text-sm',
+                                'rounded-xl p-4 text-[0.9375rem]',
                                 result.matched
-                                    ? 'border-(--ok)/30 bg-(--ok)/[0.06]'
-                                    : 'bg-foreground/[0.03]',
+                                    ? 'bg-(--ok)/10'
+                                    : 'bg-foreground/[0.05]',
                             )}
                         >
                             <div className="flex items-center gap-2 font-medium">
                                 {result.matched ? (
                                     <>
-                                        <CheckCircle2 className="size-4 text-(--ok)" />
+                                        <CheckCircle2 className="size-5 text-(--ok)" />
                                         {t('Would open a ticket')}
                                     </>
                                 ) : (
                                     <>
-                                        <XCircle className="size-4 text-muted-foreground" />
+                                        <XCircle className="size-5 text-muted-foreground" />
                                         {t('Would not open a ticket')}
                                     </>
                                 )}
                             </div>
-                            <p className="mt-1 text-xs text-muted-foreground">
+                            <p className="mt-1 text-muted-foreground">
                                 {result.reason}
                             </p>
                             {result.matched && (
-                                <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+                                <dl className="mt-3 grid gap-2">
                                     <div>
                                         <dt className="text-muted-foreground">
                                             {t('Subject')}
@@ -1610,18 +1118,13 @@ function TestRuleDialog({
                         </div>
                     )}
 
-                    <DialogFooter>
-                        <Button type="button" variant="ghost" onClick={onClose}>
-                            {t('Close')}
-                        </Button>
-                        <Button
-                            type="submit"
-                            disabled={running || !text.trim()}
-                        >
-                            <FlaskConical />
-                            {t('Run test')}
-                        </Button>
-                    </DialogFooter>
+                    <Button
+                        type="submit"
+                        className="h-12 w-full lg:h-10"
+                        disabled={running || !text.trim()}
+                    >
+                        {t('Try it')}
+                    </Button>
                 </form>
             </DialogContent>
         </Dialog>

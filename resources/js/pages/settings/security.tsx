@@ -1,9 +1,10 @@
 import { Form, Head } from '@inertiajs/react';
-import { useRef } from 'react';
+import { LockKeyhole } from 'lucide-react';
+import { useRef, useState } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
+import { SecurityRow } from '@/components/settings/security-row';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
@@ -18,124 +19,128 @@ type Props = {
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
+/** The ways into this account, a row each. */
 export default function Security(props: Props) {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
+    const [changing, setChanging] = useState(false);
 
     return (
         <>
             <Head title={t('Security')} />
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title={t('Change password')}
-                    description={t(
-                        'Use a long, random password to keep your account safe',
-                    )}
-                />
-
-                <Form
-                    {...SecurityController.update.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    resetOnError={[
-                        'password',
-                        'password_confirmation',
-                        'current_password',
-                    ]}
-                    resetOnSuccess
-                    onError={(errors) => {
-                        if (errors.password) {
-                            passwordInput.current?.focus();
-                        }
-
-                        if (errors.current_password) {
-                            currentPasswordInput.current?.focus();
-                        }
-                    }}
-                    className="space-y-6"
+            <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                <SecurityRow
+                    icon={LockKeyhole}
+                    title={t('Password')}
+                    now={t('Change it any time')}
+                    good
+                    heading={t('Change password')}
+                    hint={t('A long one you use nowhere else is safest.')}
+                    open={changing}
+                    onOpenChange={setChanging}
                 >
-                    {({ errors, processing }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="current_password">
-                                    {t('Current password')}
-                                </Label>
+                    <Form
+                        {...SecurityController.update.form()}
+                        options={{
+                            preserveScroll: true,
+                        }}
+                        resetOnError={[
+                            'password',
+                            'password_confirmation',
+                            'current_password',
+                        ]}
+                        resetOnSuccess
+                        onSuccess={() => setChanging(false)}
+                        onError={(errors) => {
+                            if (errors.password) {
+                                passwordInput.current?.focus();
+                            }
 
-                                <PasswordInput
-                                    id="current_password"
-                                    ref={currentPasswordInput}
-                                    name="current_password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="current-password"
-                                    placeholder={t('Current password')}
-                                />
+                            if (errors.current_password) {
+                                currentPasswordInput.current?.focus();
+                            }
+                        }}
+                        className="grid gap-4"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="current_password">
+                                        {t('Current password')}
+                                    </Label>
 
-                                <InputError message={errors.current_password} />
-                            </div>
+                                    <PasswordInput
+                                        id="current_password"
+                                        ref={currentPasswordInput}
+                                        name="current_password"
+                                        className="h-12 lg:h-10"
+                                        autoComplete="current-password"
+                                    />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">
-                                    {t('New password')}
-                                </Label>
+                                    <InputError
+                                        message={errors.current_password}
+                                    />
+                                </div>
 
-                                <PasswordInput
-                                    id="password"
-                                    ref={passwordInput}
-                                    name="password"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder={t('New password')}
-                                    passwordrules={props.passwordRules}
-                                />
+                                <div className="grid gap-2">
+                                    <Label htmlFor="password">
+                                        {t('New password')}
+                                    </Label>
 
-                                <InputError message={errors.password} />
-                            </div>
+                                    <PasswordInput
+                                        id="password"
+                                        ref={passwordInput}
+                                        name="password"
+                                        className="h-12 lg:h-10"
+                                        autoComplete="new-password"
+                                        passwordrules={props.passwordRules}
+                                    />
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    {t('Confirm password')}
-                                </Label>
+                                    <InputError message={errors.password} />
+                                </div>
 
-                                <PasswordInput
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    className="mt-1 block w-full"
-                                    autoComplete="new-password"
-                                    placeholder={t('Confirm password')}
-                                    passwordrules={props.passwordRules}
-                                />
+                                <div className="grid gap-2">
+                                    <Label htmlFor="password_confirmation">
+                                        {t('Confirm password')}
+                                    </Label>
 
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
+                                    <PasswordInput
+                                        id="password_confirmation"
+                                        name="password_confirmation"
+                                        className="h-12 lg:h-10"
+                                        autoComplete="new-password"
+                                        passwordrules={props.passwordRules}
+                                    />
 
-                            <div className="flex items-center gap-4">
+                                    <InputError
+                                        message={errors.password_confirmation}
+                                    />
+                                </div>
+
                                 <Button
+                                    className="mt-2 h-12 lg:h-10"
                                     disabled={processing}
                                     data-test="update-password-button"
                                 >
-                                    {t('Save')}
+                                    {t('Change password')}
                                 </Button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            </div>
+                            </>
+                        )}
+                    </Form>
+                </SecurityRow>
 
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
+                <ManageTwoFactor
+                    canManageTwoFactor={props.canManageTwoFactor}
+                    requiresConfirmation={props.requiresConfirmation}
+                    twoFactorEnabled={props.twoFactorEnabled}
+                />
 
-            <ManagePasskeys
-                canManagePasskeys={props.canManagePasskeys}
-                passkeys={props.passkeys}
-            />
+                <ManagePasskeys
+                    canManagePasskeys={props.canManagePasskeys}
+                    passkeys={props.passkeys}
+                />
+            </ul>
         </>
     );
 }

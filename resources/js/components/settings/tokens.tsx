@@ -1,12 +1,20 @@
 import { router, useForm } from '@inertiajs/react';
-import { KeyRound, Trash2 } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
 import ApiController from '@/actions/App/Http/Controllers/Settings/ApiController';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { Fold } from '@/components/panel';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { listTime } from '@/lib/chat';
 import { t } from '@/lib/i18n';
 
@@ -17,8 +25,9 @@ export type Token = {
     created_at: string;
 };
 
-const keep = { preserveScroll: true } as const;
+const keep = { preserveScroll: true, preserveState: true } as const;
 
+/** Keys for other systems that act as this person: a row each, and a panel to make one. */
 export function Tokens({
     tokens,
     rate_limit,
@@ -26,129 +35,179 @@ export function Tokens({
     tokens: Token[];
     rate_limit: number;
 }) {
+    const [adding, setAdding] = useState(false);
+    const [revoking, setRevoking] = useState<Token | null>(null);
+
     return (
-        <>
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title={t('Personal API tokens')}
-                    description={t(
-                        'For other systems, such as n8n, that act as you. Replies sent with these tokens show your name.',
-                    )}
-                />
-                <TokenForm />
-                <TokenList tokens={tokens} />
-                <div className="rounded-xl border bg-foreground/[0.03] px-4 py-3.5 text-xs leading-relaxed text-muted-foreground">
+        <section className="overflow-hidden rounded-2xl border bg-card">
+            <div className="px-4 pt-5 pb-4 sm:px-5">
+                <h2 className="text-lg leading-snug font-semibold tracking-tight">
+                    {t('Your API tokens')}
+                </h2>
+                <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">
                     {t(
-                        'Send the token in this header, to addresses under /api/mcp/v1:',
-                    )}{' '}
-                    <code className="rounded bg-muted px-1 py-0.5 text-foreground">
+                        'For other systems, such as n8n. What they send carries your name.',
+                    )}
+                </p>
+            </div>
+
+            <ul className="divide-y border-t">
+                <AnimatePresence initial={false}>
+                    {tokens.map((token) => (
+                        <motion.li
+                            key={token.id}
+                            layout
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="flex items-center gap-3 overflow-hidden px-4 sm:px-5"
+                        >
+                            <div className="min-w-0 flex-1 py-3.5">
+                                <p className="truncate text-base leading-snug font-medium">
+                                    {token.name}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                    {token.last_used_at
+                                        ? t('Last used :time', {
+                                              time: listTime(
+                                                  token.last_used_at,
+                                              ),
+                                          })
+                                        : t('Not used yet')}
+                                </p>
+                            </div>
+                            <Button
+                                variant="ghost"
+                                className="h-10 px-2.5 text-muted-foreground hover:text-destructive"
+                                aria-label={t('Revoke token :name', {
+                                    name: token.name,
+                                })}
+                                onClick={() => setRevoking(token)}
+                            >
+                                {t('Revoke')}
+                            </Button>
+                        </motion.li>
+                    ))}
+                </AnimatePresence>
+                <li>
+                    <button
+                        type="button"
+                        onClick={() => setAdding(true)}
+                        className="flex h-14 w-full items-center gap-2.5 px-4 text-base font-medium transition-colors hover:bg-foreground/[0.025] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5"
+                    >
+                        <Plus className="size-5 text-muted-foreground" />
+                        {t('New token')}
+                    </button>
+                </li>
+            </ul>
+
+            <Fold title={t('How to use a token')}>
+                <div className="grid gap-3 text-muted-foreground">
+                    <p>
+                        {t(
+                            'Send it in this header, to addresses under /api/mcp/v1:',
+                        )}
+                    </p>
+                    <code className="rounded-lg bg-foreground/[0.05] px-3 py-2 text-sm break-all text-foreground">
                         {'Authorization: Bearer <token>'}
                     </code>
-                    .{' '}
-                    {t(
-                        'Every address is listed at /api/mcp/v1/catalog. Limit of :count requests a minute per token.',
-                        { count: rate_limit },
-                    )}
+                    <p>
+                        {t(
+                            'Every address is listed at /api/mcp/v1/catalog. Limit of :count requests a minute per token.',
+                            { count: rate_limit },
+                        )}
+                    </p>
                 </div>
-            </div>
-        </>
+            </Fold>
+
+            <Dialog open={adding} onOpenChange={setAdding}>
+                <DialogContent className="lg:max-w-md">
+                    <TokenForm onDone={() => setAdding(false)} />
+                </DialogContent>
+            </Dialog>
+
+            <Dialog
+                open={revoking !== null}
+                onOpenChange={(o) => !o && setRevoking(null)}
+            >
+                <DialogContent className="lg:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('Revoke :name?', { name: revoking?.name })}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t(
+                                'The system that uses this token stops working with Sahut right away.',
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button
+                            variant="ghost"
+                            onClick={() => setRevoking(null)}
+                        >
+                            {t('Cancel')}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={() =>
+                                revoking &&
+                                router.delete(
+                                    ApiController.revokeToken.url(revoking.id),
+                                    {
+                                        ...keep,
+                                        onFinish: () => setRevoking(null),
+                                    },
+                                )
+                            }
+                        >
+                            {t('Revoke')}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </section>
     );
 }
 
-function TokenForm() {
+function TokenForm({ onDone }: { onDone: () => void }) {
     const form = useForm({ name: '' });
 
     return (
         <form
-            className="flex items-start gap-2"
+            className="grid gap-4"
             onSubmit={(e) => {
                 e.preventDefault();
                 form.post(ApiController.createToken.url(), {
                     ...keep,
-                    onSuccess: () => form.reset(),
+                    onSuccess: onDone,
                 });
             }}
         >
-            <div className="flex-1">
-                <Label htmlFor="token-name" className="sr-only">
-                    {t('Token name')}
-                </Label>
+            <div className="pr-8">
+                <DialogTitle>{t('New token')}</DialogTitle>
+                <DialogDescription className="mt-1.5 text-[0.9375rem]">
+                    {t('Name it after the system that will use it.')}
+                </DialogDescription>
+            </div>
+            <div>
                 <Input
-                    id="token-name"
-                    placeholder={t('For example: n8n, report script')}
+                    aria-label={t('Token name')}
+                    placeholder={t('For example: n8n')}
                     value={form.data.name}
                     onChange={(e) => form.setData('name', e.target.value)}
                     maxLength={60}
+                    className="h-12 lg:h-10"
                 />
                 <InputError className="mt-2" message={form.errors.name} />
             </div>
-            <Button type="submit" disabled={form.processing || !form.data.name}>
+            <Button
+                type="submit"
+                className="h-12 lg:h-10"
+                disabled={form.processing || !form.data.name.trim()}
+            >
                 {t('Create token')}
             </Button>
         </form>
-    );
-}
-
-function TokenList({ tokens }: { tokens: Token[] }) {
-    if (tokens.length === 0) {
-        return (
-            <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                {t(
-                    'No tokens yet. Name each one after the system that will use it.',
-                )}
-            </p>
-        );
-    }
-
-    return (
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-            <AnimatePresence initial={false}>
-                {tokens.map((token) => (
-                    <motion.li
-                        key={token.id}
-                        layout
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="flex items-center gap-3 px-4 py-3"
-                    >
-                        <KeyRound className="size-4 shrink-0 text-muted-foreground" />
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium">
-                                {token.name}
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                                {t('Created :time', {
-                                    time: listTime(token.created_at),
-                                })}
-                                {', '}
-                                {token.last_used_at
-                                    ? t('last used :time', {
-                                          time: listTime(token.last_used_at),
-                                      })
-                                    : t('never used')}
-                            </p>
-                        </div>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-8"
-                            aria-label={t('Revoke token :name', {
-                                name: token.name,
-                            })}
-                            onClick={() =>
-                                router.delete(
-                                    ApiController.revokeToken.url(token.id),
-                                    keep,
-                                )
-                            }
-                        >
-                            <Trash2 className="size-4" />
-                        </Button>
-                    </motion.li>
-                ))}
-            </AnimatePresence>
-        </ul>
     );
 }

@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\Device;
 use App\Models\Message;
 use App\Models\Note;
+use App\Models\Requester;
 use App\Models\Ticket;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -22,7 +23,7 @@ class LiveController extends Controller
     private const TILES = 40;
 
     /** Messages shown in a tile. */
-    private const MESSAGES = 3;
+    private const MESSAGES = 2;
 
     public function __invoke(): Response
     {
@@ -33,6 +34,7 @@ class LiveController extends Controller
             ->latest('last_message_at')->limit(self::TILES)->get();
         $chats = $waiting->concat($others)->take(self::TILES);
         $chats->load(['assignee:id,name', 'messages' => fn ($m) => $m->with('user:id,name')->latest('sent_at')->latest('id')->limit(self::MESSAGES)]);
+        Requester::addPhotos($chats);
         $replied = Message::where('from_me', true)->whereNotNull('user_id')->where('sent_at', '>=', now()->subDay())
             ->selectRaw('user_id, max(sent_at) as at')->groupBy('user_id')->pluck('at', 'user_id');
 
@@ -49,6 +51,7 @@ class LiveController extends Controller
                 'id' => $c->id,
                 'device_id' => $c->device_id,
                 'name' => $c->displayName(),
+                'photo' => $c->photo,
                 'is_group' => $c->is_group,
                 'since' => isset($since[$c->id]) ? $since[$c->id]->toIso8601String() : null,
                 'last_at' => $c->last_message_at ? CarbonImmutable::parse($c->last_message_at)->toIso8601String() : null,
