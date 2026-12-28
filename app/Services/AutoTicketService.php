@@ -6,6 +6,7 @@ use App\Models\Conversation;
 use App\Models\Device;
 use App\Models\Message;
 use App\Models\Ticket;
+use App\Models\TicketBlock;
 use App\Models\TicketRule;
 use App\Support\TicketKeywords;
 
@@ -31,6 +32,11 @@ class AutoTicketService
 
         $rule = $device->relationLoaded('ticketRule') ? $device->ticketRule : $device->ticketRule()->first();
         if (! $rule || ! $rule->enabled) {
+            return null;
+        }
+
+        // The team blocked this sender from opening tickets.
+        if (TicketBlock::covers($conversation)) {
             return null;
         }
 

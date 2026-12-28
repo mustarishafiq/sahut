@@ -49,6 +49,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('settings/labels', [LabelController::class, 'index'])->name('labels.index');
         Route::get('settings/auto-tickets', [TicketRuleController::class, 'index'])->name('ticket-rules.index');
         Route::post('settings/auto-tickets', [TicketRuleController::class, 'store'])->name('ticket-rules.store');
+        Route::delete('settings/auto-tickets/blocked/{block}', [TicketRuleController::class, 'unblock'])->name('ticket-rules.unblock');
         Route::patch('settings/auto-tickets/{rule}', [TicketRuleController::class, 'update'])->name('ticket-rules.update');
         Route::delete('settings/auto-tickets/{rule}', [TicketRuleController::class, 'destroy'])->name('ticket-rules.destroy');
         Route::post('settings/auto-tickets/{rule}/test', [TicketRuleController::class, 'test'])->name('ticket-rules.test');

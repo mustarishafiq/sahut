@@ -2,6 +2,7 @@
 
 use App\Models\Conversation;
 use App\Models\Ticket;
+use App\Models\TicketBlock;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -114,4 +115,21 @@ test('an old link to a ticket opens its chat', function () {
 
     $this->actingAs(User::factory()->create())->get("/tickets?ticket={$ticket->id}")->assertRedirect("/inbox/{$chat->id}");
     $this->get('/tickets?ticket=999')->assertRedirect('/tickets');
+});
+
+test('anyone on the team can delete a ticket, the chat stays, and only owners and admins can block', function () {
+    $chat = requester();
+    $other = $chat->tickets()->create(['subject' => 'Old', 'priority' => 'normal', 'status' => 'resolved']);
+    $ticket = $chat->tickets()->create(['subject' => 'Not a request', 'priority' => 'normal']);
+
+    $this->delete("/tickets/{$ticket->id}")->assertRedirect(route('login'));
+
+    $this->actingAs(User::factory()->agent()->create());
+    $this->delete("/tickets/{$ticket->id}", ['block' => true])->assertForbidden();
+    $this->delete("/tickets/{$ticket->id}", ['siblings' => true])->assertForbidden();
+    expect(Ticket::count())->toBe(2)->and(TicketBlock::count())->toBe(0);
+
+    $this->delete("/tickets/{$ticket->id}")->assertRedirect();
+    Http::assertNothingSent();
+    expect(Ticket::pluck('id')->all())->toBe([$other->id])->and($chat->fresh())->not->toBeNull();
 });

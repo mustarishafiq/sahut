@@ -7,11 +7,17 @@ import {
     CircleCheck,
     CircleDot,
     Clock,
+    Ellipsis,
     Equal,
     RotateCcw,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useState } from 'react';
+import {
+    DeleteTicket,
+    DeleteTicketItems,
+} from '@/components/chat/delete-ticket';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -220,6 +226,41 @@ export function StatusMenu({
     );
 }
 
+/** "⋯" at the end of the strip, for a ticket opened by mistake. */
+function TicketMore({ ticketId, only }: { ticketId: number; only: string[] }) {
+    const [deleting, setDeleting] = useState<{ block: boolean } | null>(null);
+
+    return (
+        <>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="-mr-1.5 size-9 shrink-0 text-muted-foreground"
+                        aria-label={t('More for this ticket')}
+                    >
+                        <Ellipsis />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DeleteTicketItems
+                        onPick={(block) => setDeleting({ block })}
+                    />
+                </DropdownMenuContent>
+            </DropdownMenu>
+            {deleting && (
+                <DeleteTicket
+                    ticketId={ticketId}
+                    block={deleting.block}
+                    only={only}
+                    onClose={() => setDeleting(null)}
+                />
+            )}
+        </>
+    );
+}
+
 /** The strip under a chat's header for the ticket being worked on. */
 export function TicketBar({
     ticket,
@@ -254,6 +295,7 @@ export function TicketBar({
                     <RotateCcw className="size-3.5" />
                     {t('Reopen ticket')}
                 </Button>
+                <TicketMore ticketId={ticket.id} only={only} />
             </div>
         );
     }
@@ -330,6 +372,7 @@ export function TicketBar({
                         <ChevronDown className="size-3 opacity-60" />
                     </Button>
                 </StatusMenu>
+                <TicketMore ticketId={ticket.id} only={only} />
             </div>
         </motion.div>
     );

@@ -29,9 +29,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch, SwitchRow } from '@/components/ui/switch';
-import { api } from '@/lib/chat';
+import { api, formatPhone, listTime } from '@/lib/chat';
 import { cn } from '@/lib/utils';
-import type { Device, TicketPriority, TicketRule } from '@/types/chat';
+import type {
+    Device,
+    TicketBlock,
+    TicketPriority,
+    TicketRule,
+} from '@/types/chat';
 import { t, tn } from '@/lib/i18n';
 
 type Props = {
@@ -40,6 +45,7 @@ type Props = {
     types: TicketTypes;
     priorities: TicketPriority[];
     defaultKeywords: string[];
+    blocks: TicketBlock[];
 };
 
 type TestResult = {
@@ -85,6 +91,7 @@ export default function AutoTickets({
     types,
     priorities,
     defaultKeywords,
+    blocks,
 }: Props) {
     const [editing, setEditing] = useState<TicketRule | 'new' | null>(null);
     const [testing, setTesting] = useState<TicketRule | null>(null);
@@ -189,6 +196,8 @@ export default function AutoTickets({
                 </div>
             )}
 
+            {blocks.length > 0 && <BlockedSenders blocks={blocks} />}
+
             <Dialog
                 open={opened !== null}
                 onOpenChange={(o) => !o && setOpenId(null)}
@@ -267,6 +276,67 @@ export default function AutoTickets({
                 </DialogContent>
             </Dialog>
         </>
+    );
+}
+
+/** Senders whose messages never open a ticket, blocked from a ticket's menu. */
+function BlockedSenders({ blocks }: { blocks: TicketBlock[] }) {
+    return (
+        <section>
+            <h2 className="font-semibold">{t('Blocked senders')}</h2>
+            <p className="mt-0.5 max-w-prose text-[0.9375rem] text-muted-foreground">
+                {t(
+                    'Their messages still come in, but never open a ticket by themselves.',
+                )}
+            </p>
+            <ul className="mt-3 divide-y overflow-hidden rounded-2xl border bg-card">
+                {blocks.map((b) => {
+                    const sender = /^\d+$/.test(b.sender)
+                        ? formatPhone(b.sender)
+                        : b.sender;
+                    const date = listTime(b.blocked_at);
+
+                    return (
+                        <li
+                            key={b.id}
+                            className="flex items-center gap-3 px-4 py-3.5 sm:px-5"
+                        >
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-base leading-snug font-medium">
+                                    {b.name ?? sender}
+                                </p>
+                                <p className="truncate text-sm text-muted-foreground tabular-nums">
+                                    {sender}
+                                </p>
+                                <p className="truncate text-sm text-muted-foreground tabular-nums">
+                                    {b.blocked_by
+                                        ? t('Blocked by :name, :date', {
+                                              name: b.blocked_by,
+                                              date,
+                                          })
+                                        : t('Blocked :date', { date })}
+                                </p>
+                            </div>
+                            <Button
+                                variant="ghost"
+                                className="h-10 px-2.5 text-muted-foreground"
+                                aria-label={t('Unblock :name', {
+                                    name: b.name ?? sender,
+                                })}
+                                onClick={() =>
+                                    router.delete(
+                                        `/settings/auto-tickets/blocked/${b.id}`,
+                                        keep,
+                                    )
+                                }
+                            >
+                                {t('Unblock')}
+                            </Button>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
     );
 }
 

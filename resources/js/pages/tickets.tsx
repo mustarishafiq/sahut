@@ -4,6 +4,10 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { CustomerAvatar, StaffAvatar } from '@/components/avatar';
+import {
+    DeleteTicket,
+    DeleteTicketItems,
+} from '@/components/chat/delete-ticket';
 import { LineDot } from '@/components/chat/line';
 import { PRIORITY, PriorityBadge, STATUS } from '@/components/chat/ticket';
 import type { TicketTypes } from '@/components/chat/ticket';
@@ -16,6 +20,7 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { duration, listTime } from '@/lib/chat';
@@ -92,6 +97,10 @@ export default function Tickets(props: Props) {
     const [over, setOver] = useState<TicketStatus | null>(null);
     // Cards already shown where they were dropped, until the server has moved them.
     const [moving, setMoving] = useState<Record<number, TicketStatus>>({});
+    const [deleting, setDeleting] = useState<{
+        id: number;
+        block: boolean;
+    } | null>(null);
     usePoll(15000, { only: LIVE });
 
     const all = ORDER.flatMap((s) => props.columns[s]);
@@ -388,6 +397,12 @@ export default function Tickets(props: Props) {
                                                     onMove={(to) =>
                                                         move(ticket, to)
                                                     }
+                                                    onDelete={(block) =>
+                                                        setDeleting({
+                                                            id: ticket.id,
+                                                            block,
+                                                        })
+                                                    }
                                                 />
                                             </motion.li>
                                         ))}
@@ -422,6 +437,15 @@ export default function Tickets(props: Props) {
                     </div>
                 )}
             </div>
+
+            {deleting && (
+                <DeleteTicket
+                    ticketId={deleting.id}
+                    block={deleting.block}
+                    only={LIVE}
+                    onClose={() => setDeleting(null)}
+                />
+            )}
         </>
     );
 }
@@ -433,6 +457,7 @@ function TicketCard({
     dragging,
     onDrag,
     onMove,
+    onDelete,
 }: {
     ticket: Card;
     types: TicketTypes;
@@ -440,6 +465,7 @@ function TicketCard({
     dragging: boolean;
     onDrag: (ticket: Card | null) => void;
     onMove: (status: TicketStatus) => void;
+    onDelete: (block: boolean) => void;
 }) {
     const { conversation: chat } = ticket;
     const done = ticket.status === 'resolved';
@@ -480,7 +506,7 @@ function TicketCard({
                 <DropdownMenuTrigger asChild>
                     <button
                         type="button"
-                        aria-label={t('Move ticket #:id', {
+                        aria-label={t('Move or delete ticket #:id', {
                             id: ticket.id,
                         })}
                         className="absolute top-1.5 right-1 z-10 grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -505,6 +531,8 @@ function TicketCard({
                             </DropdownMenuItem>
                         );
                     })}
+                    <DropdownMenuSeparator />
+                    <DeleteTicketItems onPick={onDelete} />
                 </DropdownMenuContent>
             </DropdownMenu>
             <Link

@@ -61,7 +61,7 @@ Staff can write freely for 24 hours after the customer's last message. After tha
 | Mail hosting  | IMAP and SMTP server, port and password (cPanel › Email accounts › Connect devices)                                                                                         |
 | Microsoft 365 | An Entra app with the application permissions `Mail.Read` and `Mail.Send` and admin consent. Limit it to the mailbox in Exchange, as these permissions cover every mailbox. |
 
-To open tickets by themselves, turn on an auto-ticket rule for the line: its keywords are looked for in the subject and the text. Newsletters, bounces and out-of-office replies never open one. The server must run the scheduler and be able to reach the mail servers (ports 993 and 465 or 587).
+To open tickets by themselves, turn on an auto-ticket rule for the line: its keywords are looked for in the subject and the text. Newsletters, bounces and out-of-office replies never open one, nor do senders blocked from a ticket's menu (listed in Settings, under Auto-tickets). The server must run the scheduler and be able to reach the mail servers (ports 993 and 465 or 587).
 
 ## Settings (`.env`)
 
@@ -99,11 +99,11 @@ To open tickets by themselves, turn on an auto-ticket rule for the line: its key
 
 There is no public sign-up. The first owner is made on the server with `php artisan sahut:owner you@example.com`; everyone else joins through an invite link from **Settings › Team**, which works once and for 7 days.
 
-| Role  | Can do                                                                              |
-| ----- | ----------------------------------------------------------------------------------- |
-| Owner | Everything, and change anyone's role. There is always at least one.                 |
-| Admin | Lines, labels, auto-tickets, alerts and the AI connection; invite and remove agents |
-| Agent | Read and reply to chats, tickets, reports, and their own account                    |
+| Role  | Can do                                                                                               |
+| ----- | ---------------------------------------------------------------------------------------------------- |
+| Owner | Everything, and change anyone's role. There is always at least one.                                  |
+| Admin | Lines, labels, auto-tickets, blocked senders, alerts and the AI connection; invite and remove agents |
+| Agent | Read and reply to chats, tickets, reports, and their own account                                     |
 
 When an existing database is upgraded, the oldest account becomes the owner and the others become agents.
 

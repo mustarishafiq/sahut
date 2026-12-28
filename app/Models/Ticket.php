@@ -67,6 +67,22 @@ class Ticket extends Model
     }
 
     /**
+     * The sender's other tickets that opened on their own and that nobody has answered or finished:
+     * the ones safe to clear together with this one.
+     *
+     * @return Builder<Ticket>
+     */
+    public function untouchedSiblings(): Builder
+    {
+        return self::query()
+            ->where('status', '!=', 'resolved')
+            ->whereKeyNot($this->id)
+            ->whereNotNull('ticket_rule_id')
+            ->whereNull('first_response_at')
+            ->whereIn('conversation_id', TicketBlock::chatsOf($this->conversation)->select('id'));
+    }
+
+    /**
      * The types with their names in the reader's language.
      *
      * @return array<string, string>

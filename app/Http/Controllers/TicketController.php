@@ -6,8 +6,12 @@ use App\Models\Conversation;
 use App\Models\Device;
 use App\Models\Requester;
 use App\Models\Ticket;
+use App\Models\TicketBlock;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -145,6 +149,52 @@ class TicketController extends Controller
         } else {
             $ticket->update($data);
         }
+
+        return back();
+    }
+
+    /** What the delete dialog must say: who can be blocked, and how many tickets can go with this one. */
+    public function removal(Ticket $ticket): JsonResponse
+    {
+        $chat = $ticket->conversation;
+
+        return response()->json([
+            'sender' => $chat->is_group ? $chat->displayName() : ($chat->phone ?: $chat->email ?: $chat->displayName()),
+            'blocked' => TicketBlock::covers($chat),
+            'siblings' => $ticket->untouchedSiblings()->count(),
+        ]);
+    }
+
+    /**
+     * Delete a ticket opened by mistake; the chat and its messages stay. Owners and admins can also
+     * block the sender from opening tickets, and clear their other automatic tickets nobody has touched.
+     */
+    public function destroy(Request $request, Ticket $ticket): RedirectResponse
+    {
+        $request->validate(['block' => ['boolean'], 'siblings' => ['boolean']]);
+        $block = $request->boolean('block');
+        $siblings = $request->boolean('siblings');
+
+        if ($block || $siblings) {
+            Gate::authorize('manage');
+        }
+
+        $deleted = DB::transaction(function () use ($request, $ticket, $block, $siblings): int {
+            if ($block) {
+                TicketBlock::add($ticket->conversation, $request->user()->id);
+            }
+            $others = $siblings ? (int) $ticket->untouchedSiblings()->delete() : 0;
+            $ticket->delete();
+
+            return $others + 1;
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => match (true) {
+            $block && $deleted > 1 => __(':count tickets deleted and the sender blocked.', ['count' => $deleted]),
+            $block => __('Ticket deleted and the sender blocked.'),
+            $deleted > 1 => __(':count tickets deleted.', ['count' => $deleted]),
+            default => __('Ticket deleted.'),
+        }]);
 
         return back();
     }

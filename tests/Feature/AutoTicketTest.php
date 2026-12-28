@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\Conversation;
 use App\Models\Device;
+use App\Models\Message;
 use App\Models\Ticket;
+use App\Models\TicketBlock;
 use App\Models\TicketRule;
 use App\Models\User;
 use App\Support\TicketKeywords;
@@ -258,4 +261,58 @@ test('staff can manage auto-ticket rules, link lines, toggle per line, and test 
     expect(TicketRule::find($rule->id))->toBeNull()
         ->and($device->fresh()->ticket_rule_id)->toBeNull()
         ->and($device->fresh()->auto_ticket_enabled)->toBeFalse();
+});
+
+test('a blocked sender opens no more tickets on any line until unblocked, but messages still come in', function () {
+    [$device, $rule] = autoLine();
+    $second = line(['ticket_rule_id' => $rule->id, 'auto_ticket_enabled' => true]);
+    $me = User::factory()->create();
+    $text = 'Tolong check tracking number parcel saya';
+
+    deliver($device, incoming(['id' => 'B1', 'text' => $text]))->assertOk();
+    $this->actingAs($me)->delete('/tickets/'.Ticket::sole()->id, ['block' => true])->assertRedirect();
+
+    $block = TicketBlock::sole();
+    expect(Ticket::count())->toBe(0)
+        ->and($block->sender)->toBe('60112223344')
+        ->and($block->blocked_by)->toBe($me->id);
+
+    deliver($device, incoming(['id' => 'B2', 'text' => $text]))->assertOk();
+    deliver($second, incoming(['id' => 'B3', 'text' => $text]))->assertOk();
+    expect(Ticket::count())->toBe(0)->and(Message::count())->toBe(3);
+
+    // Someone else is not affected.
+    deliver($device, incoming(['id' => 'B4', 'chatId' => '60199998888@s.whatsapp.net', 'from' => '60199998888', 'text' => $text]))->assertOk();
+    expect(Ticket::count())->toBe(1);
+
+    $this->actingAs($me)->get('/settings/auto-tickets')->assertInertia(fn (Assert $page) => $page
+        ->where('blocks.0.sender', '60112223344')->where('blocks.0.blocked_by', $me->name));
+    $this->actingAs(User::factory()->agent()->create())->delete("/settings/auto-tickets/blocked/{$block->id}")->assertForbidden();
+    $this->actingAs($me)->delete("/settings/auto-tickets/blocked/{$block->id}")->assertRedirect();
+
+    deliver($device, incoming(['id' => 'B5', 'text' => $text]))->assertOk();
+    expect(Ticket::count())->toBe(2);
+});
+
+test('clearing a sender takes only their automatic tickets nobody has touched', function () {
+    [$device, $rule] = autoLine();
+    $mail = fn (string $jid, string $email) => Conversation::create(['device_id' => $device->id, 'chat_jid' => $jid, 'title' => 'Shop', 'email' => $email, 'status' => 'open']);
+    $auto = ['subject' => 'New order', 'priority' => 'high', 'ticket_rule_id' => $rule->id];
+
+    $ticket = $mail('m1', 'shop@example.com')->tickets()->create($auto);
+    $mail('m2', 'Shop@example.com')->tickets()->create($auto);
+    $keep = [
+        $mail('m3', 'shop@example.com')->tickets()->create([...$auto, 'first_response_at' => now()]),
+        $mail('m4', 'shop@example.com')->tickets()->create([...$auto, 'status' => 'resolved']),
+        $mail('m5', 'shop@example.com')->tickets()->create(['subject' => 'By hand', 'priority' => 'normal']),
+        $mail('m6', 'someone@example.com')->tickets()->create($auto),
+    ];
+    $this->actingAs(User::factory()->create());
+
+    $this->getJson("/tickets/{$ticket->id}/removal")
+        ->assertExactJson(['sender' => 'shop@example.com', 'blocked' => false, 'siblings' => 1]);
+    $this->delete("/tickets/{$ticket->id}", ['block' => true, 'siblings' => true])->assertRedirect();
+
+    expect(Ticket::orderBy('id')->pluck('id')->all())->toBe(array_map(fn ($t) => $t->id, $keep))
+        ->and(TicketBlock::sole()->sender)->toBe('shop@example.com');
 });

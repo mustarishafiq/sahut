@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Device;
 use App\Models\Ticket;
+use App\Models\TicketBlock;
 use App\Models\TicketRule;
 use App\Services\AutoTicketService;
 use App\Support\TicketKeywords;
@@ -38,6 +39,7 @@ class TicketRuleController extends Controller
             'types' => Ticket::types(),
             'priorities' => Ticket::PRIORITIES,
             'defaultKeywords' => TicketKeywords::defaults(),
+            'blocks' => TicketBlock::with('blocker:id,name')->latest('id')->get()->map(fn (TicketBlock $b) => $b->toItem()),
         ]);
     }
 
@@ -76,6 +78,16 @@ class TicketRuleController extends Controller
         $rule->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Auto-ticket rule removed.')]);
+
+        return back();
+    }
+
+    /** Let a blocked sender open tickets again. */
+    public function unblock(TicketBlock $block): RedirectResponse
+    {
+        $block->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Sender unblocked.')]);
 
         return back();
     }

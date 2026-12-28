@@ -244,6 +244,15 @@ export type TicketRule = {
     tickets_count: number;
 };
 
+/** A sender whose messages never open a ticket by themselves. */
+export type TicketBlock = {
+    id: number;
+    sender: string;
+    name: string | null;
+    blocked_at: string;
+    blocked_by: string | null;
+};
+
 /** What the Lines page shows about where alerts go. */
 export type AlertSummary = {
     it_whatsapp: string | null;

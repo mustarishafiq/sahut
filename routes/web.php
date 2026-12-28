@@ -74,6 +74,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('reports', ReportController::class)->name('reports');
     Route::post('conversations/{conversation}/tickets', [TicketController::class, 'store'])->name('tickets.store');
     Route::patch('tickets/{ticket}', [TicketController::class, 'update'])->name('tickets.update');
+    Route::get('tickets/{ticket}/removal', [TicketController::class, 'removal'])->name('tickets.removal');
+    Route::delete('tickets/{ticket}', [TicketController::class, 'destroy'])->name('tickets.destroy');
     Route::post('labels', [LabelController::class, 'store'])->name('labels.store');
     Route::get('media/{message}', [ConversationController::class, 'media'])->name('media.show');
 
