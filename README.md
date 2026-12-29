@@ -2,6 +2,15 @@
 
 One inbox for many WhatsApp numbers and mailboxes. Add them as lines, then read, assign and reply to every chat from one place. Replies go out through the line the chat came in on.
 
+![A customer who is waiting gets an answer and writes back, then the live page shows every conversation](docs/images/demo.gif)
+
+<details>
+<summary>The same on a phone</summary>
+
+<img src="docs/images/demo-phone.gif" alt="The same steps on a phone" width="320">
+
+</details>
+
 <p>
   <a href="https://ko-fi.com/mustarishafiq"><img src="docs/images/ko-fi.png" alt="Support on Ko-fi" width="160"></a>
 </p>
